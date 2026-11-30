@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch welcome (WelcomeDialog.kt) and About screen (AboutScreen.kt). -->
+<resources>
+    <string name="welcome_tagline">Your music, your way.</string>
+    <string name="welcome_getting_started">Getting started</string>
+    <string name="welcome_feature_account_title">Sign in</string>
+    <string name="welcome_feature_account_desc">Sync your library</string>
+    <string name="welcome_feature_search_title">Search and play</string>
+    <string name="welcome_feature_search_desc">Songs, albums and artists</string>
+    <string name="welcome_feature_offline_title">Listen offline</string>
+    <string name="welcome_feature_offline_desc">Download your songs</string>
+    <string name="welcome_feature_sound_title">Tune your sound</string>
+    <string name="welcome_feature_sound_desc">Equalizer and audio effects</string>
+    <string name="welcome_license_section">License</string>
+    <string name="welcome_license_title">GNU GPL v3.0</string>
+    <string name="welcome_license_desc">Free and open-source software</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="creator_section">Created by</string>
+    <string name="creator_role">Creator of Auralis Music</string>
+    <string name="about_license_desc">Free and open-source software. Provided without any warranty.</string>
+</resources>
