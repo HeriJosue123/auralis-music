@@ -546,11 +546,22 @@ class MainActivity : ComponentActivity() {
     var availableUpdateDescription by remember {
       androidx.compose.runtime.mutableStateOf<String?>(null)
     }
+    var availableUpdateApkUrl by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var whatsNewInfo by remember {
       androidx.compose.runtime.mutableStateOf<echo.music.iad1tya.echomusic.updater.WhatsNewInfo?>(
         null,
       )
     }
+    // Auralis: "What's new" waits until the welcome dialog (shown once per version) is closed,
+    // so the two dialogs never stack on top of each other.
+    val welcomeClosedForThisVersion by
+      remember {
+          context.dataStore.data.map {
+            (it[echo.music.iad1tya.constants.LastOpenedVersionCodeKey] ?: -1) >=
+              BuildConfig.VERSION_CODE
+          }
+        }
+        .collectAsState(initial = false)
 
     LaunchedEffect(Unit) {
       val currentVersion = BuildConfig.VERSION_NAME
@@ -585,7 +596,7 @@ class MainActivity : ComponentActivity() {
         delay(2000L)
         checkForUpdate(
           context = context,
-          onSuccess = { latestVersion, isAvailable, changelog, _, _, description, _, _ ->
+          onSuccess = { latestVersion, isAvailable, changelog, _, _, description, _, apkUrl ->
             val currentVersion = BuildConfig.VERSION_NAME
             Log.d(
               "UpdateCheck",
@@ -597,6 +608,7 @@ class MainActivity : ComponentActivity() {
               availableUpdateVersion = latestVersion
               availableUpdateChangelog = changelog
               availableUpdateDescription = description
+              availableUpdateApkUrl = apkUrl
               showUpdateDialog = true
             }
 
@@ -772,10 +784,11 @@ class MainActivity : ComponentActivity() {
           version = availableUpdateVersion,
           changelog = availableUpdateChangelog,
           description = availableUpdateDescription,
+          apkUrl = availableUpdateApkUrl,
           onDismiss = { showUpdateDialog = false },
         )
       } else {
-        whatsNewInfo?.let { info ->
+        whatsNewInfo?.takeIf { welcomeClosedForThisVersion }?.let { info ->
           echo.music.iad1tya.echomusic.updater.WhatsNewDialog(
             version = BuildConfig.VERSION_NAME,
             info = info,

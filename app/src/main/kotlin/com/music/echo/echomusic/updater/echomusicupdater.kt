@@ -897,60 +897,15 @@ fun WhatsNewDialog(
   info: WhatsNewInfo,
   onDismiss: () -> Unit,
 ) {
-  DefaultDialog(
+  echo.music.iad1tya.ui.screens.ReleaseNotesDialog(
+    badge = stringResource(R.string.release_whats_new_badge),
+    versionLabel = stringResource(R.string.release_version_label, version),
+    changelog = info.changelog,
+    description = info.description,
+    primaryText = stringResource(R.string.release_got_it),
+    onPrimary = onDismiss,
     onDismiss = onDismiss,
-    title = { Text(stringResource(R.string.whats_new_title, version)) },
-    buttons = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } }
-  ) {
-    val (effectiveDescription, effectiveSections) =
-      remember(info) {
-        if (info.changelog.isNotEmpty()) {
-          Pair(info.description?.takeIf { it.isNotBlank() }, info.changelog)
-        } else if (!info.description.isNullOrBlank()) {
-          parseMarkdownToSections(info.description)
-        } else {
-          Pair(null, emptyList())
-        }
-      }
-
-    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-      effectiveDescription?.let { description ->
-        item {
-          Text(
-            text = parseSimpleMarkdown(description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 16.dp)
-          )
-        }
-      }
-      effectiveSections.forEach { section ->
-        if (section.title.isNotBlank()) {
-          item {
-            Text(
-              text = section.title,
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Bold,
-              modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-            )
-          }
-        }
-        itemsIndexed(section.items) { index, changelogItem ->
-          val shape =
-            when {
-              section.items.size == 1 -> detachedItemShape()
-              index == 0 -> leadingItemShape()
-              index == section.items.size - 1 -> endItemShape()
-              else -> middleItemShape()
-            }
-          ChangelogItem(text = changelogItem, shape = shape)
-          if (index != section.items.size - 1) {
-            Spacer(modifier = Modifier.height(2.dp))
-          }
-        }
-      }
-    }
-  }
+  )
 }
 
 fun String.extractUrls(): List<Pair<IntRange, String>> {

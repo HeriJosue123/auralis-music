@@ -17,5 +17,13 @@
     <string name="welcome_continue">Continuar</string>
     <string name="creator_section">Creado por</string>
     <string name="creator_role">Creador de Auralis Music</string>
+    <string name="release_whats_new_badge">Novedades</string>
+    <string name="release_version_label">Versión %1$s</string>
+    <string name="release_got_it">Entendido</string>
+    <string name="release_update_now">Actualizar</string>
+    <string name="release_later">Más tarde</string>
+    <string name="release_downloading">Descargando… %1$d%%</string>
+    <string name="release_install">Instalar</string>
+    <string name="release_retry">Reintentar descarga</string>
     <string name="about_license_desc">Software libre y de código abierto. Se distribuye sin ninguna garantía.</string>
 </resources>
