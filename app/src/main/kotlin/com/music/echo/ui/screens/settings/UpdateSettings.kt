@@ -50,6 +50,7 @@ import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
@@ -79,6 +80,22 @@ fun UpdateSettings(
   var apkCount by remember { mutableStateOf(getDownloadedApkCount(context)) }
   var showInfoDialog by remember { mutableStateOf(false) }
   var releaseNotes by remember { mutableStateOf<String?>(null) }
+  val scope = androidx.compose.runtime.rememberCoroutineScope()
+  var checkingUpdate by remember { mutableStateOf(false) }
+  // Auralis: a found update is shown with the same in-app dialog as the Home check.
+  var foundUpdate by remember {
+    mutableStateOf<Triple<String, List<echo.music.iad1tya.echomusic.updater.ChangelogSection>, Pair<String?, String?>>?>(null)
+  }
+
+  foundUpdate?.let { (tag, changelog, extra) ->
+    echo.music.iad1tya.echomusic.component.UpdateAvailableDialog(
+      version = tag,
+      changelog = changelog,
+      description = extra.first,
+      apkUrl = extra.second,
+      onDismiss = { foundUpdate = null },
+    )
+  }
 
   LaunchedEffect(Unit) {
     autoClearOldApks(context)
@@ -128,20 +145,51 @@ fun UpdateSettings(
             description = {
               if (isUpdateAvailable) {
                 Text(
-                  text = "New update is available",
-                  color = androidx.compose.ui.graphics.Color.Red
+                  text = stringResource(R.string.update_available_title),
+                  color = MaterialTheme.colorScheme.primary
                 )
+              } else if (checkingUpdate) {
+                Text(stringResource(R.string.release_checking))
               } else {
                 Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
               }
             },
             onClick = {
-              // Auralis: open our own releases once an update repository is configured; never
-              // the upstream Echo Music download site.
-              echo.music.iad1tya.echomusic.updater.UPDATE_REPOSITORY?.let { repo ->
-                val intent =
-                  Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$repo/releases"))
-                context.startActivity(intent)
+              // Auralis: check our own releases and update inside the app (download + installer),
+              // never the browser and never the upstream Echo Music site.
+              if (!checkingUpdate) {
+                checkingUpdate = true
+                scope.launch {
+                  echo.music.iad1tya.echomusic.updater.checkForUpdate(
+                    context = context,
+                    onSuccess = { tag, isAvailable, changelog, _, _, description, _, apkUrl ->
+                      checkingUpdate = false
+                      echo.music.iad1tya.echomusic.updater.saveUpdateAvailableState(
+                        context,
+                        isAvailable,
+                      )
+                      if (isAvailable) {
+                        foundUpdate = Triple(tag, changelog, Pair(description, apkUrl))
+                      } else {
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(R.string.release_up_to_date),
+                            android.widget.Toast.LENGTH_SHORT,
+                          )
+                          .show()
+                      }
+                    },
+                    onError = {
+                      checkingUpdate = false
+                      android.widget.Toast.makeText(
+                          context,
+                          context.getString(R.string.cant_check_updates),
+                          android.widget.Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                    },
+                  )
+                }
               }
             }
           )
@@ -151,15 +199,15 @@ fun UpdateSettings(
     Text(
       text =
         if (echo.music.iad1tya.echomusic.updater.UPDATE_REPOSITORY == null)
-          "In-app updates are not available yet for Auralis Music."
-        else "Updates are downloaded from the Auralis Music releases page.",
+          stringResource(R.string.release_not_configured)
+        else stringResource(R.string.release_source_note),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
     )
 
     releaseNotes?.let { notes ->
-      echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = "What's New")
+      echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = stringResource(R.string.release_whats_new_badge))
       androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth(),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),

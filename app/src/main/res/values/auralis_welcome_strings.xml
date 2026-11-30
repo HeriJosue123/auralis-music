@@ -25,5 +25,9 @@
     <string name="release_downloading">Downloading… %1$d%%</string>
     <string name="release_install">Install</string>
     <string name="release_retry">Retry download</string>
+    <string name="release_checking">Checking for updates…</string>
+    <string name="release_up_to_date">You already have the latest version</string>
+    <string name="release_source_note">Tap to check for updates. They download and install right here, inside the app.</string>
+    <string name="release_not_configured">Updates are not available yet.</string>
     <string name="about_license_desc">Free and open-source software. Provided without any warranty.</string>
 </resources>
