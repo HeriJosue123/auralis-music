@@ -351,7 +351,9 @@ class ListenTogetherClient @Inject constructor(private val context: Context) {
     encodeDefaults = true
   }
 
-  private val codec = MessageCodec(MessageFormat.JSON, false)
+  // Auralis: the Listen Together server now only accepts Protobuf. Starting in JSON made it
+  // reply "invalid_message" to create/join, so no room code ever arrived.
+  private val codec = MessageCodec(MessageFormat.PROTOBUF, true)
 
   @Volatile private var webSocket: WebSocket? = null
   private var pingJob: Job? = null
@@ -441,8 +443,8 @@ class ListenTogetherClient @Inject constructor(private val context: Context) {
     val serverUrl = getServerUrl()
     log(LogLevel.INFO, "Connecting to server", serverUrl)
 
-    codec.format = MessageFormat.JSON
-    codec.compressionEnabled = false
+    codec.format = MessageFormat.PROTOBUF
+    codec.compressionEnabled = true
 
     val request = Request.Builder().url(serverUrl).build()
 

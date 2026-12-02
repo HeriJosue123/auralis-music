@@ -119,29 +119,110 @@ object SpotifyMapper {
     candidateArtist: String,
     candidateDurationSec: Int?,
   ): Double {
-    val normSpotifyTitle = cachedNormalize(spotifyTitle)
-    val normCandidateTitle = cachedNormalize(candidateTitle)
-    val normSpotifyArtist = cachedNormalize(spotifyArtist)
-    val normCandidateArtist = cachedNormalize(candidateArtist)
+    // Auralis: compare the base title (without "(Remix)", "- Live", "(feat. X)"...) and, separately,
+    // the version tags. Upstream deleted "(Remix)" before comparing, so "DM (Remix)" and the
+    // original "DM" looked identical and the wrong one was often played.
+    val normSpotifyTitle = baseTitle(spotifyTitle)
+    val normCandidateTitle = baseTitle(candidateTitle)
 
     val titleScore =
-      bigramSimilarity(
-        normSpotifyTitle,
-        cachedBigrams(normSpotifyTitle),
-        normCandidateTitle,
-        cachedBigrams(normCandidateTitle),
-      )
-    val artistScore =
-      bigramSimilarity(
-        normSpotifyArtist,
-        cachedBigrams(normSpotifyArtist),
-        normCandidateArtist,
-        cachedBigrams(normCandidateArtist),
-      )
-
+      if (normSpotifyTitle.isNotEmpty() && normSpotifyTitle == normCandidateTitle) 1.0
+      else
+        bigramSimilarity(
+          normSpotifyTitle,
+          cachedBigrams(normSpotifyTitle),
+          normCandidateTitle,
+          cachedBigrams(normCandidateTitle),
+        )
+    val artistScore = artistScore(spotifyArtist, candidateArtist)
     val durationScore = durationScore(spotifyDurationMs, candidateDurationSec)
-    return titleScore * 0.45 + artistScore * 0.35 + durationScore * 0.20
+
+    val spotifyTags = versionTags(spotifyTitle)
+    val candidateTags = versionTags(candidateTitle)
+    val versionMismatch = (spotifyTags - candidateTags).size + (candidateTags - spotifyTags).size
+    val score =
+      titleScore * 0.40 + artistScore * 0.35 + durationScore * 0.25 - versionMismatch * 0.35
+    return score.coerceIn(0.0, 1.0)
   }
+
+  /**
+   * True when at least one artist of the Spotify track is credited on the candidate. A candidate
+   * that only shares the title (same song name, different artist) is a different song.
+   */
+  fun artistsOverlap(spotifyArtists: List<String>, candidateArtists: List<String>): Boolean {
+    val a = spotifyArtists.map { foldText(it) }.filter { it.isNotBlank() }
+    val b = candidateArtists.map { foldText(it) }.filter { it.isNotBlank() }
+    if (a.isEmpty() || b.isEmpty()) return false
+    val joinedB = b.joinToString(" ")
+    return a.any { sa -> b.any { cb -> cb == sa || cb.contains(sa) || sa.contains(cb) } } ||
+      a.any { sa -> sa.length >= 4 && joinedB.contains(sa) }
+  }
+
+  /** Artist similarity 0..1: 1.0 when an artist is shared, otherwise a weak text similarity. */
+  private fun artistScore(spotifyArtist: String, candidateArtist: String): Double {
+    val a = foldText(spotifyArtist)
+    val b = foldText(candidateArtist)
+    if (a.isEmpty() || b.isEmpty()) return 0.0
+    if (a == b) return 1.0
+    val aWords = a.split(' ').filter { it.length >= 3 }.toSet()
+    val bWords = b.split(' ').filter { it.length >= 3 }.toSet()
+    if (aWords.isNotEmpty() && bWords.isNotEmpty()) {
+      val shared = aWords.intersect(bWords).size
+      val smaller = minOf(aWords.size, bWords.size)
+      if (shared > 0) return (0.6 + 0.4 * shared / smaller).coerceAtMost(1.0)
+    }
+    return bigramSimilarity(a, cachedBigrams(a), b, cachedBigrams(b)) * 0.6
+  }
+
+  private val VERSION_KEYWORDS: List<Pair<String, Regex>> =
+    listOf(
+      "remix" to Regex("\\bremix|\\brmx\\b"),
+      "live" to Regex("\\blive\\b|en vivo|en directo"),
+      "acoustic" to Regex("acoustic|acustic"),
+      "slowed" to Regex("slowed"),
+      "sped" to Regex("sped up|speed up|nightcore"),
+      "instrumental" to Regex("instrumental"),
+      "karaoke" to Regex("karaoke"),
+      "cover" to Regex("\\bcover\\b"),
+      "extended" to Regex("extended"),
+      "mashup" to Regex("mashup|bootleg"),
+    )
+
+  /** Version markers in a title ("remix", "live", "slowed"...), accent- and case-insensitive. */
+  fun versionTags(title: String): Set<String> {
+    val t = foldText(title)
+    return VERSION_KEYWORDS.filter { (_, re) -> re.containsMatchIn(t) }.map { it.first }.toSet()
+  }
+
+  /** Title without featured artists, bracketed/parenthesised parts or a " - suffix". */
+  fun baseTitle(title: String): String =
+    synchronized(baseTitleCache) {
+      baseTitleCache[title]?.let {
+        return it
+      }
+      val cut =
+        title
+          .replace(Regex("\\(.*?\\)|\\[.*?]"), " ")
+          .replace(Regex("\\s(feat\\.?|ft\\.?|featuring)\\s.*$", RegexOption.IGNORE_CASE), " ")
+          .replace(Regex("\\s[-–—]\\s.*$"), " ")
+      val folded = foldText(cut).ifEmpty { foldText(title) }
+      baseTitleCache[title] = folded
+      return folded
+    }
+
+  private val baseTitleCache =
+    object : LinkedHashMap<String, String>(NORM_CACHE_MAX_SIZE, 0.75f, true) {
+      override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean =
+        size > NORM_CACHE_MAX_SIZE
+    }
+
+  /** Lowercase, accents removed (á→a, ñ→n), only letters/digits/spaces. Keeps non-Latin scripts. */
+  fun foldText(text: String): String =
+    java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
+      .replace(Regex("\\p{M}+"), "")
+      .replace(Regex("[^\\p{L}\\p{N}\\s]"), " ")
+      .replace(MULTI_SPACE_PATTERN, " ")
+      .trim()
 
   /**
    * Scores a candidate against pre-computed Spotify track data. This is the fast path:
@@ -196,8 +277,8 @@ object SpotifyMapper {
     titleA: String,
     titleB: String,
   ): Double {
-    val normA = cachedNormalize(titleA)
-    val normB = cachedNormalize(titleB)
+    val normA = baseTitle(titleA)
+    val normB = baseTitle(titleB)
     if (normA.isEmpty() || normB.isEmpty()) return 0.0
     if (normA == normB) return 1.0
     val sim =

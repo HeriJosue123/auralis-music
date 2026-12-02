@@ -29,5 +29,20 @@
     <string name="release_up_to_date">You already have the latest version</string>
     <string name="release_source_note">Tap to check for updates. They download and install right here, inside the app.</string>
     <string name="release_not_configured">Updates are not available yet.</string>
+    <string name="lt_how_title">How it works</string>
+    <string name="lt_how_step1_title">1. Create a room</string>
+    <string name="lt_how_step1_desc">Start a session and share the room code with your friends.</string>
+    <string name="lt_how_step2_title">2. Join a friend</string>
+    <string name="lt_how_step2_desc">Enter their room code to join their session.</string>
+    <string name="lt_how_step3_title">3. Listen in sync</string>
+    <string name="lt_how_step3_desc">The host controls the music and everyone hears it at the same time.</string>
+    <string name="lt_reconnect">Reconnect</string>
+    <string name="lt_no_response">The server didn\'t respond. Try again.</string>
+    <string name="video_quality_title">Video quality</string>
+    <string name="video_quality_auto">Automatic</string>
+    <string name="video_quality_auto_desc">1080p on Wi-Fi, 480p on mobile data</string>
+    <string name="video_quality_480_desc">Smoothest, uses the least data</string>
+    <string name="video_quality_720_desc">HD, balanced</string>
+    <string name="video_quality_1080_desc">Full HD, uses the most data</string>
     <string name="about_license_desc">Free and open-source software. Provided without any warranty.</string>
 </resources>

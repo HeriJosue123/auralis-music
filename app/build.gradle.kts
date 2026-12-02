@@ -33,8 +33,8 @@ android {
     applicationId = "echo.music.iad1tya"
     minSdk = 26
     targetSdk = 36
-    versionCode = 174
-    versionName = "1.4.10.3"
+    versionCode = 175
+    versionName = "1.4.10.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -73,6 +73,10 @@ android {
     // add nightly build label support
     val isNightly = project.hasProperty("nightly") && project.property("nightly") == "true"
     buildConfigField("Boolean", "IS_NIGHTLY", isNightly.toString())
+
+    // Auralis: which GitHub releases this build follows. "stable" = the latest normal release
+    // (friends' app); "beta" = pre-releases only (the separate Auralis Beta test app).
+    buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
 
     // Discord application (public client id, OAuth2 PKCE — no client secret). Auralis' own app id
     // comes from local.properties / the environment; until one is registered, the upstream Echo
@@ -193,6 +197,16 @@ android {
       signingConfig = signingConfigs.getByName("debug")
       matchingFallbacks += listOf("release")
       buildConfigField("String", "ARCHITECTURE", "\"release\"")
+    }
+    // Auralis Beta: the owner's private test app. Separate package (installs next to the normal
+    // app), named "Auralis Beta", and it only follows GitHub pre-releases. Version = base + ".N"
+    // where N comes from -PbetaNumber (e.g. 1.4.10.4.1, 1.4.10.4.2...).
+    create("beta") {
+      initWith(getByName("fast"))
+      applicationIdSuffix = ".beta"
+      versionNameSuffix = ".${project.findProperty("betaNumber")?.toString() ?: "1"}"
+      matchingFallbacks += listOf("release")
+      buildConfigField("String", "UPDATE_CHANNEL", "\"beta\"")
     }
   }
 

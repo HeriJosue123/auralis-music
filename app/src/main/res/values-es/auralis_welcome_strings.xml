@@ -29,5 +29,20 @@
     <string name="release_up_to_date">Ya tienes la versión más reciente</string>
     <string name="release_source_note">Toca para buscar actualizaciones. Se descargan e instalan aquí mismo, dentro de la app.</string>
     <string name="release_not_configured">Las actualizaciones todavía no están disponibles.</string>
+    <string name="lt_how_title">Cómo funciona</string>
+    <string name="lt_how_step1_title">1. Crea una sala</string>
+    <string name="lt_how_step1_desc">Inicia una sesión y comparte el código de la sala con tus amigos.</string>
+    <string name="lt_how_step2_title">2. Únete a un amigo</string>
+    <string name="lt_how_step2_desc">Escribe el código de su sala para entrar a su sesión.</string>
+    <string name="lt_how_step3_title">3. Escuchen al mismo tiempo</string>
+    <string name="lt_how_step3_desc">El anfitrión controla la música y todos la oyen igual, al mismo tiempo.</string>
+    <string name="lt_reconnect">Reconectar</string>
+    <string name="lt_no_response">El servidor no respondió. Intenta de nuevo.</string>
+    <string name="video_quality_title">Calidad de video</string>
+    <string name="video_quality_auto">Automática</string>
+    <string name="video_quality_auto_desc">1080p con Wi-Fi, 480p con datos móviles</string>
+    <string name="video_quality_480_desc">La más fluida, gasta menos datos</string>
+    <string name="video_quality_720_desc">HD, equilibrada</string>
+    <string name="video_quality_1080_desc">Full HD, gasta más datos</string>
     <string name="about_license_desc">Software libre y de código abierto. Se distribuye sin ninguna garantía.</string>
 </resources>

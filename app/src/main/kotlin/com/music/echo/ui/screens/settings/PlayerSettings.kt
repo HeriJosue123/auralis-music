@@ -203,6 +203,33 @@ fun PlayerSettings(
 
   var showAudioQualityWifiDialog by remember { mutableStateOf(false) }
   var showAudioQualityCellularDialog by remember { mutableStateOf(false) }
+  var showVideoQualityDialog by remember { mutableStateOf(false) }
+  val (videoQuality, onVideoQualityChange) =
+    rememberEnumPreference(
+      echo.music.iad1tya.podcast.VideoQualityKey,
+      defaultValue = echo.music.iad1tya.podcast.VideoQualityPreference.AUTO,
+    )
+  val videoQualityLabel: @Composable (echo.music.iad1tya.podcast.VideoQualityPreference) -> String =
+    {
+      when (it) {
+        echo.music.iad1tya.podcast.VideoQualityPreference.AUTO ->
+          stringResource(R.string.video_quality_auto)
+        else -> "${it.targetHeight}p"
+      }
+    }
+  val videoQualityDesc: @Composable (echo.music.iad1tya.podcast.VideoQualityPreference) -> String =
+    {
+      when (it) {
+        echo.music.iad1tya.podcast.VideoQualityPreference.AUTO ->
+          stringResource(R.string.video_quality_auto_desc)
+        echo.music.iad1tya.podcast.VideoQualityPreference.P480 ->
+          stringResource(R.string.video_quality_480_desc)
+        echo.music.iad1tya.podcast.VideoQualityPreference.P720 ->
+          stringResource(R.string.video_quality_720_desc)
+        echo.music.iad1tya.podcast.VideoQualityPreference.P1080 ->
+          stringResource(R.string.video_quality_1080_desc)
+      }
+    }
   var showDownloadQualityDialog by remember { mutableStateOf(false) }
   var showPlaybackEngineDialog by remember { mutableStateOf(false) }
 
@@ -236,6 +263,21 @@ fun PlayerSettings(
         ),
       valueText = { it.label },
       valueDescription = { "${it.detail} (${it.hourly})" },
+    )
+  }
+
+  if (showVideoQualityDialog) {
+    EnumDialog(
+      onDismiss = { showVideoQualityDialog = false },
+      onSelect = {
+        onVideoQualityChange(it)
+        showVideoQualityDialog = false
+      },
+      title = stringResource(R.string.video_quality_title),
+      current = videoQuality,
+      values = echo.music.iad1tya.podcast.VideoQualityPreference.entries.toList(),
+      valueText = { videoQualityLabel(it) },
+      valueDescription = { videoQualityDesc(it) },
     )
   }
 
@@ -465,6 +507,18 @@ fun PlayerSettings(
                 )
               },
               onClick = { showAudioQualityCellularDialog = true },
+            ),
+          )
+
+          add(
+            Material3SettingsItem(
+              isHighlighted = (highlightKey == stringResource(R.string.video_quality_title)),
+              icon = painterResource(R.drawable.ic_smart_display),
+              title = { Text(stringResource(R.string.video_quality_title)) },
+              description = {
+                Text("${videoQualityLabel(videoQuality)} · ${videoQualityDesc(videoQuality)}")
+              },
+              onClick = { showVideoQualityDialog = true },
             ),
           )
 

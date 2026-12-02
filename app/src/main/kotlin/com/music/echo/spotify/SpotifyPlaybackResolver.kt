@@ -85,6 +85,11 @@ open class SpotifyPlaybackResolver @Inject constructor() {
 
     var bestSong: SongItem? = null
     var bestScore = 0.0
+    // Auralis: a candidate whose artists don't include any of the track's artists is only kept as
+    // a last resort (exact title + same length), never preferred over a real match.
+    var fallbackSong: SongItem? = null
+    val spotifyArtistList = track.artists.map { it.name }
+    val spotifyTags = SpotifyMapper.versionTags(track.name)
 
     for (query in queries) {
       // First try anonymous search (setLogin = false) so personal watch history/trending does not
@@ -120,6 +125,23 @@ open class SpotifyPlaybackResolver @Inject constructor() {
         // "Sajna")
         if (titleSim < 0.25) continue
 
+        val candidateArtists = candidate.artists.map { it.name }
+        if (!SpotifyMapper.artistsOverlap(spotifyArtistList, candidateArtists)) {
+          val sameLength =
+            track.durationMs > 0 &&
+              candidate.duration != null &&
+              abs(candidate.duration!! - track.durationMs / 1000) <= 3
+          if (
+            fallbackSong == null &&
+              sameLength &&
+              SpotifyMapper.baseTitle(track.name) == SpotifyMapper.baseTitle(candidate.title) &&
+              SpotifyMapper.versionTags(candidate.title) == spotifyTags
+          ) {
+            fallbackSong = candidate
+          }
+          continue
+        }
+
         val score =
           SpotifyMapper.matchScore(
             spotifyTitle = track.name,
@@ -141,14 +163,14 @@ open class SpotifyPlaybackResolver @Inject constructor() {
         }
       }
 
-      // If good match found (>= 0.55), don't query further
-      if (bestScore >= 0.55) {
+      // If good match found (>= 0.6), don't query further
+      if (bestScore >= 0.6) {
         return bestSong
       }
     }
 
-    // Return best match only if confidence score is acceptable (>= 0.35)
-    return if (bestScore >= 0.35) bestSong else null
+    // Return best match only if confidence score is acceptable (>= 0.45)
+    return if (bestScore >= 0.45) bestSong else fallbackSong
   }
 
   open suspend fun resolveTracks(

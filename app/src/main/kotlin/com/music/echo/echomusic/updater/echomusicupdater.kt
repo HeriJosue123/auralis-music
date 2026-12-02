@@ -693,9 +693,14 @@ suspend fun checkForUpdate(
           return@withContext
         }
     try {
-      val url = URL("https://api.github.com/repos/$repo/releases/latest")
-      val json = url.openStream().bufferedReader().use { it.readText() }
-      val targetRelease = JSONObject(json)
+      val targetRelease =
+        fetchChannelRelease(repo)
+          ?: run {
+            withContext(Dispatchers.Main) {
+              onSuccess(BuildConfig.VERSION_NAME, false, emptyList(), "", "", null, null, null)
+            }
+            return@withContext
+          }
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
@@ -757,10 +762,7 @@ suspend fun checkForUpdate(
         for (j in 0 until assets.length()) {
           val asset = assets.getJSONObject(j)
           val assetName = asset.getString("name")
-          if (
-            assetName.endsWith(".apk", ignoreCase = true) &&
-              !assetName.lowercase().contains("debug")
-          ) {
+          if (isChannelApk(assetName)) {
             val apkSizeInBytes = asset.getLong("size")
             apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
             apkDownloadUrl = asset.getString("browser_download_url")
@@ -793,6 +795,45 @@ suspend fun checkForUpdate(
       withContext(Dispatchers.Main) { onError() }
     }
   }
+}
+
+/** True for the Auralis Beta test app, which follows GitHub pre-releases only. */
+val IS_BETA_CHANNEL: Boolean
+  get() = BuildConfig.UPDATE_CHANNEL == "beta"
+
+/** APK asset of this build's channel: "...Beta....apk" for beta, any other non-debug APK for stable. */
+fun isChannelApk(assetName: String): Boolean {
+  val lower = assetName.lowercase()
+  if (!lower.endsWith(".apk") || lower.contains("debug")) return false
+  return if (IS_BETA_CHANNEL) lower.contains("beta") else !lower.contains("beta")
+}
+
+/**
+ * The release this build should offer. Stable: GitHub's "latest" (pre-releases are never latest,
+ * so friends never see test builds). Beta: the newest pre-release that carries a Beta APK.
+ */
+fun fetchChannelRelease(repo: String): JSONObject? {
+  if (!IS_BETA_CHANNEL) {
+    val json =
+      URL("https://api.github.com/repos/$repo/releases/latest").openStream().bufferedReader().use {
+        it.readText()
+      }
+    return JSONObject(json)
+  }
+  val json =
+    URL("https://api.github.com/repos/$repo/releases?per_page=30").openStream().bufferedReader().use {
+      it.readText()
+    }
+  val releases = JSONArray(json)
+  for (i in 0 until releases.length()) {
+    val r = releases.getJSONObject(i)
+    if (!r.optBoolean("prerelease") || r.optBoolean("draft")) continue
+    val assets = r.optJSONArray("assets") ?: continue
+    for (j in 0 until assets.length()) {
+      if (isChannelApk(assets.getJSONObject(j).optString("name"))) return r
+    }
+  }
+  return null
 }
 
 const val KEY_LAST_SEEN_CHANGELOG_VERSION = "last_seen_changelog_version"

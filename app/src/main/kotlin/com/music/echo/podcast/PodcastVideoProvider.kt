@@ -21,7 +21,11 @@ data class VideoTrackOption(
 object PodcastVideoProvider {
   private const val TAG = "PodcastVideoProvider"
 
-  suspend fun findOfficialMusicVideoId(title: String, artist: String): String? =
+  suspend fun findOfficialMusicVideoId(
+    title: String,
+    artist: String,
+    songDurationSec: Int? = null,
+  ): String? =
     withContext(Dispatchers.IO) {
       if (title.isBlank()) return@withContext null
       try {
@@ -37,7 +41,14 @@ object PodcastVideoProvider {
 
         for (query in queries) {
           val result = YouTube.search(query, YouTube.SearchFilter.FILTER_VIDEO).getOrNull()
-          val items = result?.items?.filterIsInstance<SongItem>().orEmpty()
+          // Auralis: same timeline only. A video longer/shorter than the song (intro, skit,
+          // extended cut) makes the position jump when switching between song and video.
+          val items =
+            result?.items?.filterIsInstance<SongItem>().orEmpty().filter { item ->
+              songDurationSec == null ||
+                songDurationSec <= 0 ||
+                (item.duration != null && kotlin.math.abs(item.duration!! - songDurationSec) <= 4)
+            }
           if (items.isEmpty()) continue
 
           val omvMatch =

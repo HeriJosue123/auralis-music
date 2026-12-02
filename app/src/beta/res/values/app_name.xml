@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auralis Beta: the owner's private test app. -->
+<resources>
+    <string name="app_name">Auralis Beta</string>
+</resources>

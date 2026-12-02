@@ -103,12 +103,10 @@ fun UpdateSettings(
 
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
       try {
-        val url =
-          java.net.URL(
-            "https://api.github.com/repos/${echo.music.iad1tya.echomusic.updater.requireUpdateRepository()}/releases/latest"
-          )
-        val json = url.openStream().bufferedReader().use { it.readText() }
-        val targetRelease = JSONObject(json)
+        val targetRelease =
+          echo.music.iad1tya.echomusic.updater.fetchChannelRelease(
+            echo.music.iad1tya.echomusic.updater.requireUpdateRepository()
+          ) ?: return@withContext
         releaseNotes = targetRelease.getString("body")
       } catch (e: Exception) {
         e.printStackTrace()

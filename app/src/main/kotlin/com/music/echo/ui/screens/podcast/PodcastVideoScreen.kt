@@ -42,6 +42,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import echo.music.iad1tya.utils.dataStore
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -178,15 +180,23 @@ fun PodcastVideoScreen(navController: NavController) {
   var currentPosition by remember { mutableLongStateOf(startPositionMs) }
   var duration by remember { mutableLongStateOf(0L) }
 
-  fun exitVideoPlayer() {
+  // Auralis: true once the video has taken over the song (audio paused, video playing).
+  var videoTookOver by remember { mutableStateOf(false) }
+  var handedBack by remember { mutableStateOf(false) }
+
+  fun handBackToSong() {
+    if (handedBack) return
+    handedBack = true
+    if (!videoTookOver) return // song never stopped: leave it exactly where it is
     val exitPos =
-      if (exoPlayer.currentPosition > 0) exoPlayer.currentPosition else lastKnownPosition
-    val wasPlaying = isPlaying
-    activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+      runCatching { exoPlayer.currentPosition }.getOrNull()?.takeIf { it > 0 } ?: lastKnownPosition
     playerConnection.player.seekTo(exitPos)
-    if (wasPlaying) {
-      playerConnection.player.play()
-    }
+    if (isPlaying) playerConnection.player.play()
+  }
+
+  fun exitVideoPlayer() {
+    activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    handBackToSong()
     exoPlayer.stop()
     navController.popBackStack()
   }
@@ -211,12 +221,7 @@ fun PodcastVideoScreen(navController: NavController) {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         windowInsetsController?.show(WindowInsetsCompat.Type.systemBars())
       }
-      if (lastKnownPosition > 0) {
-        playerConnection.player.seekTo(lastKnownPosition)
-      }
-      if (isPlaying) {
-        playerConnection.player.play()
-      }
+      handBackToSong()
     }
   }
 
@@ -265,16 +270,26 @@ fun PodcastVideoScreen(navController: NavController) {
   var scrubPosition by remember { mutableLongStateOf(0L) }
   var resizeZoom by remember { mutableStateOf(false) }
 
+  // Auralis: the song keeps playing while the video loads. When the video is ready, jump it to
+  // where the song is *now* (not where it was when loading began) and only then pause the song.
+  fun takeOverFromSong() {
+    if (videoTookOver || handedBack) return
+    videoTookOver = true
+    val songPos = playerConnection.player.currentPosition
+    if (playerConnection.player.isPlaying) playerConnection.player.pause()
+    if (songPos > 0 && kotlin.math.abs(exoPlayer.currentPosition - songPos) > 700) {
+      exoPlayer.seekTo(songPos)
+    }
+    lastKnownPosition = songPos
+  }
+
   // Manage ExoPlayer listener & release with seamless handover
   DisposableEffect(exoPlayer) {
     val listener =
       object : Player.Listener {
         override fun onRenderedFirstFrame() {
           isVideoReady = true
-          // Seamless audio handover: pause main audio player only when video is decoded
-          if (playerConnection.player.isPlaying) {
-            playerConnection.player.pause()
-          }
+          takeOverFromSong()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -284,9 +299,7 @@ fun PodcastVideoScreen(navController: NavController) {
             if (d > 0) duration = d
             if (!isVideoReady) {
               isVideoReady = true
-              if (playerConnection.player.isPlaying) {
-                playerConnection.player.pause()
-              }
+              takeOverFromSong()
             }
           }
         }
@@ -336,7 +349,11 @@ fun PodcastVideoScreen(navController: NavController) {
             mediaMetadata?.musicVideoType == MUSIC_VIDEO_TYPE_ATV ||
             mediaMetadata?.isVideoSong != true)
       ) {
-        PodcastVideoProvider.findOfficialMusicVideoId(title, author) ?: videoId
+        PodcastVideoProvider.findOfficialMusicVideoId(
+          title,
+          author,
+          mediaMetadata?.duration?.takeIf { it > 0 },
+        ) ?: videoId
       } else {
         videoId
       }
@@ -348,11 +365,19 @@ fun PodcastVideoScreen(navController: NavController) {
     tracks = resolved
     isLoadingTracks = false
 
-    // Default to 720p or 1080p, or highest available
+    // Auralis: starting quality comes from Settings > Player > Video quality (Auto = 1080p on
+    // Wi-Fi, 480p on mobile data). Every resolution stays selectable in the video menu.
+    val qualityPref =
+      runCatching {
+          val raw =
+            context.dataStore.data.first()[echo.music.iad1tya.podcast.VideoQualityKey]
+          echo.music.iad1tya.podcast.VideoQualityPreference.entries.firstOrNull {
+            it.name == raw
+          }
+        }
+        .getOrNull() ?: echo.music.iad1tya.podcast.VideoQualityPreference.AUTO
     val defaultTrack =
-      resolved.firstOrNull { it.height == 720 }
-        ?: resolved.firstOrNull { it.height == 1080 }
-        ?: resolved.firstOrNull()
+      echo.music.iad1tya.podcast.pickDefaultVideoTrack(context, resolved, qualityPref)
 
     selectedTrack = defaultTrack
 

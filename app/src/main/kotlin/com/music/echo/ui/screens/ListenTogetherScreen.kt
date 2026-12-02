@@ -141,6 +141,18 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
     }
   }
 
+  // Auralis: if the server never answers, release the button after 15 s instead of staying gray.
+  LaunchedEffect(isCreatingRoom, isJoiningRoom) {
+    if (isCreatingRoom || isJoiningRoom) {
+      kotlinx.coroutines.delay(15_000)
+      if (isCreatingRoom || isJoiningRoom) {
+        isCreatingRoom = false
+        isJoiningRoom = false
+        joinErrorMessage = context.getString(R.string.lt_no_response)
+      }
+    }
+  }
+
   LaunchedEffect(listenTogetherManager) {
     // Auralis: opening this screen no longer contacts the (third-party) Listen Together server by
     // itself. It connects when the user creates/joins a room or taps reconnect, or here only to
@@ -167,6 +179,20 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
         is ListenTogetherEvent.JoinApproved -> {
           isJoiningRoom = false
           joinErrorMessage = null
+        }
+        is ListenTogetherEvent.ServerError -> {
+          if (isCreatingRoom || isJoiningRoom) {
+            isCreatingRoom = false
+            isJoiningRoom = false
+            joinErrorMessage = event.message.ifBlank { context.getString(R.string.lt_no_response) }
+          }
+        }
+        is ListenTogetherEvent.ConnectionError -> {
+          if (isCreatingRoom || isJoiningRoom) {
+            isCreatingRoom = false
+            isJoiningRoom = false
+            joinErrorMessage = context.getString(R.string.lt_no_response)
+          }
         }
         is ListenTogetherEvent.RoomCreated -> {
           isCreatingRoom = false
@@ -428,25 +454,25 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             verticalArrangement = Arrangement.spacedBy(20.dp),
           ) {
             Text(
-              text = "How it Works",
+              text = stringResource(R.string.lt_how_title),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
             )
 
             InstructionStep(
-              title = "1. Create a Room",
-              description = "Start a session and share the unique room code with your friends.",
+              title = stringResource(R.string.lt_how_step1_title),
+              description = stringResource(R.string.lt_how_step1_desc),
             )
 
             InstructionStep(
-              title = "2. Join a Friend",
-              description = "Enter their room code to join their session instantly.",
+              title = stringResource(R.string.lt_how_step2_title),
+              description = stringResource(R.string.lt_how_step2_desc),
             )
 
             InstructionStep(
-              title = "3. Sync Playback",
-              description = "The host controls the music. Everyone listens in perfect sync!",
+              title = stringResource(R.string.lt_how_step3_title),
+              description = stringResource(R.string.lt_how_step3_desc),
             )
           }
         }
@@ -642,7 +668,7 @@ private fun ConnectionStatusCard(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(12.dp),
           ) {
-            Text("Reconnect", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.lt_reconnect), fontWeight = FontWeight.SemiBold)
           }
         }
       }
