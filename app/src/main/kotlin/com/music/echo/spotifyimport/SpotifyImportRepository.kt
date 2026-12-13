@@ -84,7 +84,16 @@ constructor(
         return@withContext SpotifyImportSession()
       }
 
-      refreshAccessToken(spDc = spDc, spKey = prefs[SpotifySpKeyKey].orEmpty())
+      // Auralis: one quiet retry — Spotify's token endpoint fails now and then (rotated TOTP
+      // secret, rate limits) even when the login cookie is perfectly valid.
+      var tokenResult = refreshAccessToken(spDc = spDc, spKey = prefs[SpotifySpKeyKey].orEmpty())
+      val firstError = tokenResult.exceptionOrNull()
+      if (firstError != null && firstError !is CancellationException) {
+        kotlinx.coroutines.delay(1500)
+        tokenResult = refreshAccessToken(spDc = spDc, spKey = prefs[SpotifySpKeyKey].orEmpty())
+      }
+
+      tokenResult
         .fold(
           onSuccess = {
             val refreshed = context.dataStore.data.first()
@@ -98,7 +107,10 @@ constructor(
             if (error is CancellationException) throw error
             reportException(error)
             if ((error as? Spotify.SpotifyException)?.statusCode == 401) {
-              logout()
+              // Auralis: never wipe the login here. An "anonymous token" also happens with a
+              // valid cookie, and logging out forced the user to sign in to Spotify again. The
+              // cookie is kept so "Tap to refresh" (or the next app start) can recover; the user
+              // can still disconnect explicitly from settings.
               SpotifyImportSession(isAuthenticated = false)
             } else {
               // Transient network failure: retain cached session credentials

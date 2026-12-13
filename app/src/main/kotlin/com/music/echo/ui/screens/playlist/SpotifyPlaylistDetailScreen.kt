@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -230,7 +233,7 @@ fun SpotifyPlaylistDetailScreen(
                       },
                       onError = {
                         coroutineScope.launch {
-                          snackbarHostState.showSnackbar("Unable to match stream on YouTube/Addon")
+                          snackbarHostState.showSnackbar(context.getString(R.string.spotify_no_match_generic))
                         }
                       },
                     )
@@ -249,7 +252,7 @@ fun SpotifyPlaylistDetailScreen(
                     },
                     onError = {
                       coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Unable to match stream on YouTube/Addon")
+                        snackbarHostState.showSnackbar(context.getString(R.string.spotify_no_match_generic))
                       }
                     },
                   )
@@ -405,7 +408,7 @@ fun SpotifyPlaylistDetailScreen(
                     onError = {
                       coroutineScope.launch {
                         snackbarHostState.showSnackbar(
-                          "Could not match \"${track.name}\" to a playable stream",
+                          context.getString(R.string.spotify_no_match, track.name),
                         )
                       }
                     },
@@ -542,9 +545,14 @@ fun SpotifyPlaylistDetailScreen(
       scrollBehavior = scrollBehavior,
     )
 
-    SnackbarHost(
+    echo.music.iad1tya.ui.component.AuralisSnackbarHost(
       hostState = snackbarHostState,
-      modifier = Modifier.align(Alignment.BottomCenter),
+      // Auralis: sit above the mini player and the bottom bar instead of hidden behind them.
+      modifier =
+        Modifier.align(Alignment.BottomCenter)
+          .windowInsetsPadding(
+            LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
+          ),
     )
   }
 }

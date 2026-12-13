@@ -44,5 +44,7 @@
     <string name="video_quality_480_desc">Smoothest, uses the least data</string>
     <string name="video_quality_720_desc">HD, balanced</string>
     <string name="video_quality_1080_desc">Full HD, uses the most data</string>
+    <string name="spotify_no_match">Couldn\'t find \"%1$s\" on YouTube</string>
+    <string name="spotify_no_match_generic">Couldn\'t find this song on YouTube</string>
     <string name="about_license_desc">Free and open-source software. Provided without any warranty.</string>
 </resources>

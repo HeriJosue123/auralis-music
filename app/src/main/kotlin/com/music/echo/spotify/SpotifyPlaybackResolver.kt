@@ -91,34 +91,22 @@ open class SpotifyPlaybackResolver @Inject constructor() {
     val spotifyArtistList = track.artists.map { it.name }
     val spotifyTags = SpotifyMapper.versionTags(track.name)
 
-    for (query in queries) {
+    suspend fun search(query: String, filter: YouTube.SearchFilter): List<SongItem> {
       // First try anonymous search (setLogin = false) so personal watch history/trending does not
-      // hijack the result
-      var searchResult =
-        YouTube.search(query, YouTube.SearchFilter.FILTER_SONG, setLogin = false).getOrNull()
-      var candidates =
-        searchResult
+      // hijack the result; if it returns nothing, fall back to the default search.
+      suspend fun items(login: Boolean?): List<SongItem> =
+        YouTube.search(query, filter, setLogin = login)
+          .getOrNull()
           ?.items
           ?.filterIsInstance<SongItem>()
-          ?.filter {
-            !hideExplicit || !it.explicit
-          }
+          ?.filter { !hideExplicit || !it.explicit }
           .orEmpty()
+      val anonymous = items(false)
+      return if (anonymous.isNotEmpty()) anonymous else items(null)
+    }
 
-      // If anonymous search returned nothing, fallback to default search
-      if (candidates.isEmpty()) {
-        searchResult =
-          YouTube.search(query, YouTube.SearchFilter.FILTER_SONG, setLogin = null).getOrNull()
-        candidates =
-          searchResult
-            ?.items
-            ?.filterIsInstance<SongItem>()
-            ?.filter {
-              !hideExplicit || !it.explicit
-            }
-            .orEmpty()
-      }
-
+    /** Scores [candidates]; returns a song only when it is a sure match (>= 0.85). */
+    fun consider(candidates: List<SongItem>): SongItem? {
       for (candidate in candidates) {
         val titleSim = SpotifyMapper.titleSimilarity(track.name, candidate.title)
         // Filter out candidates whose titles do not resemble the track name (e.g. "Saibo" vs
@@ -156,16 +144,28 @@ open class SpotifyPlaybackResolver @Inject constructor() {
           bestScore = score
           bestSong = candidate
         }
-
-        // If high confidence match found (>= 0.85), return immediately
-        if (bestScore >= 0.85) {
-          return bestSong
-        }
+        if (bestScore >= 0.85) return bestSong
       }
+      return null
+    }
 
+    for (query in queries) {
+      consider(search(query, YouTube.SearchFilter.FILTER_SONG))?.let {
+        return it
+      }
       // If good match found (>= 0.6), don't query further
-      if (bestScore >= 0.6) {
-        return bestSong
+      if (bestScore >= 0.6) return bestSong
+    }
+
+    // Auralis: some tracks (older remixes, collabs) exist on YouTube only as a video, not as a
+    // YouTube Music "song". Before giving up, look at videos with the same artist/version rules.
+    if (bestScore < 0.45) {
+      val videoQueries = queries.take(2)
+      for (query in videoQueries) {
+        consider(search(query, YouTube.SearchFilter.FILTER_VIDEO))?.let {
+          return it
+        }
+        if (bestScore >= 0.6) return bestSong
       }
     }
 
