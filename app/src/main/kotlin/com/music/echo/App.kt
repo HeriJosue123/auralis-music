@@ -120,8 +120,21 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     echo.music.iad1tya.utils.cipher.CipherDeobfuscator.initialize(this)
     echo.music.iad1tya.utils.YTPlayerUtils.initialize()
 
+    // Auralis: the Beta (owner's test app) also logs, so playback problems can be diagnosed
+    // from logcat on a real phone. The normal app stays quiet.
     if (BuildConfig.DEBUG) {
       Timber.plant(Timber.DebugTree())
+    } else if (BuildConfig.UPDATE_CHANNEL == "beta") {
+      // Some phones (Honor/Huawei) drop every app log below ERROR, so the Beta writes its
+      // messages at ERROR level with the real level in front, e.g. "[D] ...".
+      Timber.plant(
+        object : Timber.DebugTree() {
+          override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            val label = "VDIWEA".getOrElse(priority - 2) { '?' }
+            super.log(android.util.Log.ERROR, tag, "[$label] $message", t)
+          }
+        }
+      )
     }
 
     applicationScope.launch(Dispatchers.IO) {

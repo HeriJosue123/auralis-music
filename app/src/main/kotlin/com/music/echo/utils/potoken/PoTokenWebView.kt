@@ -264,6 +264,10 @@ private constructor(
   val isExpired: Boolean
     get() = Instant.now().isAfter(expirationInstant)
 
+  /** Whether [isExpired] will turn true within [seconds]. */
+  fun expiresWithin(seconds: Long): Boolean =
+    Instant.now().plusSeconds(seconds).isAfter(expirationInstant)
+
   // endregion
 
   // region Handling multiple emitters

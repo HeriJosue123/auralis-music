@@ -2,187 +2,192 @@ package echo.music.iad1tya.utils.potoken
 
 import android.webkit.CookieManager
 import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 
-class PoTokenGenerator {
+/**
+ * BotGuard PoTokens minted in a hidden WebView.
+ *
+ * The token handed out is the session-bound one, so one mint serves every video until it expires.
+ * Minting (WebView spin-up + BotGuard JS) takes 2-10 s on a slow phone, so:
+ * - a mint runs in its own scope and is shared: a caller that gives up waiting does not cancel or
+ *   discard it, and the next caller picks up the same mint instead of starting over;
+ * - the next mint starts in the background before the current token expires, so a tap after hours
+ *   in the background does not pay for a cold mint.
+ *
+ * Use [shared]: two instances meant two WebViews competing for the CPU.
+ */
+class PoTokenGenerator private constructor() {
   private val TAG = "PoTokenGenerator"
 
   private val webViewSupported by lazy { runCatching { CookieManager.getInstance() }.isSuccess }
-  private var webViewBadImpl = false // whether the system has a bad WebView implementation
+  @Volatile private var webViewBadImpl = false // whether the system has a bad WebView implementation
 
-  private val webPoTokenGenLock = Mutex()
-  private var webPoTokenSessionId: String? = null
-  private var webPoTokenStreamingPot: String? = null
-  private var webPoTokenGenerator: PoTokenWebView? = null
+  private class Minted(
+    val sessionId: String,
+    val generator: PoTokenWebView,
+    val streamingPot: String,
+  )
 
-  fun initialize() {
-    if (!webViewSupported || webViewBadImpl) return
-    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
-      try {
-        webPoTokenGenLock.withLock {
-          if (webPoTokenGenerator == null) {
-            Timber.tag(TAG).d("Pre-initializing PoTokenWebView in background...")
-            webPoTokenSessionId = "init-" + System.currentTimeMillis()
-            webPoTokenGenerator =
-              PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
-            webPoTokenStreamingPot = webPoTokenGenerator!!.generatePoToken(webPoTokenSessionId!!)
-          }
-        }
-      } catch (e: Exception) {
-        Timber.tag(TAG).e(e, "Failed to pre-initialize PoTokenWebView")
-      }
-    }
-  }
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+  private val lock = Any()
+  @Volatile private var minted: Minted? = null
+  private var minting: Deferred<Minted>? = null
+  private var mintingSession: String? = null
+  private var refreshJob: Job? = null
+
+  /** Kept for callers; the first real request (InnerTubeX prewarm) mints with the real session. */
+  fun initialize() {}
 
   fun getWebClientPoToken(videoId: String, sessionId: String): PoTokenResult? {
-    Timber.tag(TAG).d("getWebClientPoToken called: videoId=$videoId, sessionId=$sessionId")
-    Timber.tag(TAG).d("WebView state: supported=$webViewSupported, badImpl=$webViewBadImpl")
     if (!webViewSupported || webViewBadImpl) {
       Timber.tag(TAG)
         .d("WebView not available: supported=$webViewSupported, badImpl=$webViewBadImpl")
       return null
     }
 
+    val current = minted
+    val ready =
+      current != null && current.sessionId == sessionId && !current.generator.isExpired
+    if (!ready) Timber.tag(TAG).d("poToken needed for $videoId; waiting for a mint")
+    val mint = if (ready) null else startMint(sessionId)
     return try {
-      Timber.tag(TAG)
-        .d("Calling runBlocking to generate poToken (timeout=${POTOKEN_TIMEOUT_MS}ms)...")
       runBlocking {
-        withTimeout(POTOKEN_TIMEOUT_MS) {
-          getWebClientPoToken(videoId, sessionId, forceRecreate = false)
+        withTimeout(WAIT_TIMEOUT_MS) {
+          val m = current?.takeIf { ready } ?: mint!!.await()
+          PoTokenResult(
+            playerRequestPoToken = m.streamingPot,
+            streamingDataPoToken = videoToken(m, videoId),
+          )
         }
       }
     } catch (e: TimeoutCancellationException) {
-      // The WebView's sandboxed process can be culled by the OS (storage pressure, low
-      // memory, etc.) which leaves the PoToken WebView call hung indefinitely. Cap it so
-      // playerResponseForPlayback can fall through to non-PoToken fallback clients (e.g.
-      // ANDROID_VR) instead of blocking the entire playback path.
+      // The mint keeps running and will serve the next request.
       Timber.tag(TAG)
-        .w("poToken generation timed out after ${POTOKEN_TIMEOUT_MS}ms; proceeding without PoToken")
-      runBlocking {
-        webPoTokenGenLock.withLock {
-          try {
-            withContext(Dispatchers.Main) { webPoTokenGenerator?.close() }
-          } catch (closeEx: Exception) {
-            Timber.tag(TAG).e(closeEx, "Exception closing PoTokenWebView during timeout cleanup")
-          }
-          webPoTokenGenerator = null
-          webPoTokenStreamingPot = null
-          webPoTokenSessionId = null
-        }
-      }
+        .w("poToken not ready after ${WAIT_TIMEOUT_MS}ms; proceeding without it this time")
+      null
+    } catch (e: BadWebViewException) {
+      Timber.tag(TAG).e(e, "Could not obtain poToken because WebView is broken")
+      webViewBadImpl = true
       null
     } catch (e: Exception) {
-      Timber.tag(TAG).e(e, "poToken generation exception: ${e.javaClass.simpleName}: ${e.message}")
-      when (e) {
-        is BadWebViewException -> {
-          Timber.tag(TAG).e(e, "Could not obtain poToken because WebView is broken")
-          webViewBadImpl = true
-          null
-        }
-        else -> throw e // includes PoTokenException
-      }
+      Timber.tag(TAG).e(e, "poToken generation failed: ${e.javaClass.simpleName}: ${e.message}")
+      null
     }
   }
 
-  private companion object {
-    // Healthy cold-start (WebView spin-up + botguard JS + token gen) is ~2–5s in practice;
-    // 8s leaves slack for a slow device without making the user wait too long before the
-    // fallback chain (ANDROID_VR, etc.) takes over when the WebView hangs.
-    const val POTOKEN_TIMEOUT_MS = 8_000L
+  /**
+   * The video-bound token, which InnerTubeX appends as `pot=` to googlevideo URLs (Metrolist's own
+   * providers do the same: playerRequestToken = session-bound, streamingDataToken =
+   * generate(videoId)). Sending the session-bound one there made googlevideo serve the first ~1 MB
+   * and then answer 403: every song stopped at about 1:04.
+   *
+   * One in-flight generation per video: the WebView keys its callbacks by identifier, so two
+   * concurrent calls for the same video would lose one.
+   */
+  private suspend fun videoToken(m: Minted, videoId: String): String {
+    val key = "${System.identityHashCode(m.generator)}:$videoId"
+    val job =
+      synchronized(lock) {
+        videoTokens[key]?.takeIf { !it.isCancelled }
+          ?: scope.async { m.generator.generatePoToken(videoId) }.also {
+            if (videoTokens.size >= MAX_VIDEO_TOKENS) videoTokens.clear()
+            videoTokens[key] = it
+          }
+      }
+    return try {
+      job.await()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+      // Our caller gave up waiting (its timeout); the generation itself is still running.
+      throw e
+    } catch (e: Exception) {
+      videoTokens.remove(key)
+      // A minter that cannot generate any more is dead (WebView process culled): mint anew.
+      synchronized(lock) { if (minted === m) minted = null }
+      startMint(m.sessionId)
+      throw e
+    }
   }
 
-  /**
-   * @param forceRecreate whether to force the recreation of [webPoTokenGenerator], to be used in
-   *   case the current [webPoTokenGenerator] threw an error last time
-   *   [PoTokenWebView.generatePoToken] was called
-   */
-  private suspend fun getWebClientPoToken(
-    videoId: String,
-    sessionId: String,
-    forceRecreate: Boolean,
-  ): PoTokenResult {
-    Timber.tag(TAG).d("Web poToken requested: videoId=$videoId, sessionId=$sessionId")
+  private val videoTokens = java.util.concurrent.ConcurrentHashMap<String, Deferred<String>>()
 
-    val (poTokenGenerator, streamingPot, hasBeenRecreated) =
-      webPoTokenGenLock.withLock {
-        val shouldRecreate =
-          forceRecreate ||
-            webPoTokenGenerator == null ||
-            webPoTokenGenerator!!.isExpired ||
-            webPoTokenSessionId != sessionId
-
-        if (shouldRecreate) {
-          Timber.tag(TAG).d("Creating new PoTokenWebView (forceRecreate=$forceRecreate)")
-          webPoTokenSessionId = sessionId
-
-          withContext(Dispatchers.Main) { webPoTokenGenerator?.close() }
-
-          // create a new webPoTokenGenerator
-          webPoTokenGenerator = PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
-
-          // The streaming poToken needs to be generated exactly once before generating
-          // any other (player) tokens.
-          webPoTokenStreamingPot = webPoTokenGenerator!!.generatePoToken(webPoTokenSessionId!!)
-          Timber.tag(TAG)
-            .d("Streaming poToken generated for sessionId=${webPoTokenSessionId?.take(20)}...")
+  /** Returns the in-flight mint for [sessionId], or starts one. */
+  private fun startMint(sessionId: String): Deferred<Minted> =
+    synchronized(lock) {
+      minting
+        ?.takeIf { it.isActive && mintingSession == sessionId }
+        ?.let {
+          return it
         }
-
-        Triple(webPoTokenGenerator!!, webPoTokenStreamingPot!!, shouldRecreate)
-      }
-
-    val playerPot =
-      try {
-        poTokenGenerator.generatePoToken(videoId)
-      } catch (throwable: Throwable) {
-        if (hasBeenRecreated) {
-          // the poTokenGenerator has just been recreated (and possibly this is already the
-          // second time we try), so there is likely nothing we can do
-          throw throwable
-        } else {
-          // retry, this time recreating the [webPoTokenGenerator] from scratch;
-          // this might happen for example if the app goes in the background and the WebView
-          // content is lost
-          Timber.tag(TAG).e(throwable, "Failed to obtain poToken, retrying")
-          return getWebClientPoToken(videoId = videoId, sessionId = sessionId, forceRecreate = true)
+      val job =
+        scope.async {
+          Timber.tag(TAG).d("Minting poToken (new PoTokenWebView)")
+          val started = System.currentTimeMillis()
+          val generator =
+            withTimeout(MINT_TIMEOUT_MS) {
+              PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
+            }
+          try {
+            val pot = withTimeout(MINT_TIMEOUT_MS) { generator.generatePoToken(sessionId) }
+            val fresh = Minted(sessionId, generator, pot)
+            val old = minted
+            minted = fresh
+            if (old != null && old.generator !== generator) {
+              withContext(Dispatchers.Main) { runCatching { old.generator.close() } }
+            }
+            Timber.tag(TAG)
+              .d("poToken minted in ${System.currentTimeMillis() - started}ms")
+            scheduleRefresh(fresh)
+            fresh
+          } catch (t: Throwable) {
+            withContext(Dispatchers.Main) { runCatching { generator.close() } }
+            throw t
+          }
         }
-      }
+      minting = job
+      mintingSession = sessionId
+      job
+    }
 
-    Timber.tag(TAG)
-      .d(
-        "poToken generated successfully: session=${streamingPot.take(20)}..., video=${playerPot.take(20)}...",
-      )
+  /** Mints the next token shortly before [current] expires, off the play path. */
+  private fun scheduleRefresh(current: Minted) {
+    synchronized(lock) {
+      refreshJob?.cancel()
+      refreshJob =
+        scope.launch {
+          while (!current.generator.expiresWithin(REFRESH_AHEAD_SECONDS)) {
+            delay(REFRESH_CHECK_MS)
+          }
+          if (minted === current) {
+            runCatching { startMint(current.sessionId).await() }
+              .onFailure { Timber.tag(TAG).w("Background poToken refresh failed: ${it.message}") }
+          }
+        }
+    }
+  }
 
-    /*
-     * Content binding, per yt-dlp's `get_webpo_content_binding` and NewPipe's
-     * PoTokenProviderImpl:
-     *   - GVS context (the `pot=` appended to a googlevideo URL) -> bound to the SESSION,
-     *     i.e. dataSyncId when authenticated, visitor_data otherwise.
-     *   - PLAYER context (`serviceIntegrityDimensions` in the /player body) -> bound to the
-     *     video id, with WEB_REMIX special-cased back into the session branch.
-     *
-     * `streamingDataPoToken` is what gets appended as `pot=`, so it must be the SESSION-bound
-     * one. It was `playerPot` (video-id bound), which is the opposite. The device trace shows
-     * the mismatch directly: `playerRequestPoToken` stays identical across different videoIds
-     * within a process (session-bound) while `streamingDataPoToken` changes every call.
-     *
-     * `playerRequestPoToken` is deliberately left as `streamingPot`: MAIN_CLIENT is WEB_REMIX,
-     * which is exactly the client yt-dlp special-cases into the session branch for the PLAYER
-     * context too. Swapping the two fields would fix the URL and break the /player request.
-     * A separate video-id-bound field would be needed to serve TVHTML5/WEB_CREATOR correctly
-     * on the PLAYER side; not added until there is a measurement asking for it.
-     */
-    return PoTokenResult(
-      playerRequestPoToken = streamingPot,
-      streamingDataPoToken = streamingPot,
-    )
+  companion object {
+    val shared: PoTokenGenerator by lazy { PoTokenGenerator() }
+
+    /** How long a playback request waits for a mint before going on without a token. */
+    private const val WAIT_TIMEOUT_MS = 8_000L
+
+    /** A mint that has not finished by now is hung (WebView process culled); drop it. */
+    private const val MINT_TIMEOUT_MS = 45_000L
+
+    private const val MAX_VIDEO_TOKENS = 64
+    private const val REFRESH_AHEAD_SECONDS = 30L * 60
+    private const val REFRESH_CHECK_MS = 60_000L
   }
 }

@@ -71,7 +71,7 @@ object InnerTubeXResolver {
   fun init(context: Context) {
     val app = context.applicationContext
     prefs = app.getSharedPreferences("innertubex_player_config", Context.MODE_PRIVATE)
-    poTokens = PoTokenGenerator()
+    poTokens = PoTokenGenerator.shared
     playerDir = File(app.filesDir, "innertubex_players").apply { mkdirs() }
     scope.launch { warm(WARM_DELAY_MS) }
   }
@@ -175,7 +175,8 @@ object InnerTubeXResolver {
     }
 
   private val logger = InnerTubeLogger { event ->
-    if (event.level == InnerTubeLogLevel.DEBUG && !BuildConfig.DEBUG) return@InnerTubeLogger
+    if (event.level == InnerTubeLogLevel.DEBUG && !BuildConfig.DEBUG && BuildConfig.UPDATE_CHANNEL != "beta")
+      return@InnerTubeLogger
     val details =
       if (event.details.isEmpty()) ""
       else
@@ -260,7 +261,15 @@ object InnerTubeXResolver {
       extractor.extract(
         videoId = videoId,
         hints =
-          ContentHints()
+          // Signed in: go straight to the cookie-authenticated watch config. By default InnerTubeX
+          // tries a config-free pass and a signed-out watch page first; for a signed-in session
+          // both fail every time (no signatureTimestamp) and cost 3-4 s per track before the
+          // authenticated pass that works in ~0.5 s. isAgeRestricted is the hint that makes it
+          // skip config-free and go cookie-first (InnerTubeExtractor.extractWithDiagnostics).
+          ContentHints(
+              isAgeRestricted =
+                if (com.music.innertube.YouTube.cookie?.contains("SAPISID") == true) true else null,
+            )
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true),
         excludedClients = excludedFor(videoId) + skipClients,
         audioQuality =

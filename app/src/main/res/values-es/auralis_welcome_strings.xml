@@ -46,5 +46,6 @@
     <string name="video_quality_1080_desc">Full HD, gasta más datos</string>
     <string name="spotify_no_match">No se encontró \"%1$s\" en YouTube</string>
     <string name="spotify_no_match_generic">No se encontró esta canción en YouTube</string>
+    <string name="spotify_filter_playlists">Filtrar listas de Spotify…</string>
     <string name="about_license_desc">Software libre y de código abierto. Se distribuye sin ninguna garantía.</string>
 </resources>

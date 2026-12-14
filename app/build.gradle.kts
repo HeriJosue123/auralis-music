@@ -33,7 +33,7 @@ android {
     applicationId = "echo.music.iad1tya"
     minSdk = 26
     targetSdk = 36
-    versionCode = 176
+    versionCode = 183
     versionName = "1.4.10.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -328,6 +328,7 @@ dependencies {
   implementation(libs.materialKolor)
 
   implementation(libs.appcompat)
+  implementation(libs.webkit)
 
   implementation(libs.coil)
   implementation(libs.coil.network.okhttp)
@@ -362,7 +363,7 @@ dependencies {
   annotationProcessor("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
 
   implementation(project(":innertube"))
-  implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.7.0")
+  implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.13.2")
 
   implementation(project(":lyrics"))
   implementation(project(":kugou"))
