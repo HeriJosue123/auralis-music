@@ -1,10 +1,14 @@
 package echo.music.iad1tya.ui.component
 
 import android.graphics.BlurMaskFilter
+import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -24,9 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
@@ -51,6 +58,9 @@ import echo.music.iad1tya.constants.LyricsAnimationStyle
 import echo.music.iad1tya.constants.LyricsRomanizeAsMainKey
 import echo.music.iad1tya.lyrics.LyricsEntry
 import echo.music.iad1tya.ui.screens.settings.LyricsPosition
+import echo.music.iad1tya.ui.theme.NothingFonts
+import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.PI
 import kotlin.math.cos
@@ -126,11 +136,13 @@ fun MetroLyricsLine(
   isSelectionModeActive: Boolean,
   isAutoScrollActive: Boolean,
   expressiveAccent: Color,
-  lyricsTextSize: Float = 36f,
-  lyricsLineSpacing: Float = 1.3f,
+  lyricsTextSize: Float = 34f,
+  lyricsLineSpacing: Float = 1.21f,
   animationStyle: LyricsAnimationStyle = LyricsAnimationStyle.METRO_LYRICS,
   modifier: Modifier = Modifier,
 ) {
+  val isNothing = MaterialTheme.isNothingTheme
+  val nothingTokens = MaterialTheme.nothing
   val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, false)
 
   val romanizedTextState by entry.romanizedTextFlow.collectAsState()
@@ -148,7 +160,7 @@ fun MetroLyricsLine(
   val subText =
     if (entry.isBackground) subTextRaw?.removePrefix("(")?.removeSuffix(")") else subTextRaw
 
-  val focusedAlpha = if (entry.isBackground) 0.5f else 0.3f
+  val focusedAlpha = if (entry.isBackground) 0.55f else 0.48f
   val activeAlpha = 1f
 
   val targetAlpha =
@@ -158,14 +170,13 @@ fun MetroLyricsLine(
       isAutoScrollActive && distanceFromCurrent >= 0 -> {
         when (distanceFromCurrent) {
           0 -> focusedAlpha
-          1,
-          2 -> 0.2f
-          3 -> 0.15f
-          4 -> 0.1f
-          else -> 0.08f
+          1 -> 0.48f
+          2 -> 0.34f
+          3 -> 0.26f
+          else -> 0.22f
         }
       }
-      else -> 0.2f
+      else -> 0.45f
     }
 
   val animatedAlpha by
@@ -175,28 +186,46 @@ fun MetroLyricsLine(
       label = "lineAlpha",
     )
 
-  val scale by
-    animateFloatAsState(
-      targetValue = if (isActive) 1f else 0.85f,
-      animationSpec = tween(durationMillis = 400),
-      label = "lineScale",
+  val targetBlur =
+    if (
+      !isNothing &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        isSynced &&
+        isAutoScrollActive &&
+        !isActive &&
+        !isSelectionModeActive &&
+        distanceFromCurrent > 0
+    ) {
+      when (distanceFromCurrent) {
+        1 -> 1.2.dp
+        2 -> 2.2.dp
+        3 -> 3.0.dp
+        else -> 3.6.dp
+      }
+    } else {
+      0.dp
+    }
+
+  val animatedBlur by
+    animateDpAsState(
+      targetValue = targetBlur,
+      animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+      label = "lineBlur",
     )
 
-  val itemModifier =
-    modifier
-      .fillMaxWidth()
-      .graphicsLayer {
-        this.scaleX = scale
-        this.scaleY = scale
-      }
-      .clip(RoundedCornerShape(16.dp))
-      .combinedClickable(enabled = true, onClick = onClick, onLongClick = onLongClick)
-      .background(
-        if (isSelected && isSelectionModeActive)
-          MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-        else Color.Transparent,
-      )
-      .padding(horizontal = 24.dp, vertical = (8 * lyricsLineSpacing).dp)
+  val scale by
+    animateFloatAsState(
+      targetValue =
+        when {
+          isNothing && isSynced && isActive -> 1.03f
+          isNothing && isSynced -> 0.96f
+          isActive || !isSynced -> 1f
+          else -> 0.98f
+        },
+      animationSpec =
+        tween(durationMillis = if (isNothing) 220 else 400, easing = FastOutSlowInEasing),
+      label = "lineScale",
+    )
 
   val agentAlignment =
     when {
@@ -226,13 +255,58 @@ fun MetroLyricsLine(
         }
     }
 
+  val scaleOriginX =
+    when (agentTextAlign) {
+      TextAlign.Right -> 1f
+      TextAlign.Center -> 0.5f
+      else -> 0f
+    }
+
+  val itemModifier =
+    modifier
+      .fillMaxWidth()
+      .graphicsLayer {
+        this.scaleX = scale
+        this.scaleY = scale
+        this.transformOrigin = TransformOrigin(scaleOriginX, 0.5f)
+      }
+      .then(
+        if (animatedBlur > 0.dp) {
+          Modifier.blur(animatedBlur, BlurredEdgeTreatment.Unbounded)
+        } else {
+          Modifier
+        },
+      )
+      .clip(RoundedCornerShape(10.dp))
+      .combinedClickable(enabled = true, onClick = onClick, onLongClick = onLongClick)
+      .background(
+        if (isSelected && isSelectionModeActive) {
+          if (isNothing) nothingTokens.surface2
+          else MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        } else {
+          Color.Transparent
+        },
+      )
+      .then(
+        if (isNothing && isSelected && isSelectionModeActive) {
+          Modifier.border(1.dp, nothingTokens.border, RoundedCornerShape(10.dp))
+        } else {
+          Modifier
+        },
+      )
+      .padding(horizontal = 24.dp, vertical = (9 * lyricsLineSpacing).dp)
+
+  val effectiveTextSize =
+    if (isSynced) lyricsTextSize else (lyricsTextSize * 0.88f).coerceAtLeast(24f)
+
   val lyricStyle =
     TextStyle(
-      fontSize = lyricsTextSize.sp,
-      fontWeight = FontWeight.Bold,
+      fontFamily = if (isNothing) NothingFonts.Sans else null,
+      fontSize = effectiveTextSize.sp,
+      fontWeight = FontWeight.ExtraBold,
       fontStyle = if (entry.isBackground) FontStyle.Italic else FontStyle.Normal,
-      lineHeight = (lyricsTextSize * lyricsLineSpacing).sp,
-      letterSpacing = (-0.5).sp,
+      lineHeight = (effectiveTextSize * lyricsLineSpacing).sp,
+      letterSpacing = 0.sp,
       textAlign = agentTextAlign,
       platformStyle = PlatformTextStyle(includeFontPadding = false),
       lineHeightStyle =
@@ -259,16 +333,24 @@ fun MetroLyricsLine(
           )
         }
       } else {
-        remember(mainText, entry.time) {
+        remember(mainText, entry.time, nextEntryTime) {
           val words = mainText.split(Regex("\\s+")).filter { it.isNotBlank() }
-          val wordDurationSec = 0.18
-          val wordStaggerSec = 0.03
           val startTimeSec = entry.time / 1000.0
+          val rawLineDurationSec =
+            if (nextEntryTime != null && nextEntryTime > entry.time) {
+              ((nextEntryTime - entry.time) / 1000.0).coerceIn(0.9, 4.5)
+            } else {
+              2.2
+            }
+          val wordCount = words.size.coerceAtLeast(1)
+          val stepSec = rawLineDurationSec / wordCount
+          val wordDurationSec = (stepSec * 1.15).coerceIn(0.22, 0.75)
           words.mapIndexed { idx, wordText ->
+            val wordStart = startTimeSec + (idx * stepSec)
             MetroWordTimestamp(
               text = wordText,
-              startTime = startTimeSec + (idx * wordStaggerSec),
-              endTime = startTimeSec + (idx * wordStaggerSec) + wordDurationSec,
+              startTime = wordStart,
+              endTime = wordStart + wordDurationSec,
               hasTrailingSpace = idx < words.size - 1,
             )
           }
@@ -276,7 +358,15 @@ fun MetroLyricsLine(
       }
 
     val baseLineColor =
-      expressiveAccent.copy(alpha = if (entry.isBackground) focusedAlpha else animatedAlpha)
+      if (isNothing) {
+        if (!isSynced || isActive || (isSelectionModeActive && isSelected)) {
+          nothingTokens.textPrimary
+        } else {
+          nothingTokens.textMuted
+        }
+      } else {
+        expressiveAccent.copy(alpha = if (entry.isBackground) focusedAlpha else animatedAlpha)
+      }
 
     if (
       isSynced &&
@@ -292,8 +382,12 @@ fun MetroLyricsLine(
         lyricsOffset = lyricsOffset,
         lyricStyle = lyricStyle,
         lineColor =
-          if (isActive && !entry.isBackground) expressiveAccent.copy(alpha = 1f) else baseLineColor,
-        expressiveAccent = expressiveAccent,
+          if (isActive && !entry.isBackground) {
+            if (isNothing) nothingTokens.textPrimary else expressiveAccent.copy(alpha = 1f)
+          } else {
+            baseLineColor
+          },
+        expressiveAccent = if (isNothing) nothingTokens.textPrimary else expressiveAccent,
         isBackground = entry.isBackground,
         focusedAlpha = focusedAlpha,
         alignment = agentTextAlign,
@@ -304,7 +398,12 @@ fun MetroLyricsLine(
         text = mainText,
         style =
           lyricStyle.copy(
-            color = if (isActive && !entry.isBackground) expressiveAccent else baseLineColor,
+            color =
+              if (isActive && !entry.isBackground) {
+                if (isNothing) nothingTokens.textPrimary else expressiveAccent
+              } else {
+                baseLineColor
+              },
           ),
         modifier = Modifier.fillMaxWidth(),
       )
@@ -402,6 +501,8 @@ private fun WordLevelCanvasLyrics(
   LaunchedEffect(effectivePlaybackPosition, isActiveLine) {
     if (!isActiveLine) {
       smoothPosition = effectivePlaybackPosition
+    } else if (smoothPosition == 0L && effectivePlaybackPosition > 0L) {
+      smoothPosition = effectivePlaybackPosition + lyricsOffset
     }
   }
 

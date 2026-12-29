@@ -89,8 +89,10 @@ import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
 import echo.music.iad1tya.ui.component.SongListItem
+import echo.music.iad1tya.ui.component.SongShareCardDialog
 import echo.music.iad1tya.ui.component.TextFieldDialog
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
+import echo.music.iad1tya.utils.SongCardData
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.utils.shareLocalAudio
 import echo.music.iad1tya.viewmodels.CachePlaylistViewModel
@@ -233,39 +235,19 @@ fun SongMenu(
     }
 
   if (showEditDialog) {
-    TextFieldDialog(
-      icon = { Icon(painter = painterResource(R.drawable.edit), contentDescription = null) },
-      title = { Text(text = stringResource(R.string.edit_song)) },
-      textFields =
-        listOf(
-          stringResource(R.string.song_title) to titleField,
-          stringResource(R.string.artist_name) to artistField,
-        ),
-      onTextFieldsChange = { index, newValue ->
-        if (index == 0) titleField = newValue else artistField = newValue
-      },
-      onDoneMultiple = { values ->
-        val newTitle = values[0]
-        val newArtist = values[1]
-
-        coroutineScope.launch {
-          database.query {
-            update(song.song.copy(title = newTitle))
-            val artist = song.artists.firstOrNull()
-            if (artist != null) {
-              update(artist.copy(name = newArtist))
-            }
-          }
-
-          showEditDialog = false
-          onDismiss()
-        }
-      },
+    com.music.echo.songedit.SongEditorDialog(
+      song = song,
+      database = database,
       onDismiss = { showEditDialog = false },
+      onSaved = {
+        showEditDialog = false
+        onDismiss()
+      },
     )
   }
 
   var showChoosePlaylistDialog by rememberSaveable { mutableStateOf(false) }
+  var showShareCardDialog by remember { mutableStateOf(false) }
 
   var showErrorPlaylistAddDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -279,6 +261,22 @@ fun SongMenu(
     },
     onDismiss = { showChoosePlaylistDialog = false },
   )
+
+  if (showShareCardDialog) {
+    SongShareCardDialog(
+      song =
+        SongCardData(
+          id = song.id,
+          title = song.song.title,
+          artist = song.artists.joinToString { it.name },
+          thumbnailUrl = song.song.thumbnailUrl,
+        ),
+      onDismiss = {
+        showShareCardDialog = false
+        onDismiss()
+      },
+    )
+  }
 
   if (showErrorPlaylistAddDialog) {
     ListDialog(
@@ -426,7 +424,7 @@ fun SongMenu(
                 Icon(
                   painter = painterResource(R.drawable.share),
                   contentDescription = null,
-                  modifier = Modifier.size(22.dp),
+                  modifier = Modifier.size(28.dp),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               },
@@ -446,6 +444,22 @@ fun SongMenu(
                 }
               },
             ),
+            if (!song.song.isLocal) {
+              NewAction(
+                icon = {
+                  Icon(
+                    painter = painterResource(R.drawable.image),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                },
+                text = stringResource(R.string.share_card_title),
+                onClick = { showShareCardDialog = true },
+              )
+            } else {
+              null
+            },
           ),
         columns = 3,
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp),

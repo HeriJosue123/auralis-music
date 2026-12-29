@@ -21,6 +21,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.music.innertube.pages.PodcastPage
 import echo.music.iad1tya.constants.DarkModeKey
+import echo.music.iad1tya.constants.IsNothingThemeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import echo.music.iad1tya.echomusic.changelog.ChangelogScreen
 import echo.music.iad1tya.echomusic.commitscreen.CommitScreen
@@ -52,6 +53,7 @@ import echo.music.iad1tya.ui.screens.settings.AccountSettingsScreen
 import echo.music.iad1tya.ui.screens.settings.AiSettings
 import echo.music.iad1tya.ui.screens.settings.AppIconSettingsScreen
 import echo.music.iad1tya.ui.screens.settings.AppearanceSettings
+import echo.music.iad1tya.ui.screens.settings.AppearanceSettingsSection
 import echo.music.iad1tya.ui.screens.settings.BackupAndRestore
 import echo.music.iad1tya.ui.screens.settings.BlockedArtistsScreen
 import echo.music.iad1tya.ui.screens.settings.ContentSettings
@@ -89,12 +91,16 @@ fun NavGraphBuilder.navigationBuilder(
   composable(Screens.Search.route) {
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
       remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
       }
-    val pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme }
+    val pureBlack =
+      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
+        !isNothingTheme && pureBlackEnabled && useDarkTheme
+      }
     SearchScreen(navController = navController, pureBlack = pureBlack)
   }
 
@@ -340,6 +346,12 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
+    route = "settings/audio_lab",
+  ) {
+    com.music.echo.ui.screens.settings.AudioLabScreen(navController, scrollBehavior)
+  }
+
+  composable(
     route = "settings/account?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -396,6 +408,27 @@ fun NavGraphBuilder.navigationBuilder(
       activity,
       snackbarHostState,
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+    )
+  }
+
+  composable(
+    route = "settings/appearance/section/{section}?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("section") { type = NavType.StringType },
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    AppearanceSettings(
+      navController,
+      scrollBehavior,
+      activity,
+      snackbarHostState,
+      highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+      section = AppearanceSettingsSection.fromId(backStackEntry.arguments?.getString("section")),
     )
   }
 
@@ -494,6 +527,10 @@ fun NavGraphBuilder.navigationBuilder(
       scrollBehavior,
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
     )
+  }
+
+  composable("settings/player/transitions") {
+    echo.music.iad1tya.ui.screens.settings.TransitionsSettings(navController, scrollBehavior)
   }
 
   composable(

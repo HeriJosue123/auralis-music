@@ -1,5 +1,6 @@
 package echo.music.iad1tya.utils.potoken
 
+import android.os.Looper
 import android.webkit.CookieManager
 import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import kotlinx.coroutines.CoroutineScope
@@ -9,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -26,9 +28,10 @@ import timber.log.Timber
  * - the next mint starts in the background before the current token expires, so a tap after hours
  *   in the background does not pay for a cold mint.
  *
- * Use [shared]: two instances meant two WebViews competing for the CPU.
+ * Use [shared]: two instances meant two WebViews competing for the CPU. The constructor is only
+ * visible to this module so unit tests can build (and [close]) their own instance.
  */
-class PoTokenGenerator private constructor() {
+class PoTokenGenerator internal constructor() {
   private val TAG = "PoTokenGenerator"
 
   private val webViewSupported by lazy { runCatching { CookieManager.getInstance() }.isSuccess }
@@ -50,10 +53,21 @@ class PoTokenGenerator private constructor() {
   /** Kept for callers; the first real request (InnerTubeX prewarm) mints with the real session. */
   fun initialize() {}
 
+  /** Stops this instance's background work. Never call it on [shared]. */
+  fun close() {
+    scope.cancel()
+  }
+
   fun getWebClientPoToken(videoId: String, sessionId: String): PoTokenResult? {
     if (!webViewSupported || webViewBadImpl) {
       Timber.tag(TAG)
         .d("WebView not available: supported=$webViewSupported, badImpl=$webViewBadImpl")
+      return null
+    }
+    // From upstream Echo (#0067d5c7): waiting for the WebView on the main thread deadlocks, because
+    // the WebView itself needs the main thread to answer.
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+      Timber.tag(TAG).w("getWebClientPoToken called on main thread; skipping to avoid deadlock")
       return null
     }
 

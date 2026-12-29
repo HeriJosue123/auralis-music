@@ -6,6 +6,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -76,6 +77,7 @@ fun echomusicTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   pureBlack: Boolean = false,
   isMonochrome: Boolean = false,
+  isNothingTheme: Boolean = false,
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
@@ -105,15 +107,22 @@ fun echomusicTheme(
       }
     }
 
-  MaterialTheme(
-    colorScheme = AuralisColorScheme,
-    typography = getTypography(brandFont),
-    shapes =
-      androidx.compose.material3.MaterialTheme.shapes.copy(
-        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
-      ),
-    content = content
-  )
+  // Auralis: the upstream "Nothing" theme is never active, but its locals are still provided so
+  // components that read them get the plain (non-Nothing) values.
+  CompositionLocalProvider(
+    LocalIsNothingTheme provides false,
+    LocalNothingTokens provides NothingDarkTokens,
+  ) {
+    MaterialTheme(
+      colorScheme = AuralisColorScheme,
+      typography = getTypography(brandFont),
+      shapes =
+        androidx.compose.material3.MaterialTheme.shapes.copy(
+          extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+        ),
+      content = content,
+    )
+  }
 }
 
 fun Bitmap.extractThemeColor(): Color {

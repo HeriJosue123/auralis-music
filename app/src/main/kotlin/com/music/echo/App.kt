@@ -165,6 +165,9 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
 
       echo.music.iad1tya.utils.InnerTubeXResolver.init(this@App)
       observeSettingsChanges()
+      // The first search of a session opened the connection and loaded its parsers while the user
+      // was already typing.
+      launch(Dispatchers.IO) { YouTube.searchSuggestions("a") }
     }
   }
 
@@ -374,6 +377,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
   }
 
   @Volatile private var cachedCoilCacheSize: Int? = null
+  @Volatile private var imageLoaderRef: java.lang.ref.WeakReference<ImageLoader>? = null
 
   override fun newImageLoader(context: PlatformContext): ImageLoader {
     val cacheSize =
@@ -411,6 +415,20 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         }
       }
       .build()
+      .also { imageLoaderRef = java.lang.ref.WeakReference(it) }
+  }
+
+  override fun onTrimMemory(level: Int) {
+    super.onTrimMemory(level)
+    if (!isMainProcess()) return
+    try {
+      val cache = imageLoaderRef?.get()?.memoryCache ?: return
+      if (echo.music.iad1tya.playback.MixAnalysisPolicy.isLowMemoryTrimLevel(level)) {
+        cache.clear()
+      } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+        cache.trimToSize(cache.maxSize / 4)
+      }
+    } catch (_: Throwable) {}
   }
 
   companion object {
