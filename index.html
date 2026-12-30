@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auralis Music: música sin anuncios para Android</title>
+<meta name="description" content="Escucha, descarga y canta tu música sin anuncios. Auralis Music es gratis, está en español y funciona en Android.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Auralis Music">
+<meta property="og:description" content="Tu música, a tu manera. Gratis, sin anuncios y en español, para Android.">
+<meta property="og:url" content="https://herijosue123.github.io/auralis-music/">
+<meta property="og:image" content="https://herijosue123.github.io/auralis-music/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="preload" href="fuentes/auralis.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=4">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="#inicio"><img src="img/logo.webp" width="502" height="384" alt=""><span>Auralis Music</span></a>
+  <nav aria-label="Secciones">
+    <a href="#cartel">Qué trae</a>
+    <a href="#sonido">Pruébalo</a>
+    <a href="#instalar">Instalar</a>
+  </nav>
+</header>
+
+<main id="contenido">
+<section class="portada" id="inicio">
+  <div class="portada-texto">
+    <h1>Tu música, a&nbsp;tu manera.</h1>
+    <p>Escucha, descarga y canta sin anuncios. Gratis y en español, para Android.</p>
+    <a class="boton" href="https://github.com/HeriJosue123/auralis-music/releases/latest/download/AuralisMusic.apk">Descargar Auralis</a>
+    <small>Android 8.0 o superior. Pesa unos 170&nbsp;MB.</small>
+  </div>
+  <div class="portada-fotos">
+    <img class="tel atras" src="img/biblioteca.webp" width="600" height="1266" alt="Biblioteca de Auralis con canciones que te gustan, descargadas y listas">
+    <img class="tel frente" src="img/buscar.webp" width="600" height="1266" alt="Pantalla Buscar de Auralis con géneros y listas de éxitos">
+  </div>
+  <svg class="pliegue" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1"><stop offset="0" stop-color="#ff12f5"/><stop offset=".5" stop-color="#6a3cff"/><stop offset="1" stop-color="#00f0ff"/></linearGradient>
+      <linearGradient id="g2"><stop offset="0" stop-color="#a100ff"/><stop offset=".5" stop-color="#2413d6"/><stop offset="1" stop-color="#0077ff"/></linearGradient>
+    </defs>
+    <path fill="url(#g1)" d="M0 330C240 300 380 60 650 60s420 250 790 190V410H0Z"/>
+    <path fill="url(#g2)" d="M0 372C260 350 400 150 640 150s430 220 800 175V410H0Z"/>
+    <path fill="#000" d="M0 398C300 380 420 262 640 262s440 158 800 132H1450V421H-10Z"/>
+  </svg>
+</section>
+
+<section class="cartel" id="cartel">
+  <h2>En el cartel</h2>
+  <ul class="estelares">
+    <li><strong style="--w:151">Sin anuncios</strong><span>La música de YouTube Music de corrido, también con la pantalla apagada.</span></li>
+    <li><strong style="--w:112">Descargas</strong><span>Canciones, álbumes y listas completas para escuchar sin internet.</span></li>
+    <li><strong style="--w:70">Letras sincronizadas</strong><span>Van al ritmo de la canción, y la IA te las traduce gratis.</span></li>
+    <li><strong style="--w:88">Escuchar juntos</strong><span>La misma canción, al mismo tiempo, con tus amigos.</span></li>
+  </ul>
+  <p class="invitados"><b>También tocan:</b> tus listas de Spotify, canción o video, Mix al estilo DJ, ecualizador, audio 8D, FLAC con extensiones, Android Auto, Google Cast, widgets, estadísticas, modo ambiente y el identificador de canciones.</p>
+</section>
+
+<section class="sonido" id="sonido">
+  <div class="sonido-texto">
+    <h2>Ponte los audífonos</h2>
+    <p>Dale a reproducir y prende los efectos. Esto suena en tu navegador; en la app lo usas con cualquier canción.</p>
+  </div>
+  <div class="mesa">
+    <button class="play" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.6c0-1 1.100-1.600 2-1.100l11 7.400c.8.500.8 1.700 0 2.200L9 20.500c-.9.500-2-.1-2-1.100Z"/><path class="i-pausa" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Reproducir</span></button>
+    <div class="efectos" role="group" aria-label="Efectos de sonido">
+      <button type="button" data-fx="ocho" aria-pressed="false">Audio 8D</button>
+      <button type="button" data-fx="sala" aria-pressed="false">Reverberación</button>
+      <button type="button" data-fx="bajo" aria-pressed="false">Más bajos</button>
+    </div>
+  </div>
+  <svg class="ondas" id="ondas" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="url(#g1)"/><path fill="url(#g2)"/><path fill="#000"/>
+  </svg>
+</section>
+
+<section class="pantallas" aria-labelledby="t-pantallas">
+  <h2 id="t-pantallas">Así se ve en tu teléfono</h2>
+  <div class="tira" tabindex="0" role="region" aria-label="Capturas de la app">
+    <figure><img src="img/inicio.webp" width="600" height="1266" loading="lazy" alt="Inicio con recomendaciones y mixes"><figcaption>Abres y ya hay algo para ti.</figcaption></figure>
+    <figure><img src="img/reproductor.webp" width="600" height="1266" loading="lazy" alt="Reproductor a pantalla completa con la portada de fondo"><figcaption>La portada llena toda la pantalla.</figcaption></figure>
+    <figure><img src="img/buscar.webp" width="600" height="1266" loading="lazy" alt="Buscador con géneros"><figcaption>Busca escribiendo o con la voz.</figcaption></figure>
+    <figure><img src="img/biblioteca.webp" width="600" height="1266" loading="lazy" alt="Biblioteca con listas y descargas"><figcaption>Lo tuyo y lo de Spotify, juntos.</figcaption></figure>
+  </div>
+</section>
+
+<section class="instalar" id="instalar">
+  <div class="instalar-pasos">
+    <h2>Instálala en un minuto</h2>
+    <ol>
+      <li><b>Descarga el archivo</b> desde tu teléfono, con el botón de esta página.</li>
+      <li><b>Ábrelo.</b> Si Android te pide permiso para instalar apps de tu navegador, actívalo.</li>
+      <li><b>Toca Instalar.</b> Desde ahí, Auralis te avisa cuando hay versión nueva y la instalas desde la misma app.</li>
+    </ol>
+    <a class="boton" href="https://github.com/HeriJosue123/auralis-music/releases/latest/download/AuralisMusic.apk">Descargar Auralis</a>
+  </div>
+  <div class="dudas">
+    <details><summary>¿Cuánto cuesta?</summary><p>Nada. No hay versión de pago ni suscripción.</p></details>
+    <details><summary>¿Tengo que iniciar sesión?</summary><p>No. Puedes entrar con tu cuenta si quieres ver tus listas y tus me gusta, pero no es obligatorio.</p></details>
+    <details><summary>¿Hay para iPhone?</summary><p>No, por ahora solo para Android.</p></details>
+    <details><summary>¿Por qué no sale en Play Store?</summary><p>Se descarga directo desde GitHub, donde también puedes ver todo el código.</p></details>
+    <details><summary>¿Algo no funciona?</summary><p>Cuéntalo en <a href="https://github.com/HeriJosue123/auralis-music/issues">la página de reportes</a> con el modelo de tu teléfono.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img src="img/logo.webp" width="502" height="384" alt="Auralis Music" loading="lazy">
+  <p>Auralis Music no tiene relación con Google, YouTube ni Spotify, y no aloja música. Si puedes, apoya a los artistas que escuchas.</p>
+  <p><a href="https://github.com/HeriJosue123/auralis-music">Código en GitHub</a> <a href="https://github.com/HeriJosue123/auralis-music/releases">Versiones</a> <a href="https://github.com/HeriJosue123/auralis-music/blob/main/CREDITS.md">Licencia GPL v3 y créditos</a></p>
+</footer>
+<script src="sonido.js?v=4" defer></script>
+</body>
+</html>
