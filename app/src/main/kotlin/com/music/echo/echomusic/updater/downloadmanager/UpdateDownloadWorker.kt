@@ -12,9 +12,9 @@ import echo.music.iad1tya.R
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import java.util.Locale
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -44,27 +44,6 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
       } catch (e: Exception) {}
 
       try {
-        val url = URL(apkUrl)
-        val connection = url.openConnection() as HttpURLConnection
-        connection.requestMethod = "GET"
-        connection.connectTimeout = 15000
-        connection.readTimeout = 15000
-        connection.connect()
-
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-          DownloadNotificationManager.showDownloadFailed(
-            version,
-            context.getString(R.string.server_error, connection.responseCode),
-          )
-          if (connection.responseCode >= 500) {
-            return@withContext Result.retry()
-          }
-          return@withContext Result.failure()
-        }
-
-        val fileLength = connection.contentLength
-        val inputStream = connection.inputStream
-
         val downloadDir =
           File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "echo_updates")
         if (!downloadDir.exists()) {
@@ -74,55 +53,28 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         val isZip = apkUrl.contains("nightly.link") || apkUrl.endsWith(".zip")
         val downloadFile =
           if (isZip) File(downloadDir, "echo_temp.zip") else File(downloadDir, "echomusic.apk")
-        val outputStream = FileOutputStream(downloadFile)
 
-        val buffer = ByteArray(8192)
-        var bytesRead: Int
-        var totalBytesRead: Long = 0
-        var lastProgress = -1
-        var lastNotificationTime = 0L
-
-        while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-          if (isStopped) {
-            outputStream.close()
-            inputStream.close()
-            connection.disconnect()
-            if (downloadFile.exists()) {
-              downloadFile.delete()
-            }
-            return@withContext Result.retry()
-          }
-
-          outputStream.write(buffer, 0, bytesRead)
-          totalBytesRead += bytesRead
-
-          if (fileLength > 0) {
-            val progress = (totalBytesRead.toFloat() / fileLength.toFloat() * 100).toInt()
-            val currentTime = System.currentTimeMillis()
-
-            if (progress > lastProgress && currentTime - lastNotificationTime >= 1000) {
-              lastProgress = progress
-              lastNotificationTime = currentTime
-
-              val progressNotification =
-                DownloadNotificationManager.getDownloadProgressNotification(progress, version)
-              val notificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE)
-                  as android.app.NotificationManager
-              notificationManager.notify(
-                DownloadNotificationManager.NOTIFICATION_ID,
-                progressNotification,
-              )
-
-              setProgress(workDataOf("progress" to progress.toFloat() / 100f))
-            }
+        val notificationManager =
+          context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        var lastUpdateTime = 0L
+        ResumableDownload().download(apkUrl, downloadFile) { done, total ->
+          val currentTime = System.currentTimeMillis()
+          if (total > 0 && currentTime - lastUpdateTime >= 1000) {
+            lastUpdateTime = currentTime
+            val fraction = done.toFloat() / total
+            notificationManager.notify(
+              DownloadNotificationManager.NOTIFICATION_ID,
+              DownloadNotificationManager.getDownloadProgressNotification(
+                (fraction * 100).toInt(),
+                version,
+                "${formatMegabytes(done)} / ${formatMegabytes(total)} MB",
+              ),
+            )
+            setProgress(
+              workDataOf("progress" to fraction, "done_mb" to "${formatMegabytes(done)} MB")
+            )
           }
         }
-
-        outputStream.flush()
-        outputStream.close()
-        inputStream.close()
-        connection.disconnect()
 
         val finalFile =
           if (isZip) {
@@ -174,12 +126,22 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
 
         Result.success(workDataOf("file_path" to finalFile.absolutePath))
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: DownloadRefusedException) {
+        DownloadNotificationManager.showDownloadFailed(
+          version,
+          context.getString(R.string.server_error, e.code),
+        )
+        Result.failure()
       } catch (e: IOException) {
+        // The partial file stays: the next run continues it instead of starting over.
+        if (runAttemptCount < MAX_RUNS) return@withContext Result.retry()
         DownloadNotificationManager.showDownloadFailed(
           version,
           e.message ?: context.getString(R.string.download_failed),
         )
-        return@withContext Result.retry()
+        Result.failure()
       } catch (e: Exception) {
         DownloadNotificationManager.showDownloadFailed(
           version,
@@ -188,4 +150,11 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         Result.failure()
       }
     }
+
+  private fun formatMegabytes(bytes: Long): String =
+    String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024.0))
+
+  private companion object {
+    const val MAX_RUNS = 5
+  }
 }

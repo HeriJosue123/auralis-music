@@ -1471,7 +1471,7 @@ fun PlayerSettings(
           ),
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.show_best_part)),
-            icon = painterResource(R.drawable.music_note),
+            icon = painterResource(R.drawable.ic_best_part),
             title = { Text(stringResource(R.string.show_best_part)) },
             description = { Text(stringResource(R.string.show_best_part_subtitle)) },
             trailingContent = {

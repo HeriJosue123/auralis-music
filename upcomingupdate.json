@@ -22,6 +22,7 @@
     "Search: a Top results section with what the search is most likely for, of any kind, then the sections by kind with the most relevant first; results are asked for while typing, so they open ready"
   ],
   "bug_fixes": [
+    "Mix: a song that still sings is left only between two of its parts, never inside a verse or a chorus, and never with a one-bar cut; with the special effects on, rap and other sung songs can end on a stunt too (echo out, backspin, rewind, tape stop, vocal hand-off)",
     "Lyrics: fix the crash on every online lyrics search in release builds, where R8 renamed the Rust metadata cleaner's model classes and narrowed a constructor signature so the JNI call failed with NoSuchMethodError; keep com.music.echo.metadata.models intact (#1119, #1128, #1140)",
     "Player: the mini player no longer stays hidden when the app is reopened while the car has already started the music",
     "Library sync: stop bookmarked YouTube playlists from reshuffling on their own and from losing songs added in the app, by merging remote changes into the existing order instead of rewriting the playlist whenever YouTube returns a different order; a manual playlist sync no longer clears the playlist when the fetch comes back empty (#997, #1144)",
@@ -53,7 +54,10 @@
     "Widgets: fix Echo Adaptive Player widget title and cover art failing to update on song changes by reducing multi-layout RemoteViews bitmap size under Binder limits, falling back to live metadata, and refreshing immediately on track transitions (#921)",
     "Playback: parse Monochrome artistNames and millisecond durations in ExtraAudioSources, and enforce core-title matching plus alternate-version rejection in TrackMatcher so soundtrack/remake mismatches fall back cleanly (#1033)",
     "Playback: prevent SponsorBlock intro segments and pending silence skips from carrying over seek offsets to the next track during automatic queue transitions (#912)",
-    "Mix (Beta): bound background look-ahead analysis on battery, metered networks, low battery, thermal pressure, and low OS memory; shrink ONNX CPU memory arenas after inference, lazily load/release Beat This! models, trim image/render buffers on memory pressure, serialize active beat-analysis jobs, propagate cancellation into Beat This! / Silero VAD inference, and reuse Silero buffers with early vocal-head exit to eliminate severe battery, data, and 2 GB+ RAM drain / background kills (#1135)"
+    "Mix (Beta): bound background look-ahead analysis on battery, metered networks, low battery, thermal pressure, and low OS memory; shrink ONNX CPU memory arenas after inference, lazily load/release Beat This! models, trim image/render buffers on memory pressure, serialize active beat-analysis jobs, propagate cancellation into Beat This! / Silero VAD inference, and reuse Silero buffers with early vocal-head exit to eliminate severe battery, data, and 2 GB+ RAM drain / background kills (#1135)",
+    "Video: the app follows auto-rotate again after returning from the video screen (#1097)",
+    "Song Editor: keep a custom song cover after leaving and reopening its album, instead of replacing it with the original cover when the album refreshes (#1233)",
+    "Queue: \"Play next\" on a shuffled queue no longer plays the songs already heard again, and the queue goes on from where it was (#1192)"
   ],
   "contributors": [
     "PurveshShinde"

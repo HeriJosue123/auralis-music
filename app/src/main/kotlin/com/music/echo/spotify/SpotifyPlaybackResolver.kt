@@ -108,10 +108,18 @@ open class SpotifyPlaybackResolver @Inject constructor() {
     /** Scores [candidates]; returns a song only when it is a sure match (>= 0.85). */
     fun consider(candidates: List<SongItem>): SongItem? {
       for (candidate in candidates) {
-        val titleSim = SpotifyMapper.titleSimilarity(track.name, candidate.title)
-        // Filter out candidates whose titles do not resemble the track name (e.g. "Saibo" vs
-        // "Sajna")
-        if (titleSim < 0.25) continue
+        val candidateArtist = candidate.artists.joinToString(" ") { it.name }
+        // Filter out candidates whose title or artist does not resemble the requested track
+        if (
+          !SpotifyMapper.isCandidateMatch(
+            spotifyTitle = track.name,
+            spotifyArtist = artistNames,
+            candidateTitle = candidate.title,
+            candidateArtist = candidateArtist,
+          )
+        ) {
+          continue
+        }
 
         val candidateArtists = candidate.artists.map { it.name }
         if (!SpotifyMapper.artistsOverlap(spotifyArtistList, candidateArtists)) {
@@ -136,7 +144,7 @@ open class SpotifyPlaybackResolver @Inject constructor() {
             spotifyArtist = artistNames,
             spotifyDurationMs = track.durationMs,
             candidateTitle = candidate.title,
-            candidateArtist = candidate.artists.joinToString(" ") { it.name },
+            candidateArtist = candidateArtist,
             candidateDurationSec = candidate.duration,
           )
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_options_subtitle">Elige cómo quieres compartirla</string>
+    <string name="share_option_card_subtitle">Imagen o GIF animado</string>
+    <string name="share_option_link">Compartir enlace</string>
+    <string name="share_option_link_subtitle">Envía o copia el enlace de la canción</string>
+    <string name="share_card_image">Imagen</string>
+    <string name="share_card_title">Compartir como tarjeta</string>
+    <string name="share_card_creating">Creando GIF… %1$d%%</string>
+    <string name="share_card_failed">No se pudo crear la tarjeta</string>
+    <string name="share_card_note">El GIF se repite sin sonido. Algunas apps, como Instagram, muestran el GIF como imagen fija.</string>
+</resources>

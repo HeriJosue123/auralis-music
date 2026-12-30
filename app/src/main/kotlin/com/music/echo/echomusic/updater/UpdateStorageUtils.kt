@@ -16,12 +16,16 @@ fun getDownloadedApkCount(context: Context): Int {
     ?.size ?: 0
 }
 
+/** A downloaded APK or an unfinished download (see ResumableDownload). */
+private fun isUpdateFile(file: File): Boolean =
+  file.name.endsWith(".apk", ignoreCase = true) || file.name.endsWith(".part")
+
 fun clearDownloadedApks(context: Context): Boolean {
   val dir = getDownloadedApksDir(context)
   if (!dir.exists() || !dir.isDirectory) return true
   var allDeleted = true
   dir
-    .listFiles { file -> file.isFile && file.name.endsWith(".apk", ignoreCase = true) }
+    .listFiles { file -> file.isFile && isUpdateFile(file) }
     ?.forEach { file ->
       if (!file.delete()) {
         allDeleted = false
@@ -37,7 +41,7 @@ fun autoClearOldApks(context: Context) {
   dir
     .listFiles { file ->
       file.isFile &&
-        file.name.endsWith(".apk", ignoreCase = true) &&
+        isUpdateFile(file) &&
         file.lastModified() < oneDayAgo
     }
     ?.forEach { it.delete() }

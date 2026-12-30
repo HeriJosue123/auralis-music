@@ -61,7 +61,16 @@ fun UpdateAvailableDialog(
     work?.state == WorkInfo.State.RUNNING ||
       work?.state == WorkInfo.State.ENQUEUED ||
       work?.state == WorkInfo.State.BLOCKED
-  val progress = work?.progress?.getFloat("progress", 0f) ?: 0f
+  // WorkManager clears the progress while it waits to retry; keep showing the last known value, since
+  // the download continues from there.
+  var progress by remember { mutableStateOf(0f) }
+  var downloadedSize by remember { mutableStateOf("") }
+  LaunchedEffect(work?.progress) {
+    work?.progress?.getString("done_mb")?.let {
+      downloadedSize = it
+      progress = work.progress.getFloat("progress", progress)
+    }
+  }
   val downloadedPath =
     work?.takeIf { it.state == WorkInfo.State.SUCCEEDED }?.outputData?.getString("file_path")
   val failed = work?.state == WorkInfo.State.FAILED
@@ -72,7 +81,8 @@ fun UpdateAvailableDialog(
   val primaryText =
     when {
       downloading ->
-        stringResource(R.string.release_downloading, (progress * 100).toInt().coerceIn(0, 100))
+        stringResource(R.string.release_downloading, (progress * 100).toInt().coerceIn(0, 100)) +
+          downloadedSize.let { if (it.isEmpty()) "" else " · $it" }
       downloadedPath != null -> stringResource(R.string.release_install)
       failed -> stringResource(R.string.release_retry)
       else -> stringResource(R.string.release_update_now)

@@ -51,11 +51,15 @@ object DownloadNotificationManager {
     }
   }
 
-  fun getDownloadProgressNotification(progress: Int, version: String): Notification {
+  fun getDownloadProgressNotification(
+    progress: Int,
+    version: String,
+    sizeText: String,
+  ): Notification {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-      buildDownloadProgressModern(progress, version)
+      buildDownloadProgressModern(progress, version, sizeText)
     } else {
-      buildDownloadProgressLegacy(progress, version)
+      buildDownloadProgressLegacy(progress, version, sizeText)
     }
   }
 
@@ -134,7 +138,7 @@ object DownloadNotificationManager {
   }
 
   @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-  private fun buildDownloadProgressModern(progress: Int, version: String): Notification {
+  private fun buildDownloadProgressModern(progress: Int, version: String, sizeText: String): Notification {
     val progressStyle =
       Notification.ProgressStyle()
         .also {
@@ -157,7 +161,9 @@ object DownloadNotificationManager {
       Notification.Builder(appContext, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setContentTitle(appContext.getString(R.string.downloading_update))
-        .setContentText(appContext.getString(R.string.version_progress, version, progress))
+        .setContentText(
+        appContext.getString(R.string.version_progress, version, progress) + " · " + sizeText
+      )
         .setOngoing(progress < 100)
         .setOnlyAlertOnce(true)
         .setStyle(progressStyle)
@@ -274,11 +280,13 @@ object DownloadNotificationManager {
       .build()
   }
 
-  private fun buildDownloadProgressLegacy(progress: Int, version: String): Notification {
+  private fun buildDownloadProgressLegacy(progress: Int, version: String, sizeText: String): Notification {
     return NotificationCompat.Builder(appContext, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_launcher)
       .setContentTitle(appContext.getString(R.string.downloading_update))
-      .setContentText(appContext.getString(R.string.version_progress, version, progress))
+      .setContentText(
+        appContext.getString(R.string.version_progress, version, progress) + " · " + sizeText
+      )
       .setProgress(100, progress, false)
       .setOngoing(progress < 100)
       .setOnlyAlertOnce(true)

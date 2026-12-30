@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="troubleshoot">Solucionar problemas</string>
+    <string name="troubleshoot_desc">Arregla la música que se queda cargando o no suena</string>
+    <string name="troubleshoot_playback">Reproducción</string>
+    <string name="troubleshoot_stuck_title">La música se queda cargando o no suena</string>
+    <string name="troubleshoot_stuck_desc">Cierra la sesión de tu cuenta y de Spotify, y reinicia la app. Tu biblioteca y tus descargas se conservan.</string>
+    <string name="troubleshoot_fix">Arreglar</string>
+    <string name="troubleshoot_starting">Iniciando…</string>
+    <string name="troubleshoot_step_check">Revisando las sesiones activas</string>
+    <string name="troubleshoot_step_account">Cerrando la sesión de la cuenta (se conservan los datos)</string>
+    <string name="troubleshoot_step_spotify">Desconectando Spotify</string>
+    <string name="troubleshoot_step_resolver">Restableciendo la reproducción</string>
+    <string name="troubleshoot_step_restart">Reiniciando Auralis Music</string>
+    <string name="troubleshoot_done">Listo</string>
+    <string name="troubleshoot_skipped">Omitido</string>
+    <string name="troubleshoot_confirm_title">¿Cerrar sesión y reiniciar?</string>
+    <string name="troubleshoot_confirm_message">Se cerrará la sesión de tu cuenta y se desconectará Spotify si está conectado. Tendrás que volver a iniciar sesión. Tu biblioteca y tus descargas se conservan.</string>
+    <string name="troubleshoot_confirm_button">Cerrar sesión y arreglar</string>
+</resources>

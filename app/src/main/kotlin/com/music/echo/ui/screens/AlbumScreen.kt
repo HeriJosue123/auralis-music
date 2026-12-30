@@ -956,7 +956,9 @@ fun AlbumScreen(
                     type = "text/plain"
                     putExtra(
                       android.content.Intent.EXTRA_TEXT,
-                      "https://music.youtube.com/playlist?list=${albumWithSongs.album.playlistId}",
+                      albumWithSongs.album.playlistId?.let {
+                        "https://music.youtube.com/playlist?list=$it"
+                      } ?: albumWithSongs.album.title,
                     )
                   }
                 context.startActivity(android.content.Intent.createChooser(intent, null))

@@ -134,6 +134,7 @@ fun UpdateScreen(navController: NavHostController) {
   }
   var isDownloading by remember { mutableStateOf(false) }
   var downloadProgress by remember { mutableStateOf(0f) }
+  var downloadedSize by remember { mutableStateOf("") }
   var isDownloadComplete by remember { mutableStateOf(false) }
   var downloadedFile by remember { mutableStateOf<File?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
@@ -152,8 +153,11 @@ fun UpdateScreen(navController: NavHostController) {
         when (workInfo.state) {
           WorkInfo.State.RUNNING -> {
             isDownloading = true
-            downloadProgress = workInfo.progress.getFloat("progress", 0f)
+            downloadProgress = workInfo.progress.getFloat("progress", downloadProgress)
+            downloadedSize = workInfo.progress.getString("done_mb") ?: downloadedSize
           }
+          // Waiting to continue after losing the connection.
+          WorkInfo.State.ENQUEUED -> if (workInfo.runAttemptCount > 0) isDownloading = true
           WorkInfo.State.SUCCEEDED -> {
             isDownloading = false
             isDownloadComplete = true
@@ -303,7 +307,10 @@ fun UpdateScreen(navController: NavHostController) {
                 )
                 AnimatedActionButton(
                   text =
-                    if (isDownloading) "${(downloadProgress * 100).toInt()}%"
+                    if (isDownloading)
+                      listOf("${(downloadProgress * 100).toInt()}%", downloadedSize)
+                        .filter { it.isNotEmpty() }
+                        .joinToString(" · ")
                     else if (isDownloadComplete) stringResource(R.string.install)
                     else stringResource(R.string.update_available),
                   onClick = {

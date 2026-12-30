@@ -361,7 +361,9 @@ fun AlbumMenu(
                     type = "text/plain"
                     putExtra(
                       Intent.EXTRA_TEXT,
-                      "https://music.youtube.com/playlist?list=${album.album.playlistId}",
+                      album.album.playlistId?.let {
+                        "https://music.youtube.com/playlist?list=$it"
+                      } ?: "${album.album.title} - ${album.artists.joinToString { it.name }}",
                     )
                   }
                 context.startActivity(Intent.createChooser(intent, null))

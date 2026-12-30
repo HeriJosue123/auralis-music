@@ -355,6 +355,17 @@ fun SettingsScreen(
         ),
       )
     }
+    if (matches("troubleshoot", "solucionar problemas", "arreglar", "no suena", "fix", "stuck", "not playing", "loading", "spotify")) {
+      add(
+        Material3SettingsItem(
+          isHighlighted = (highlightKey == "Troubleshoot"),
+          icon = painterResource(R.drawable.ic_troubleshoot),
+          title = { Text(stringResource(R.string.troubleshoot)) },
+          description = { Text(stringResource(R.string.troubleshoot_desc)) },
+          onClick = { navController.navigate("settings/troubleshoot") },
+        ),
+      )
+    }
     if (
       Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && matches("supported links", "app linking")
     ) {

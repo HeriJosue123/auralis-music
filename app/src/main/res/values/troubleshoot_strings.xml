@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="troubleshoot">Troubleshoot</string>
+    <string name="troubleshoot_desc">Fix music stuck loading or not playing</string>
+    <string name="troubleshoot_playback">Playback</string>
+    <string name="troubleshoot_stuck_title">Music is stuck or not playing</string>
+    <string name="troubleshoot_stuck_desc">Signs out of your account and Spotify, then restarts the app. Your library and downloads are kept.</string>
+    <string name="troubleshoot_fix">Fix</string>
+    <string name="troubleshoot_starting">Starting…</string>
+    <string name="troubleshoot_step_check">Checking active sessions</string>
+    <string name="troubleshoot_step_account">Signing out of the account (data is kept)</string>
+    <string name="troubleshoot_step_spotify">Disconnecting Spotify</string>
+    <string name="troubleshoot_step_resolver">Resetting playback</string>
+    <string name="troubleshoot_step_restart">Restarting Auralis Music</string>
+    <string name="troubleshoot_done">Done</string>
+    <string name="troubleshoot_skipped">Skipped</string>
+    <string name="troubleshoot_confirm_title">Sign out and restart?</string>
+    <string name="troubleshoot_confirm_message">This signs you out of your account and disconnects Spotify if it is connected. You will need to sign in again. Your library and downloads are kept.</string>
+    <string name="troubleshoot_confirm_button">Sign out and fix</string>
+</resources>

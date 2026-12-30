@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_options_subtitle">Choose how you want to share</string>
+    <string name="share_option_card_subtitle">Image or animated GIF</string>
+    <string name="share_option_link">Share as link</string>
+    <string name="share_option_link_subtitle">Send or copy the track link</string>
+</resources>
