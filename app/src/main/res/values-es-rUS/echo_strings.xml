@@ -515,7 +515,7 @@
     <string name="ai_lyrics_translation">Traducción de letras con IA</string>
     <string name="ai_translating_lyrics">Traduciendo letras...</string>
     <string name="ai_lyrics_translated">Letras traducidas</string>
-    <string name="ai_provider">Proovedor</string>
+    <string name="ai_provider">Proveedor</string>
     <string name="ai_base_url">URL base</string>
     <string name="ai_api_key">Clave API</string>
     <string name="ai_model">Modelo</string>
