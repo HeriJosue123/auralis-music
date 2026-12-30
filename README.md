@@ -7,6 +7,13 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-0EA5E9?style=for-the-badge" alt="Android 8.0 o superior"/>
 </div>
 
+<div align="center">
+  <img src="Screenshots/inicio.webp" alt="Inicio" width="23%"/>
+  <img src="Screenshots/reproductor.webp" alt="Reproductor" width="23%"/>
+  <img src="Screenshots/buscar.webp" alt="Buscar" width="23%"/>
+  <img src="Screenshots/biblioteca.webp" alt="Biblioteca" width="23%"/>
+</div>
+
 ## Descargar
 
 1. Descarga `AuralisMusic.apk` desde la [última versión](https://github.com/HeriJosue123/auralis-music/releases/latest).
