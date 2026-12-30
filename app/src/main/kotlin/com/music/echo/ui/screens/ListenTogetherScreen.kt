@@ -213,7 +213,7 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
     UserActionDialog(
       username = selectedUsername ?: "",
       onKick = {
-        selectedUserForMenu?.let { listenTogetherManager.kickUser(it, "Removed by host") }
+        selectedUserForMenu?.let { listenTogetherManager.kickUser(it, "El anfitrión te sacó") }
         selectedUserForMenu = null
         selectedUsername = null
       },
@@ -315,7 +315,7 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             PendingJoinRequestsSection(
               requests = pendingJoinRequests,
               onApprove = { listenTogetherManager.approveJoin(it) },
-              onReject = { listenTogetherManager.rejectJoin(it, "Rejected by host") },
+              onReject = { listenTogetherManager.rejectJoin(it, "El anfitrión no te aceptó") },
             )
           }
         }
@@ -325,7 +325,7 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             PendingSuggestionsSection(
               suggestions = pendingSuggestions,
               onApprove = { listenTogetherManager.approveSuggestion(it) },
-              onReject = { listenTogetherManager.rejectSuggestion(it, "Rejected by host") },
+              onReject = { listenTogetherManager.rejectSuggestion(it, "El anfitrión no te aceptó") },
             )
           }
         }
@@ -736,7 +736,7 @@ private fun RoomStatusCard(
               val clipboard =
                 context.getSystemService(Context.CLIPBOARD_SERVICE)
                   as android.content.ClipboardManager
-              val clip = android.content.ClipData.newPlainText("Listen Together Link", inviteLink)
+              val clip = android.content.ClipData.newPlainText("Enlace de Escuchar juntos", inviteLink)
               clipboard.setPrimaryClip(clip)
               Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
             },
@@ -756,7 +756,7 @@ private fun RoomStatusCard(
               val clipboard =
                 context.getSystemService(Context.CLIPBOARD_SERVICE)
                   as android.content.ClipboardManager
-              val clip = android.content.ClipData.newPlainText("Room Code", roomCode)
+              val clip = android.content.ClipData.newPlainText("Código de la sala", roomCode)
               clipboard.setPrimaryClip(clip)
               Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
             },

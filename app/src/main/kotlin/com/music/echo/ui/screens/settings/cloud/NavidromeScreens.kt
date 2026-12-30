@@ -56,7 +56,7 @@ fun NavidromeLoginScreen(
         title = { Text("Subsonic / Navidrome") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
       )
@@ -91,13 +91,13 @@ fun NavidromeLoginScreen(
       }
 
       Text(
-        text = "Connect Self-Hosted Cloud",
+        text = "Conectar tu propio servidor",
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
       )
       Spacer(modifier = Modifier.height(4.dp))
       Text(
         text =
-          "Stream lossless audio directly from Navidrome, Airsonic, Gonic, Ampache or any Subsonic API server.",
+          "Escucha audio sin pérdida desde Navidrome, Airsonic, Gonic, Ampache o cualquier servidor Subsonic.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 8.dp),
@@ -111,7 +111,7 @@ fun NavidromeLoginScreen(
           serverUrl = it
           errorMessage = null
         },
-        label = { Text("Server URL") },
+        label = { Text("URL del servidor") },
         placeholder = { Text("https://music.example.com") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
@@ -129,11 +129,11 @@ fun NavidromeLoginScreen(
       ) {
         SuggestionChip(
           onClick = { if (!serverUrl.startsWith("http")) serverUrl = "https://$serverUrl" },
-          label = { Text("Add https://") },
+          label = { Text("Agregar https://") },
         )
         SuggestionChip(
           onClick = { if (!serverUrl.startsWith("http")) serverUrl = "http://$serverUrl" },
-          label = { Text("Add http://") },
+          label = { Text("Agregar http://") },
         )
       }
 
@@ -145,7 +145,7 @@ fun NavidromeLoginScreen(
           username = it
           errorMessage = null
         },
-        label = { Text("Username") },
+        label = { Text("Usuario") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -163,7 +163,7 @@ fun NavidromeLoginScreen(
           password = it
           errorMessage = null
         },
-        label = { Text("Password") },
+        label = { Text("Contraseña") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -182,7 +182,7 @@ fun NavidromeLoginScreen(
                 painterResource(
                   if (isPasswordVisible) R.drawable.visibility else R.drawable.visibility_off,
                 ),
-              contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+              contentDescription = if (isPasswordVisible) "Ocultar contraseña" else "Mostrar contraseña",
             )
           }
         },
@@ -210,7 +210,7 @@ fun NavidromeLoginScreen(
       Button(
         onClick = {
           if (serverUrl.isBlank() || username.isBlank() || password.isBlank()) {
-            errorMessage = "Please enter server URL, username, and password."
+            errorMessage = "Escribe la URL del servidor, el usuario y la contraseña."
             return@Button
           }
           val normalizedUrl =
@@ -225,7 +225,7 @@ fun NavidromeLoginScreen(
             isLoading = false
             result.fold(
               onSuccess = {
-                Toast.makeText(context, "Connected to Subsonic server!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "¡Conectado al servidor Subsonic!", Toast.LENGTH_SHORT).show()
                 navController.navigate("settings/navidrome_dashboard") {
                   popUpTo("settings/navidrome_login") { inclusive = true }
                 }
@@ -233,7 +233,7 @@ fun NavidromeLoginScreen(
               onFailure = {
                 errorMessage =
                   it.localizedMessage
-                    ?: "Failed to connect to server. Please check your credentials and URL."
+                    ?: "No se pudo conectar con el servidor. Revisa la URL y tus datos."
               },
             )
           }
@@ -249,9 +249,9 @@ fun NavidromeLoginScreen(
             strokeWidth = 2.dp,
           )
           Spacer(modifier = Modifier.width(8.dp))
-          Text("Testing Connection...")
+          Text("Probando conexión...")
         } else {
-          Text("Connect & Authenticate", fontWeight = FontWeight.Bold)
+          Text("Conectar e iniciar sesión", fontWeight = FontWeight.Bold)
         }
       }
     }
@@ -287,7 +287,7 @@ fun NavidromeDashboardScreen(
         title = { Text("Subsonic / Navidrome") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
       )
@@ -315,7 +315,7 @@ fun NavidromeDashboardScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = username ?: "Connected Account",
+                text = username ?: "Cuenta conectada",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
               )
               Text(
@@ -327,7 +327,7 @@ fun NavidromeDashboardScreen(
             AssistChip(
               onClick = {},
               label = {
-                Text("Online", color = Color(0xFF2E7D32), fontWeight = FontWeight.SemiBold)
+                Text("En línea", color = Color(0xFF2E7D32), fontWeight = FontWeight.SemiBold)
               },
               leadingIcon = {
                 Box(
@@ -352,7 +352,7 @@ fun NavidromeDashboardScreen(
                   result.fold(
                     onSuccess = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
                     onFailure = {
-                      Toast.makeText(context, "Ping failed: ${it.message}", Toast.LENGTH_SHORT)
+                      Toast.makeText(context, "No respondió: ${it.message}", Toast.LENGTH_SHORT)
                         .show()
                     },
                   )
@@ -364,7 +364,7 @@ fun NavidromeDashboardScreen(
               if (isTesting) {
                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
               } else {
-                Text("Test Ping")
+                Text("Probar respuesta")
               }
             }
 
@@ -378,14 +378,14 @@ fun NavidromeDashboardScreen(
                     onSuccess = { count ->
                       Toast.makeText(
                           context,
-                          "Synced $count cloud songs to Library!",
+                          "¡Se sincronizaron $count canciones de tu servidor!",
                           Toast.LENGTH_SHORT,
                         )
                         .show()
                       repository.getPlaylists().onSuccess { playlists = it }
                     },
                     onFailure = {
-                      Toast.makeText(context, "Sync failed: ${it.message}", Toast.LENGTH_SHORT)
+                      Toast.makeText(context, "Falló la sincronización: ${it.message}", Toast.LENGTH_SHORT)
                         .show()
                     },
                   )
@@ -401,9 +401,9 @@ fun NavidromeDashboardScreen(
                   strokeWidth = 2.dp,
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Syncing...")
+                Text("Sincronizando...")
               } else {
-                Text("Sync to Library")
+                Text("Sincronizar con la biblioteca")
               }
             }
           }
@@ -413,7 +413,7 @@ fun NavidromeDashboardScreen(
       Spacer(modifier = Modifier.height(20.dp))
 
       Text(
-        text = "Server Playlists (${playlists.size})",
+        text = "Listas del servidor (${playlists.size})",
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
       )
 
@@ -438,13 +438,13 @@ fun NavidromeDashboardScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-              text = "No playlists found on server",
+              text = "No se encontraron listas en el servidor",
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-              text = "Tap 'Sync to Library' to import all available songs",
+              text = "Toca «Sincronizar con la biblioteca» para importar todas las canciones",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.outline,
             )
@@ -498,7 +498,7 @@ fun NavidromeDashboardScreen(
                       MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "${pl.songCount} tracks · Lossless Cloud",
+                    text = "${pl.songCount} canciones · Sin pérdida",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -514,7 +514,7 @@ fun NavidromeDashboardScreen(
       OutlinedButton(
         onClick = {
           repository.logout()
-          Toast.makeText(context, "Disconnected from Subsonic", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, "Desconectado de Subsonic", Toast.LENGTH_SHORT).show()
           navController.navigateUp()
         },
         colors =
@@ -522,7 +522,7 @@ fun NavidromeDashboardScreen(
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
         shape = RoundedCornerShape(12.dp),
       ) {
-        Text("Disconnect Server")
+        Text("Desconectar servidor")
       }
     }
   }

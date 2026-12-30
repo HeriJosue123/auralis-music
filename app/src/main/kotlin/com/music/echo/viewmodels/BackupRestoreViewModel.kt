@@ -136,7 +136,7 @@ constructor(
                         Toast.makeText(
                             context,
                             context.getString(R.string.restore_failed) +
-                              ": Backup is from a newer app version.",
+                              ": la copia es de una versión más nueva de la app.",
                             Toast.LENGTH_LONG
                           )
                           .show()
@@ -169,11 +169,11 @@ constructor(
                       Timber.tag("RESTORE").i("DB overwrite complete")
                     } catch (e: Exception) {
                       Timber.tag("RESTORE")
-                        .e(e, "Due to new architecture this backup can't be restored")
+                        .e(e, "Esta copia no se puede restaurar: es de un formato anterior")
                       withContext(Dispatchers.Main) {
                         Toast.makeText(
                             context,
-                            "Due to new architecture, this backup can't be restored",
+                            "Esta copia no se puede restaurar: es de un formato anterior",
                             Toast.LENGTH_LONG
                           )
                           .show()
@@ -211,7 +211,7 @@ constructor(
           withContext(Dispatchers.Main) {
             Toast.makeText(
                 context,
-                "Due to new architecture, this backup can't be restored",
+                "Esta copia no se puede restaurar: es de un formato anterior",
                 Toast.LENGTH_SHORT
               )
               .show()
@@ -239,7 +239,7 @@ constructor(
         .onFailure {
           reportException(it)
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to preview CSV file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "No se pudo leer el archivo CSV", Toast.LENGTH_SHORT).show()
           }
         }
       csvState
@@ -337,7 +337,7 @@ constructor(
           reportException(it)
           Timber.tag("CSV_IMPORT").e(it, "CSV import failed")
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to import CSV file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "No se pudo importar el archivo CSV", Toast.LENGTH_SHORT).show()
           }
         }
 
@@ -345,7 +345,7 @@ constructor(
         if (songs.isEmpty()) {
           Toast.makeText(
               context,
-              "No songs found. Invalid file, or perhaps no song matches were found.",
+              "No se encontraron canciones. Puede que el archivo no sea válido o que no haya coincidencias.",
               Toast.LENGTH_SHORT
             )
             .show()
@@ -423,7 +423,7 @@ constructor(
         if (songs.isEmpty()) {
           Toast.makeText(
               context,
-              "No songs found. Invalid file, or perhaps no song matches were found.",
+              "No se encontraron canciones. Puede que el archivo no sea válido o que no haya coincidencias.",
               Toast.LENGTH_SHORT
             )
             .show()

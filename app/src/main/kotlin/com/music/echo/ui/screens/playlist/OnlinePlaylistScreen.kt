@@ -765,7 +765,7 @@ private fun OnlinePlaylistHeader(
           ) {
             Icon(
               painter = painterResource(R.drawable.explicit),
-              contentDescription = "Explicit",
+              contentDescription = "Explícito",
               tint =
                 if (isNothing) nothingTokens.textPrimary
                 else MaterialTheme.colorScheme.onPrimaryContainer,

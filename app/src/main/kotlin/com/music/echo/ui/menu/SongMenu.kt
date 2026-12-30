@@ -150,7 +150,7 @@ fun SongMenu(
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
       title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      text = { androidx.compose.material3.Text("¿Quieres exportarla otra vez?") },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -177,7 +177,7 @@ fun SongMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text("Sí")
         }
       },
       dismissButton = {
@@ -548,7 +548,7 @@ fun SongMenu(
             add(
               Material3MenuItemData(
                 title = {
-                  Text(text = if (isPinned) "Unpin from Speed dial" else "Pin to Speed dial")
+                  Text(text = if (isPinned) "Quitar del acceso rápido" else "Fijar en acceso rápido")
                 },
                 icon = {
                   Icon(
@@ -648,16 +648,16 @@ fun SongMenu(
                 title = {
                   Text(
                     text =
-                      if (isExcludedFromRecommendations) "Allow in recommendations"
-                      else "Never recommend again",
+                      if (isExcludedFromRecommendations) "Permitir en recomendaciones"
+                      else "No volver a recomendar",
                   )
                 },
                 description = {
                   Text(
                     text =
                       if (isExcludedFromRecommendations)
-                        "Remove exclusion from taste recommendations"
-                      else "Exclude track from local taste recommendations",
+                        "Vuelve a incluir la canción en tus recomendaciones"
+                      else "Excluye la canción de tus recomendaciones",
                   )
                 },
                 icon = {
@@ -686,8 +686,8 @@ fun SongMenu(
                   }
                   android.widget.Toast.makeText(
                       context,
-                      if (isExcludedFromRecommendations) "Track re-allowed in recommendations"
-                      else "Track excluded from recommendations",
+                      if (isExcludedFromRecommendations) "La canción volverá a recomendarse"
+                      else "La canción ya no se recomendará",
                       android.widget.Toast.LENGTH_SHORT,
                     )
                     .show()
@@ -916,7 +916,7 @@ fun SongMenu(
         items =
           listOf(
             Material3MenuItemData(
-              title = { Text(text = "Set as Ringtone") },
+              title = { Text(text = "Usar como tono") },
               icon = {
                 Icon(
                   painter = painterResource(R.drawable.notification),

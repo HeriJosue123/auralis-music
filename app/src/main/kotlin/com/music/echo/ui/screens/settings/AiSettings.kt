@@ -444,7 +444,7 @@ fun AiSettings(
           if (!OpenRouterService.isUrlSafe(url)) {
             android.widget.Toast.makeText(
                 context,
-                "Invalid or restricted endpoint destination",
+                "Dirección del servidor no válida o restringida",
                 android.widget.Toast.LENGTH_SHORT,
               )
               .show()
@@ -676,13 +676,13 @@ fun AiSettings(
           add(
             Material3SettingsItem(
               icon = painterResource(R.drawable.network_node),
-              title = { Text("Test Connection") },
+              title = { Text("Probar conexión") },
               description = {
                 Text(
                   when {
-                    isTesting -> "Testing connection..."
+                    isTesting -> "Probando conexión..."
                     testStatusMessage != null -> testStatusMessage!!
-                    else -> "Verify your provider, model, and API key"
+                    else -> "Comprueba tu proveedor, modelo y clave de API"
                   },
                   color =
                     when {
@@ -705,25 +705,25 @@ fun AiSettings(
               onClick = {
                 if (!isTesting) {
                   isTesting = true
-                  testStatusMessage = "Testing..."
+                  testStatusMessage = "Probando..."
                   coroutineScope.launch {
                     try {
                       if (aiProvider == "DeepL") {
                         if (deeplApiKey.isBlank()) {
                           isTesting = false
                           testIsSuccess = false
-                          testStatusMessage = "Please enter your DeepL API key before testing"
+                          testStatusMessage = "Escribe tu clave de API de DeepL antes de probar"
                           return@launch
                         }
                         val res = DeepLService.testConnection(deeplApiKey)
                         isTesting = false
                         if (res.isSuccess) {
                           testIsSuccess = true
-                          testStatusMessage = "Connected successfully!"
+                          testStatusMessage = "¡Conexión correcta!"
                         } else {
                           testIsSuccess = false
                           testStatusMessage =
-                            res.exceptionOrNull()?.message ?: "DeepL connection failed"
+                            res.exceptionOrNull()?.message ?: "Falló la conexión con DeepL"
                         }
                       } else {
                         if (
@@ -733,7 +733,7 @@ fun AiSettings(
                         ) {
                           isTesting = false
                           testIsSuccess = false
-                          testStatusMessage = "Please enter your $aiProvider API key before testing"
+                          testStatusMessage = "Escribe tu clave de API de $aiProvider antes de probar"
                           return@launch
                         }
                         val targetUrl =
@@ -757,16 +757,16 @@ fun AiSettings(
                         isTesting = false
                         if (res.isSuccess) {
                           testIsSuccess = true
-                          testStatusMessage = "Connected successfully!"
+                          testStatusMessage = "¡Conexión correcta!"
                         } else {
                           testIsSuccess = false
-                          testStatusMessage = res.exceptionOrNull()?.message ?: "Connection failed"
+                          testStatusMessage = res.exceptionOrNull()?.message ?: "Falló la conexión"
                         }
                       }
                     } catch (e: Exception) {
                       isTesting = false
                       testIsSuccess = false
-                      testStatusMessage = e.localizedMessage ?: e.message ?: "Connection error"
+                      testStatusMessage = e.localizedMessage ?: e.message ?: "Error de conexión"
                     }
                   }
                 }
@@ -823,8 +823,8 @@ fun AiSettings(
               icon = painterResource(R.drawable.tast),
               tintIcon = false,
               iconShape = androidx.compose.foundation.shape.CircleShape,
-              title = { Text("Create from Taste") },
-              description = { Text("Daily update of a playlist from your taste history") },
+              title = { Text("Crear según tus gustos") },
+              description = { Text("Lista que se actualiza a diario según lo que escuchas") },
               trailingContent = {
                 EchoSwitch(
                   checked = createFromTasteDaily,

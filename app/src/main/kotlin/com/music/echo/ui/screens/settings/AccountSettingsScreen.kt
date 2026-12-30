@@ -138,7 +138,7 @@ fun AccountSettingsScreen(
 
       LaunchedEffect(isLoggedIn, innerTubeCookie, accountImageUrl, accountName) {
         val nameToUse = if (accountNamePref.isNotBlank()) accountNamePref else accountName
-        if (isLoggedIn && nameToUse.isNotBlank() && nameToUse != "Guest") {
+        if (isLoggedIn && nameToUse.isNotBlank() && nameToUse != "Invitado") {
           val mutableAccounts = savedAccounts.toMutableList()
           val index = mutableAccounts.indexOfFirst { it.cookie == innerTubeCookie }
           if (index == -1) {
@@ -170,7 +170,7 @@ fun AccountSettingsScreen(
       if (savedAccounts.isNotEmpty()) {
         Material3SettingsGroup(
           scrollState = scrollState,
-          title = "Switch Accounts",
+          title = "Cambiar de cuenta",
           items =
             savedAccounts.map { account ->
               Material3SettingsItem(
@@ -211,7 +211,7 @@ fun AccountSettingsScreen(
                         onSavedAccountsJsonChange(Json.encodeToString(mutableAccounts))
                       },
                     ) {
-                      Icon(painterResource(R.drawable.close), contentDescription = "Remove Account")
+                      Icon(painterResource(R.drawable.close), contentDescription = "Quitar cuenta")
                     }
                   } else {
                     OutlinedButton(
@@ -244,7 +244,7 @@ fun AccountSettingsScreen(
               listOf(
                 Material3SettingsItem(
                   icon = painterResource(R.drawable.add),
-                  title = { Text("Add another account") },
+                  title = { Text("Agregar otra cuenta") },
                   onClick = { navController.navigate("login") },
                 ),
               ),
@@ -253,7 +253,7 @@ fun AccountSettingsScreen(
       } else {
         Material3SettingsGroup(
           scrollState = scrollState,
-          title = "Accounts",
+          title = "Cuentas",
           items =
             listOf(
               Material3SettingsItem(
@@ -272,7 +272,7 @@ fun AccountSettingsScreen(
                       Spacer(modifier = Modifier.width(12.dp))
                     }
                     Text(
-                      text = if (isLoggedIn) accountName else "Log In",
+                      text = if (isLoggedIn) accountName else "Iniciar sesión",
                       color = MaterialTheme.colorScheme.primary,
                       style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                     )
@@ -300,7 +300,7 @@ fun AccountSettingsScreen(
                 listOf(
                   Material3SettingsItem(
                     icon = painterResource(R.drawable.add),
-                    title = { Text("Add another account") },
+                    title = { Text("Agregar otra cuenta") },
                     onClick = { navController.navigate("login") },
                   ),
                 )
@@ -407,7 +407,7 @@ fun AccountSettingsScreen(
 
       Material3SettingsGroup(
         scrollState = scrollState,
-        title = "Personal Cloud",
+        title = "Nube personal",
         items =
           listOf(
             Material3SettingsItem(
@@ -416,8 +416,8 @@ fun AccountSettingsScreen(
               description = {
                 Text(
                   if (navidromeConnected)
-                    "Connected: ${navidromeServer ?: ""} (${navidromeUser ?: ""})"
-                  else "Stream lossless audio from your Subsonic/Navidrome server",
+                    "Conectado: ${navidromeServer ?: ""} (${navidromeUser ?: ""})"
+                  else "Escucha audio sin pérdida desde tu servidor Subsonic/Navidrome",
                 )
               },
               trailingContent =
@@ -425,7 +425,7 @@ fun AccountSettingsScreen(
                   {
                     Icon(
                       painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
+                      contentDescription = "Conectado",
                       tint = MaterialTheme.colorScheme.primary,
                       modifier = Modifier.size(20.dp),
                     )
@@ -445,8 +445,8 @@ fun AccountSettingsScreen(
               description = {
                 Text(
                   if (jellyfinConnected)
-                    "Connected: ${jellyfinServer ?: ""} (${jellyfinUser ?: ""})"
-                  else "Direct bit-exact lossless streaming from Jellyfin media server",
+                    "Conectado: ${jellyfinServer ?: ""} (${jellyfinUser ?: ""})"
+                  else "Audio sin pérdida directo desde tu servidor Jellyfin",
                 )
               },
               trailingContent =
@@ -454,7 +454,7 @@ fun AccountSettingsScreen(
                   {
                     Icon(
                       painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
+                      contentDescription = "Conectado",
                       tint = MaterialTheme.colorScheme.primary,
                       modifier = Modifier.size(20.dp),
                     )
@@ -481,11 +481,11 @@ fun AccountSettingsScreen(
             Material3SettingsItem(
               isHighlighted =
                 (highlightKey == "Spotify" ||
-                  highlightKey == "Integrations" ||
+                  highlightKey == "Integraciones" ||
                   highlightKey == stringResource(R.string.integrations)),
               icon = painterResource(R.drawable.ic_spotify),
               title = { Text("Spotify") },
-              description = { Text("Connect Spotify for recommendations") },
+              description = { Text("Conecta Spotify para recibir recomendaciones") },
               onClick = { navController.navigate("settings/spotify_import") },
             ),
             Material3SettingsItem(

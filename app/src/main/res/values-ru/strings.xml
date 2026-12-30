@@ -282,7 +282,7 @@
     <string name="backup_create_failed">Не удалось создать резервную копию</string>
     <string name="restore_failed">Не удалось восстановить резервную копию</string>
     <string name="discord_integration">Интеграция с Discord</string>
-    <string name="discord_information">Echomusic использует библиотеку KizzyRPC для установки статуса вашей учетной записи Discord. Это включает использование соединения Discord Gateway, что может рассматриваться как нарушение условий использования Discord. Однако неизвестны случаи блокировки учетных записей пользователей по этой причине. Используйте на свой страх и риск. Echomusic извлекает только ваш токен, а все остальное хранится локально.</string>
+    <string name="discord_information">Auralis Music использует библиотеку KizzyRPC для установки статуса вашей учетной записи Discord. Это включает использование соединения Discord Gateway, что может рассматриваться как нарушение условий использования Discord. Однако неизвестны случаи блокировки учетных записей пользователей по этой причине. Используйте на свой страх и риск. Auralis Music извлекает только ваш токен, а все остальное хранится локально.</string>
     <string name="dismiss">Закрыть</string>
     <string name="options">Параметры</string>
     <string name="preview">Предпросмотр</string>

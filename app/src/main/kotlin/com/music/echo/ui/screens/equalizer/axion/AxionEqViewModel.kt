@@ -117,7 +117,7 @@ constructor(
         SavedEQProfile(
           id = id,
           name = name,
-          deviceModel = "Equalizer",
+          deviceModel = "Ecualizador",
           bands = bands,
           preamp = 0.0,
           isCustom = true,
@@ -151,7 +151,7 @@ constructor(
         SavedEQProfile(
           id = "echo_tuning",
           name = "Auralis Tuning",
-          deviceModel = "Equalizer",
+          deviceModel = "Ecualizador",
           bands = bands,
           preamp = 0.0,
           isCustom = false,

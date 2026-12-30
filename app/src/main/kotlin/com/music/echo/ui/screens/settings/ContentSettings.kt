@@ -681,20 +681,20 @@ fun ContentSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Privacy",
+      title = "Privacidad",
       items =
         listOf(
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Blocked Artists"),
-            title = { Text("Blocked Artists") },
-            description = { Text("Manage hidden artists") },
+            isHighlighted = (highlightKey == "Artistas bloqueados"),
+            title = { Text("Artistas bloqueados") },
+            description = { Text("Administra los artistas ocultos") },
             customIcon = { Icon(Icons.Default.Block, null) },
             onClick = { navController.navigate("blocked_artists") },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Disliked Songs"),
-            title = { Text("Disliked Songs") },
-            description = { Text("Manage disliked songs") },
+            isHighlighted = (highlightKey == "Canciones que no te gustan"),
+            title = { Text("Canciones que no te gustan") },
+            description = { Text("Administra las canciones que no te gustan") },
             customIcon = {
               Icon(painter = painterResource(R.drawable.thumb_down), contentDescription = null)
             },
@@ -709,12 +709,12 @@ fun ContentSettings(
       items =
         listOf(
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Force Opus Audio"),
+            isHighlighted = (highlightKey == "Forzar audio Opus"),
             icon = painterResource(R.drawable.music_note),
-            title = { Text("Force Opus Audio (itag 251)") },
+            title = { Text("Forzar audio Opus (itag 251)") },
             description = {
               Text(
-                "Force WebM/Opus streaming. Halves data usage and buffers 2x faster, but may lower raw bitrate.",
+                "Fuerza el audio WebM/Opus. Usa la mitad de datos y carga el doble de rápido, pero puede bajar la tasa de bits.",
               )
             },
             trailingContent = {
@@ -734,11 +734,11 @@ fun ContentSettings(
             onClick = { onForceOpusChange(!forceOpus) },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Enable HTTP/3 (Cronet)"),
+            isHighlighted = (highlightKey == "Activar HTTP/3 (Cronet)"),
             icon = painterResource(R.drawable.speed),
-            title = { Text("Enable HTTP/3 (Cronet)") },
+            title = { Text("Activar HTTP/3 (Cronet)") },
             description = {
-              Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
+              Text("Usa QUIC sobre UDP para cargar con menos espera (requiere reiniciar)")
             },
             trailingContent = {
               EchoSwitch(
@@ -785,11 +785,11 @@ fun ContentSettings(
             onClick = { showContentCountryDialog = true },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Suggestions Region"),
+            isHighlighted = (highlightKey == "Región de las sugerencias"),
             icon = painterResource(R.drawable.globe_location_pin),
-            title = { Text("Suggestions Region") },
+            title = { Text("Región de las sugerencias") },
             description = {
-              Text(SuggestionRegionSlugToName.getOrElse(suggestionRegion) { "Global Charts" })
+              Text(SuggestionRegionSlugToName.getOrElse(suggestionRegion) { "Éxitos mundiales" })
             },
             onClick = { showSuggestionSheet = true },
           ),

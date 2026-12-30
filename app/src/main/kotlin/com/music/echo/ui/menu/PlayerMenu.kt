@@ -239,7 +239,7 @@ fun PlayerMenu(
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
       title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      text = { androidx.compose.material3.Text("¿Quieres exportarla otra vez?") },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -266,7 +266,7 @@ fun PlayerMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text("Sí")
         }
       },
       dismissButton = {
@@ -608,7 +608,7 @@ fun PlayerMenu(
             add(
               Material3MenuItemData(
                 title = {
-                  Text(text = "Song DNA", color = animatedColor, fontWeight = FontWeight.Bold)
+                  Text(text = "ADN de la canción", color = animatedColor, fontWeight = FontWeight.Bold)
                 },
                 icon = {
                   androidx.compose.foundation.Image(
@@ -672,7 +672,7 @@ fun PlayerMenu(
 
             add(
               Material3MenuItemData(
-                title = { Text(text = "Ambient Mode") },
+                title = { Text(text = "Modo ambiente") },
                 icon = {
                   Icon(
                     painter = painterResource(R.drawable.fullscreen),
@@ -690,7 +690,7 @@ fun PlayerMenu(
             if (!isEpisode) {
               add(
                 Material3MenuItemData(
-                  title = { Text(text = if (showLyricsOnPlayer) "Hide Lyrics" else "Show Lyrics") },
+                  title = { Text(text = if (showLyricsOnPlayer) "Ocultar letra" else "Mostrar letra") },
                   icon = {
                     Icon(
                       painter = painterResource(R.drawable.lyrics),
@@ -902,7 +902,7 @@ fun PlayerMenu(
         items =
           listOf(
             Material3MenuItemData(
-              title = { Text(text = "Set as Ringtone") },
+              title = { Text(text = "Usar como tono") },
               icon = {
                 Icon(
                   painter = painterResource(R.drawable.notification),
@@ -1329,7 +1329,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
         Surface(
           modifier =
             Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable {
-              selectedUserForMenu?.let { listenTogetherManager.kickUser(it, "Removed by host") }
+              selectedUserForMenu?.let { listenTogetherManager.kickUser(it, "El anfitrión te sacó") }
               selectedUserForMenu = null
               selectedUsername = null
             },
@@ -1619,7 +1619,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                 onClick = { listenTogetherManager.forceReconnect() },
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Reconnect", fontWeight = FontWeight.SemiBold)
+                Text("Reconectar", fontWeight = FontWeight.SemiBold)
               }
             }
           }
@@ -1689,7 +1689,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                         context.getSystemService(Context.CLIPBOARD_SERVICE)
                           as android.content.ClipboardManager
                       val clip =
-                        android.content.ClipData.newPlainText("Listen Together Link", inviteLink)
+                        android.content.ClipData.newPlainText("Enlace de Escuchar juntos", inviteLink)
                       clipboard.setPrimaryClip(clip)
                       Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT)
                         .show()
@@ -1711,7 +1711,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                       val clipboard =
                         context.getSystemService(Context.CLIPBOARD_SERVICE)
                           as android.content.ClipboardManager
-                      val clip = android.content.ClipData.newPlainText("Room Code", room.roomCode)
+                      val clip = android.content.ClipData.newPlainText("Código de la sala", room.roomCode)
                       clipboard.setPrimaryClip(clip)
                       Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT)
                         .show()
@@ -1921,7 +1921,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                   }
                   IconButton(
                     onClick = {
-                      listenTogetherManager.rejectJoin(request.userId, "Rejected by host")
+                      listenTogetherManager.rejectJoin(request.userId, "El anfitrión no te aceptó")
                     },
                   ) {
                     Icon(
@@ -2008,7 +2008,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                     onClick = {
                       listenTogetherManager.rejectSuggestion(
                         suggestion.suggestionId,
-                        "Rejected by host",
+                        "El anfitrión no te aceptó",
                       )
                     },
                   ) {

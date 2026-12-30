@@ -166,7 +166,7 @@ fun ArtistMenu(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                   )
                 },
-                text = if (isPinned) "Unpin" else "Pin",
+                text = if (isPinned) "Desfijar" else "Fijar",
                 onClick = {
                   coroutineScope.launch(Dispatchers.IO) {
                     if (isPinned) {

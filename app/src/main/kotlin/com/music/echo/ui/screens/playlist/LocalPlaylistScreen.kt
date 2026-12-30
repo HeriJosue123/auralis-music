@@ -281,7 +281,7 @@ fun LocalPlaylistScreen(
           } catch (e: Exception) {
             reportException(e)
             withContext(Dispatchers.Main) {
-              Toast.makeText(context, "Export failed", Toast.LENGTH_SHORT).show()
+              Toast.makeText(context, "Falló la exportación", Toast.LENGTH_SHORT).show()
             }
           }
         }
@@ -526,7 +526,7 @@ fun LocalPlaylistScreen(
                 modifier = Modifier.weight(1f),
               )
               if (editable) {
-                val description = if (locked) "Unlock playlist" else "Lock playlist"
+                val description = if (locked) "Desbloquear lista" else "Bloquear lista"
                 TooltipBox(
                   positionProvider =
                     TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
@@ -833,14 +833,14 @@ fun LocalPlaylistScreen(
                   if (success) {
                     android.widget.Toast.makeText(
                         context,
-                        "Synced with Spotify successfully!",
+                        "¡Sincronizada con Spotify!",
                         android.widget.Toast.LENGTH_SHORT,
                       )
                       .show()
                   } else {
                     android.widget.Toast.makeText(
                         context,
-                        "Failed to sync with Spotify.",
+                        "No se pudo sincronizar con Spotify.",
                         android.widget.Toast.LENGTH_SHORT,
                       )
                       .show()
@@ -861,7 +861,7 @@ fun LocalPlaylistScreen(
               } else {
                 Icon(
                   painter = painterResource(R.drawable.sync),
-                  contentDescription = "Sync with Spotify",
+                  contentDescription = "Sincronizar con Spotify",
                 )
               }
             }
@@ -1471,7 +1471,7 @@ fun LocalPlaylistHeader(
         val trackCountText =
           context.resources.getQuantityString(R.plurals.n_song, songCount, songCount)
         "$name is a custom playlist featuring $trackCountText.${
-                if (playlistLength > 0) " Combined duration is ${makeTimeString(playlistLength * 1000L)}." else ""
+                if (playlistLength > 0) " Duración total: ${makeTimeString(playlistLength * 1000L)}." else ""
             }"
       }
 

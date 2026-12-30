@@ -66,7 +66,7 @@ fun AutoEqBottomSheet(
       modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f).padding(horizontal = 16.dp),
     ) {
       Text(
-        text = "AutoEq Profiles",
+        text = "Ajustes AutoEq",
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.padding(bottom = 16.dp),
       )
@@ -75,7 +75,7 @@ fun AutoEqBottomSheet(
         value = query,
         onValueChange = { query = it },
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("Search your headphones...") },
+        placeholder = { Text("Busca tus audífonos...") },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         singleLine = true,
       )

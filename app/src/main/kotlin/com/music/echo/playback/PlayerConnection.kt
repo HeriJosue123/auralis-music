@@ -670,7 +670,7 @@ class PlayerConnection(
   override fun onPlayerErrorChanged(playbackError: PlaybackException?) {
     if (playbackError != null) {
       reportException(playbackError)
-      PlaybackLogManager.log(PlaybackLogLevel.ERROR, "Player Error", playbackError.message)
+      PlaybackLogManager.log(PlaybackLogLevel.ERROR, "Error del reproductor", playbackError.message)
     }
     error.value = playbackError
   }

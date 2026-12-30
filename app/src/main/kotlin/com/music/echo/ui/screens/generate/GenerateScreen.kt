@@ -67,7 +67,7 @@ fun GenerateScreen(
       TopAppBar(
         title = {
           Text(
-            text = "Local Taste Engine",
+            text = "Motor de gustos local",
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
           )
@@ -76,7 +76,7 @@ fun GenerateScreen(
           IconButton(onClick = { navController.navigateUp() }) {
             Icon(
               painter = painterResource(R.drawable.arrow_back),
-              contentDescription = "Back",
+              contentDescription = "Atrás",
             )
           }
         },
@@ -106,7 +106,7 @@ fun GenerateScreen(
       ) {
         Column {
           Text(
-            text = "Smart Taste Mix",
+            text = "Mix según tus gustos",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -114,7 +114,7 @@ fun GenerateScreen(
           Spacer(modifier = Modifier.height(6.dp))
           Text(
             text =
-              "Generates a personalized mix from your listening momentum. 100% on-device, offline, and account-free.",
+              "Crea un mix con lo que más escuchas. Funciona en tu teléfono, sin internet y sin cuenta.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -137,13 +137,13 @@ fun GenerateScreen(
         ) {
           Column {
             Text(
-              text = "Track Profile",
+              text = "Perfil de canciones",
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-              text = if (stats.isNotEmpty()) "Active" else "Building",
+              text = if (stats.isNotEmpty()) "Activo" else "En proceso",
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
@@ -160,13 +160,13 @@ fun GenerateScreen(
         ) {
           Column {
             Text(
-              text = "Exclusions",
+              text = "Exclusiones",
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-              text = "${exclusions.size} hidden",
+              text = "${exclusions.size} ocultas",
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
@@ -189,23 +189,23 @@ fun GenerateScreen(
           ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Text(
-                text = "How it works",
+                text = "Cómo funciona",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "• Uses total listened time, completion ratios, and skip penalties",
+                text = "• Usa el tiempo escuchado, las canciones completas y las que saltas",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                text = "• Weights recent tracks and adapts to the current time of day",
+                text = "• Da más peso a lo reciente y se adapta a la hora del día",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                text = "• Expands seeds via related track graph with strict deduplication",
+                text = "• Agrega canciones parecidas sin repetirlas",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -225,7 +225,7 @@ fun GenerateScreen(
               ),
           ) {
             Text(
-              text = "Generate Taste Mix",
+              text = "Generar mix",
               fontWeight = FontWeight.Bold,
               fontSize = 16.sp,
             )
@@ -260,7 +260,7 @@ fun GenerateScreen(
                 onClick = { viewModel.cancelGeneration() },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Cancel")
+                Text("Cancelar")
               }
             }
           }
@@ -292,14 +292,14 @@ fun GenerateScreen(
               }
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "Taste Mix Ready!",
+                text = "¡Tu mix está listo!",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "Your personalized offline playlist has been saved to your library.",
+                text = "Tu lista personalizada se guardó en la biblioteca.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -313,7 +313,7 @@ fun GenerateScreen(
                 shape = RoundedCornerShape(24.dp),
               ) {
                 Text(
-                  text = "Open Playlist",
+                  text = "Abrir lista",
                   fontWeight = FontWeight.Bold,
                 )
               }
@@ -323,7 +323,7 @@ fun GenerateScreen(
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(24.dp),
               ) {
-                Text("Generate Another")
+                Text("Generar otra")
               }
             }
           }
@@ -347,14 +347,14 @@ fun GenerateScreen(
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "Not Enough History",
+                text = "Falta historial",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "Play a few songs first so the engine can record your listening momentum.",
+                text = "Escucha primero algunas canciones para conocer tus gustos.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -364,7 +364,7 @@ fun GenerateScreen(
                 onClick = { navController.navigate("home") },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Explore Music")
+                Text("Explorar música")
               }
             }
           }
@@ -388,14 +388,14 @@ fun GenerateScreen(
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "All Candidates Excluded",
+                text = "Todas están excluidas",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "All potential seed tracks are currently in your exclusion list.",
+                text = "Todas las canciones posibles están en tu lista de exclusión.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -410,7 +410,7 @@ fun GenerateScreen(
                 },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Reset Exclusions & Retry")
+                Text("Borrar exclusiones y reintentar")
               }
             }
           }
@@ -427,7 +427,7 @@ fun GenerateScreen(
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Text(
-                text = "Generation Error",
+                text = "Error al generar",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error,
@@ -444,7 +444,7 @@ fun GenerateScreen(
                 onClick = { viewModel.generate() },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Retry")
+                Text("Reintentar")
               }
             }
           }

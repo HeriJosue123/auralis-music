@@ -44,7 +44,7 @@ fun SuggestionRegionSheet(
 
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = bottomSheetState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(text = "Choose Suggestions Region", style = MaterialTheme.typography.labelLarge)
+      Text(text = "Elige la región de las sugerencias", style = MaterialTheme.typography.labelLarge)
 
       DockedSearchBar(
         inputField = {
@@ -54,8 +54,8 @@ fun SuggestionRegionSheet(
             onSearch = {},
             expanded = false,
             onExpandedChange = {},
-            placeholder = { Text("Search regions...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+            placeholder = { Text("Buscar regiones...") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Buscar") },
           )
         },
         expanded = false,
@@ -70,7 +70,7 @@ fun SuggestionRegionSheet(
       ) {
         item {
           Text(
-            text = "System",
+            text = "Sistema",
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
           )
@@ -78,7 +78,7 @@ fun SuggestionRegionSheet(
         item {
           val isSelected = currentRegionSlug == "system"
           RegionListItem(
-            headlineContent = { Text("System Default") },
+            headlineContent = { Text("Predeterminado del sistema") },
             selected = isSelected,
             items = 1,
             index = 0,
@@ -99,7 +99,7 @@ fun SuggestionRegionSheet(
 
         item {
           Text(
-            text = "Countries & Regions",
+            text = "Países y regiones",
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(top = 14.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
           )
@@ -171,7 +171,7 @@ fun RegionListItem(
     supportingContent = supportingContent,
     leadingContent =
       if (selected) {
-        { Icon(Icons.Default.Check, contentDescription = "Selected") }
+        { Icon(Icons.Default.Check, contentDescription = "Seleccionado") }
       } else null,
     colors =
       if (selected)

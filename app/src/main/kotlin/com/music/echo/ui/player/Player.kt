@@ -1755,7 +1755,7 @@ fun BottomSheetPlayer(
                 update(existingSong.song.copy(hideFromQuickPicks = false))
               }
             }
-            Toast.makeText(context, "Removed from disliked songs", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Ya no está en «No me gusta»", Toast.LENGTH_SHORT).show()
           } else {
             context.dataStore.edit { prefs ->
               val existing = prefs[DislikedSongsKey] ?: emptySet()
@@ -1780,7 +1780,7 @@ fun BottomSheetPlayer(
                 matchingHistory.forEach { delete(it) }
               }
             }
-            Toast.makeText(context, "Song disliked. Skipped to next track.", Toast.LENGTH_SHORT)
+            Toast.makeText(context, "Marcada como «No me gusta». Pasando a la siguiente.", Toast.LENGTH_SHORT)
               .show()
             playerConnection.player.seekToNext()
           }
@@ -1812,7 +1812,7 @@ fun BottomSheetPlayer(
                   if (isLocalMedia) {
                     Toast.makeText(
                         context,
-                        "Video unavailable for local tracks",
+                        "No hay video para canciones locales",
                         Toast.LENGTH_SHORT,
                       )
                       .show()
@@ -1828,7 +1828,7 @@ fun BottomSheetPlayer(
             },
             contentColor = TextBackgroundColor,
             musicFlowEnabled = musicFlowEnabled && !isEpisode,
-            firstTabTitle = if (isEpisode) "Episode" else "Song",
+            firstTabTitle = if (isEpisode) "Episodio" else "Canción",
             firstTabIcon = if (isEpisode) R.drawable.radio else R.drawable.music_note,
           )
 
@@ -1994,7 +1994,7 @@ fun BottomSheetPlayer(
               )
               Spacer(Modifier.width(4.dp))
               Text(
-                text = "Casting to $castDeviceName",
+                text = "Transmitiendo a $castDeviceName",
                 style =
                   if (isNothing) NothingTextStyles.monoBadge
                   else MaterialTheme.typography.labelMedium,
@@ -2301,7 +2301,7 @@ fun BottomSheetPlayer(
                         painterResource(
                           if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                         ),
-                      contentDescription = "Dislike",
+                      contentDescription = "No me gusta",
                       tint =
                         if (isDisliked)
                           if (isNothing) NothingRed else MaterialTheme.colorScheme.error
@@ -2436,7 +2436,7 @@ fun BottomSheetPlayer(
                   painterResource(
                     if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                   ),
-                contentDescription = "Dislike",
+                contentDescription = "No me gusta",
                 tint =
                   if (isDisliked) if (isNothing) NothingRed else MaterialTheme.colorScheme.error
                   else legacyFg,
@@ -2969,7 +2969,7 @@ fun BottomSheetPlayer(
                           painterResource(
                             if (isAutomixing) R.drawable.graphic_eq else R.drawable.sync,
                           ),
-                        contentDescription = if (isAutomixing) "Automixing" else "Crossfading",
+                        contentDescription = if (isAutomixing) "Mezclando" else "Fundiendo",
                         tint =
                           (if (isNothing) NothingRed else TextBackgroundColor).copy(alpha = alpha),
                         modifier = Modifier.size(12.dp),
@@ -3017,7 +3017,7 @@ fun BottomSheetPlayer(
                   }
                   5 -> {
                     Text(
-                      text = "PLAYING ON ${lanActivePeer?.name?.uppercase() ?: "DEVICE"}",
+                      text = "SONANDO EN ${lanActivePeer?.name?.uppercase() ?: "DEVICE"}",
                       style = codecTextStyle,
                       color = codecTint,
                       maxLines = 1,
@@ -3737,13 +3737,13 @@ fun BottomSheetPlayer(
                       bluetoothTelemetry.deviceName
                         ?: bluetoothDeviceName
                         ?: lastNonNullName
-                        ?: "Bluetooth Device"
+                        ?: "Dispositivo Bluetooth"
                     val rateStr =
                       bluetoothTelemetry.sampleRateHz?.let { " / ${it / 1000}kHz" } ?: ""
                     val bitsStr = bluetoothTelemetry.bitDepth?.let { " $it-bit" } ?: ""
                     "$baseName • ${bluetoothTelemetry.codecName}$bitsStr$rateStr"
                   }
-                  else -> bluetoothDeviceName ?: lastNonNullName ?: "Bluetooth Device"
+                  else -> bluetoothDeviceName ?: lastNonNullName ?: "Dispositivo Bluetooth"
                 }
               Column {
                 Spacer(Modifier.height(8.dp))
@@ -3826,7 +3826,7 @@ fun BottomSheetPlayer(
             val isExpandedProvider = remember(state) { { state.isExpanded } }
             AnimatedContent(
               targetState = showInlineLyrics,
-              label = "Lyrics",
+              label = "Letra",
               transitionSpec = { fadeIn() togetherWith fadeOut() },
               modifier = Modifier.fillMaxSize(),
             ) { showLyrics ->
@@ -3893,7 +3893,7 @@ fun BottomSheetPlayer(
             val isExpandedProvider = remember(state) { { state.isExpanded } }
             AnimatedContent(
               targetState = showInlineLyrics,
-              label = "Lyrics",
+              label = "Letra",
               transitionSpec = { fadeIn() togetherWith fadeOut() },
               modifier = Modifier.fillMaxSize(),
             ) { showLyrics ->
@@ -4238,7 +4238,7 @@ fun PlayerTopPill(
   contentColor: Color,
   modifier: Modifier = Modifier,
   musicFlowEnabled: Boolean = true,
-  firstTabTitle: String = "Song",
+  firstTabTitle: String = "Canción",
   firstTabIcon: Int = R.drawable.music_note,
 ) {
   var isExpanded by remember { mutableStateOf(false) }

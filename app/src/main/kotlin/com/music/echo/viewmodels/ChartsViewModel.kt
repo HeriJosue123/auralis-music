@@ -72,7 +72,7 @@ class ChartsViewModel @Inject constructor(@ApplicationContext private val contex
             // load that replaced it shows.
             ensureActive()
             if (page.sections.isEmpty()) {
-              _error.value = "YouTube Music returned no charts"
+              _error.value = "YouTube Music no devolvió listas de éxitos"
               return@onSuccess
             }
             _chartsPage.value = page
@@ -135,7 +135,7 @@ class ChartsViewModel @Inject constructor(@ApplicationContext private val contex
                 continuation = newPage.continuation,
               )
           }
-          .onFailure { e -> _error.value = "Failed to load more: ${e.message}" }
+          .onFailure { e -> _error.value = "No se pudo cargar más: ${e.message}" }
         _isLoading.value = false
       }
     }

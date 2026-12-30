@@ -456,7 +456,7 @@ fun PodcastVideoScreen(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Text(
-          text = "Video unavailable for this track",
+          text = "No hay video para esta canción",
           color = Color.White,
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.SemiBold,
@@ -469,7 +469,7 @@ fun PodcastVideoScreen(navController: NavController) {
           border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
         ) {
           Text(
-            text = "Return to Song",
+            text = "Volver a la canción",
             color = Color.White,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -521,7 +521,7 @@ fun PodcastVideoScreen(navController: NavController) {
             ) {
               Icon(
                 painter = painterResource(R.drawable.arrow_back),
-                contentDescription = "Back",
+                contentDescription = "Atrás",
                 tint = Color.White,
                 modifier = Modifier.size(22.dp),
               )
@@ -580,7 +580,7 @@ fun PodcastVideoScreen(navController: NavController) {
                   )
                   Spacer(Modifier.width(4.dp))
                   Text(
-                    text = if (isEpisode) "Episode" else "Song",
+                    text = if (isEpisode) "Episodio" else "Canción",
                     color = Color.White.copy(alpha = 0.8f),
                     style =
                       MaterialTheme.typography.labelSmall.copy(
@@ -672,7 +672,7 @@ fun PodcastVideoScreen(navController: NavController) {
                   modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 ) {
                   Text(
-                    text = selectedTrack?.label ?: "Quality",
+                    text = selectedTrack?.label ?: "Calidad",
                     color = Color.White,
                     style =
                       MaterialTheme.typography.labelMedium.copy(
@@ -738,7 +738,7 @@ fun PodcastVideoScreen(navController: NavController) {
           ) {
             Icon(
               painter = painterResource(R.drawable.ic_replay_10),
-              contentDescription = "Seek -10s",
+              contentDescription = "Retroceder 10 s",
               tint = Color.White,
               modifier = Modifier.size(30.dp),
             )
@@ -757,7 +757,7 @@ fun PodcastVideoScreen(navController: NavController) {
           ) {
             Icon(
               painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
-              contentDescription = if (isPlaying) "Pause" else "Play",
+              contentDescription = if (isPlaying) "Pausar" else "Reproducir",
               tint = Color.Black,
               modifier = Modifier.size(36.dp),
             )
@@ -776,7 +776,7 @@ fun PodcastVideoScreen(navController: NavController) {
           ) {
             Icon(
               painter = painterResource(R.drawable.ic_forward_10),
-              contentDescription = "Seek +10s",
+              contentDescription = "Avanzar 10 s",
               tint = Color.White,
               modifier = Modifier.size(30.dp),
             )

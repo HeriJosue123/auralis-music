@@ -105,11 +105,11 @@ fun SongEditorDialog(
           val picked = LyricsFileReader.read(context, uri)
           if (picked != null) {
             customLyrics = picked.text
-            pickedLyricsInfo = "Loaded ${picked.fileName} (${picked.lineCount} lines)"
+            pickedLyricsInfo = "Se cargó ${picked.fileName} (${picked.lineCount} líneas)"
           } else {
             Toast.makeText(
                 context,
-                "Could not read lyrics file (use .lrc, .srt, .vtt, .ttml, or .txt)",
+                "No se pudo leer el archivo de letra (usa .lrc, .srt, .vtt, .ttml o .txt)",
                 Toast.LENGTH_SHORT,
               )
               .show()
@@ -153,7 +153,7 @@ fun SongEditorDialog(
           Spacer(modifier = Modifier.width(12.dp))
           Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-              text = "Artwork",
+              text = "Portada",
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.SemiBold,
             )
@@ -164,7 +164,7 @@ fun SongEditorDialog(
                 )
               },
             ) {
-              Text("Pick cover image")
+              Text("Elegir imagen de portada")
             }
           }
         }
@@ -190,14 +190,14 @@ fun SongEditorDialog(
           OutlinedTextField(
             value = album,
             onValueChange = { album = it },
-            label = { Text("Album") },
+            label = { Text("Álbum") },
             singleLine = true,
             modifier = Modifier.weight(1.4f),
           )
           OutlinedTextField(
             value = yearText,
             onValueChange = { yearText = it.filter { ch -> ch.isDigit() }.take(4) },
-            label = { Text("Year") },
+            label = { Text("Año") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(0.8f),
@@ -209,7 +209,7 @@ fun SongEditorDialog(
             coverUrl = it
             pickedCoverUri = null
           },
-          label = { Text("Cover URL (optional)") },
+          label = { Text("URL de la portada (opcional)") },
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
@@ -218,7 +218,7 @@ fun SongEditorDialog(
           onValueChange = { ch ->
             if (ch.isEmpty() || ch == "-" || ch.toIntOrNull() != null) lyricsOffsetText = ch
           },
-          label = { Text("Lyrics offset (ms)") },
+          label = { Text("Desfase de la letra (ms)") },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           modifier = Modifier.fillMaxWidth(),
@@ -230,7 +230,7 @@ fun SongEditorDialog(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = "Custom Lyrics",
+            text = "Letra personalizada",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
           )
@@ -239,7 +239,7 @@ fun SongEditorDialog(
               lyricsPicker.launch(arrayOf("text/*", "application/ttml+xml", "application/octet-stream"))
             },
           ) {
-            Text("Import .lrc / .srt")
+            Text("Importar .lrc / .srt")
           }
         }
         if (pickedLyricsInfo != null) {
@@ -250,10 +250,10 @@ fun SongEditorDialog(
           )
         }
         OutlinedTextField(
-          value = if (lyricsLoaded) customLyrics else "Loading...",
+          value = if (lyricsLoaded) customLyrics else "Cargando...",
           onValueChange = { customLyrics = it },
           enabled = lyricsLoaded,
-          label = { Text("Lyrics (LRC or plain text)") },
+          label = { Text("Letra (LRC o texto)") },
           minLines = 3,
           maxLines = 6,
           modifier = Modifier.fillMaxWidth(),
@@ -296,7 +296,7 @@ fun SongEditorDialog(
                     LyricsEntity(
                       id = song.id,
                       lyrics = trimmedLyrics,
-                      provider = "Custom",
+                      provider = "Personalizada",
                     ),
                   )
                 }
@@ -310,7 +310,7 @@ fun SongEditorDialog(
           }
         },
       ) {
-        Text(if (isSaving) "Saving..." else "Save")
+        Text(if (isSaving) "Guardando..." else "Guardar")
       }
     },
     dismissButton = {

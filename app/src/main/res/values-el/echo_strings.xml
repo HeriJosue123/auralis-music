@@ -340,7 +340,7 @@
     <string name="copy_error">Σφάλμα αντιγραφής</string>
     <string name="error_copy_hint">Αντιγράψτε τις πληροφορίες σφάλματος για να βοηθήσετε τους προγραμματιστές να επιλύσουν το πρόβλημα</string>
     <string name="no_song_playing">Δεν παίζει κανένα τραγούδι</string>
-    <string name="tap_to_open">Πατήστε για να ανοίξετε το echomusic</string>
+    <string name="tap_to_open">Πατήστε για να ανοίξετε το Auralis Music</string>
     <string name="previous">Προηγούμενο</string>
     <string name="play_pause">Αναπαραγωγή/Παύση</string>
     <string name="next">Επόμενο</string>
@@ -352,7 +352,7 @@
     <string name="player_client_web_remix">Web Remix</string>
     <string name="player_client_web_remix_desc">Πιο αργό, αλλά υποστηρίζει μορφές υψηλής ποιότητας. Χρησιμοποιεί αποκρυπτογράφηση υπογραφής JavaScript, η οποία προσθέτει ~5-10 δευτερόλεπτα στην έναρξη της αναπαραγωγής.</string>
     <string name="keep_screen_on_when_player_is_expanded">Διατήρηση της οθόνης ενεργοποιημένης όταν το πρόγραμμα αναπαραγωγής έχει επεκταθεί</string>
-    <string name="last_fm_send_likes_description">Να γίνονται τα τραγούδια Love/Unlove όταν γίνεται Like/Unlike στο echomusic</string>
+    <string name="last_fm_send_likes_description">Να γίνονται τα τραγούδια Love/Unlove όταν γίνεται Like/Unlike στο Auralis Music</string>
     <string name="play_next_desc">Προσθήκη στην κορυφή της σειράς αναπαραγωγής</string>
     <string name="add_to_queue_desc">Προσθήκη στο τέλος της σειράς αναπαραγωγής</string>
     <string name="mini_player">Μίνι πρόγραμμα αναπαραγωγής</string>
@@ -377,9 +377,9 @@
     <string name="wrapped_thank_you">Σας ευχαριστούμε για την ακρόαση</string>
     <string name="wrapped_close">Κλείσιμο wrapped</string>
     <string name="wrapped_playlist_title">To Wrapped σας %s</string>
-    <string name="listening_to_echomusic">Ακούτε το echomusic</string>
+    <string name="listening_to_echomusic">Ακούτε το Auralis Music</string>
     <string name="listen_on_youtube_music">Ακρόαση στο YouTube Music</string>
-    <string name="visit_echomusic">Eπισκεφτείτε το echomusic</string>
+    <string name="visit_echomusic">Eπισκεφτείτε το Auralis Music</string>
     <string name="failed_to_create_image">Αποτυχία δημιουργίας εικόνας: %s</string>
     <string name="copied_title">Ο Τίτλος Αντιγράφηκε</string>
     <string name="copied_artist">Ο Καλλιτέχνης Αντιγράφηκε</string>

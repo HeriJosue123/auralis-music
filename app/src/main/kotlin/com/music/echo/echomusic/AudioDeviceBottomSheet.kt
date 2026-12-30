@@ -1025,7 +1025,7 @@ private fun loadDevices(
                 } else null
 
               AudioDevice(
-                name = deviceInfo.productName?.toString() ?: "Bluetooth Device",
+                name = deviceInfo.productName?.toString() ?: "Dispositivo Bluetooth",
                 type = AudioDeviceType.BLUETOOTH,
                 isConnected = true,
                 isActive = false,
@@ -1046,7 +1046,7 @@ private fun loadDevices(
             AudioDeviceInfo.TYPE_USB_HEADSET,
             AudioDeviceInfo.TYPE_USB_DEVICE -> {
               AudioDevice(
-                name = deviceInfo.productName?.toString() ?: "USB Audio",
+                name = deviceInfo.productName?.toString() ?: "Audio USB",
                 type = AudioDeviceType.USB_HEADSET,
                 isConnected = true,
                 isActive = false,
@@ -1100,7 +1100,7 @@ private fun loadDevices(
       loadDevicesLegacy(context, onSuccess, onError)
     }
   } catch (e: Exception) {
-    onError("Failed to load devices: ${e.message}")
+    onError("No se pudieron cargar los dispositivos: ${e.message}")
   }
 }
 
@@ -1141,16 +1141,16 @@ private fun loadDevicesLegacy(
   val devices = mutableListOf<AudioDevice>()
 
   if (audioManager.isBluetoothA2dpOn) {
-    devices.add(AudioDevice("Bluetooth Device", AudioDeviceType.BLUETOOTH, true, true))
+    devices.add(AudioDevice("Dispositivo Bluetooth", AudioDeviceType.BLUETOOTH, true, true))
   }
   if (audioManager.isWiredHeadsetOn) {
-    devices.add(AudioDevice("Wired Headphones", AudioDeviceType.WIRED_HEADPHONES, true, true))
+    devices.add(AudioDevice("Audífonos con cable", AudioDeviceType.WIRED_HEADPHONES, true, true))
   }
   if (audioManager.isSpeakerphoneOn) {
-    devices.add(AudioDevice("External Speaker", AudioDeviceType.EXTERNAL_SPEAKER, true, true))
+    devices.add(AudioDevice("Bocina externa", AudioDeviceType.EXTERNAL_SPEAKER, true, true))
   }
   if (devices.isEmpty() || !devices.any { it.isActive }) {
-    devices.add(AudioDevice("Phone Speaker", AudioDeviceType.PHONE_SPEAKER, true, true))
+    devices.add(AudioDevice("Altavoz del teléfono", AudioDeviceType.PHONE_SPEAKER, true, true))
   }
   onSuccess(devices.filter { it.isActive }.take(1))
 }
@@ -1237,7 +1237,7 @@ private fun AudioDeviceRow(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        val statusText = if (isActiveDevice) "Connected" else "Available"
+        val statusText = if (isActiveDevice) "Conectado" else "Disponible"
 
         Row(
           modifier =
@@ -1267,7 +1267,7 @@ private fun AudioDeviceRow(
         ) {
           Icon(
             imageVector = Icons.Filled.VolumeUp,
-            contentDescription = "Volume level",
+            contentDescription = "Nivel de volumen",
             tint = onContainer,
             modifier = Modifier.size(14.dp),
           )
@@ -1341,7 +1341,7 @@ private fun ExtensionAudioSourceSelector(
 ) {
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = "Audio Source",
+      text = "Fuente de audio",
       style = MaterialTheme.typography.titleMedium,
       color = MaterialTheme.colorScheme.onSurface,
       modifier = Modifier.padding(bottom = 12.dp).fillMaxWidth(),
@@ -1357,7 +1357,7 @@ private fun ExtensionAudioSourceSelector(
         onCheckedChange = { if (it) onPreferredAddonChange("") },
         modifier = Modifier.height(44.dp).semantics { role = Role.RadioButton },
       ) {
-        Text("Automatic", style = MaterialTheme.typography.bodyMedium)
+        Text("Automático", style = MaterialTheme.typography.bodyMedium)
       }
 
       addons.forEach { addon ->
@@ -1440,7 +1440,7 @@ private fun EchoConnectQuickSwitcher(onDismiss: () -> Unit) {
                 if (isLive) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurface,
             )
-            val sub = st?.current?.let { "${it.title} — ${it.artist}" } ?: "Ready on Wi-Fi"
+            val sub = st?.current?.let { "${it.title} — ${it.artist}" } ?: "Listo por Wi-Fi"
             Text(
               text = sub,
               style = MaterialTheme.typography.bodySmall,
@@ -1463,7 +1463,7 @@ private fun EchoConnectQuickSwitcher(onDismiss: () -> Unit) {
             modifier = Modifier.weight(1f),
           ) {
             Text(
-              if (isLive) "This Phone" else "Play on ${pairedPeer.name}",
+              if (isLive) "Este teléfono" else "Reproducir en ${pairedPeer.name}",
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -1475,7 +1475,7 @@ private fun EchoConnectQuickSwitcher(onDismiss: () -> Unit) {
             },
             modifier = Modifier.weight(1f),
           ) {
-            Text("Move to Phone", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Pasar al teléfono", maxLines = 1, overflow = TextOverflow.Ellipsis)
           }
         }
       }
@@ -1546,7 +1546,7 @@ private fun EchoConnectLanSection(onDismiss: () -> Unit) {
             modifier = Modifier.size(20.dp),
           )
           Text(
-            text = "Searching for a desktop app on your Wi-Fi...",
+            text = "Buscando una app de escritorio en tu Wi-Fi...",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -1627,7 +1627,7 @@ private fun EchoConnectLanSection(onDismiss: () -> Unit) {
                       androidx.compose.ui.res.painterResource(
                         if (st?.playing == true) R.drawable.pause else R.drawable.play,
                       ),
-                    contentDescription = "Play/Pause",
+                    contentDescription = "Reproducir/Pausar",
                     modifier = Modifier.size(18.dp),
                   )
                 }
@@ -1645,7 +1645,7 @@ private fun EchoConnectLanSection(onDismiss: () -> Unit) {
                     },
                     modifier = Modifier.weight(1f),
                   ) {
-                    Text("Disconnect", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Desconectar", maxLines = 1, overflow = TextOverflow.Ellipsis)
                   }
                 } else {
                   androidx.compose.material3.FilledTonalButton(
@@ -1655,7 +1655,7 @@ private fun EchoConnectLanSection(onDismiss: () -> Unit) {
                     },
                     modifier = Modifier.weight(1f),
                   ) {
-                    Text("Play on ${peer.name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Reproducir en ${peer.name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
                   }
                 }
                 androidx.compose.material3.OutlinedButton(
@@ -1665,7 +1665,7 @@ private fun EchoConnectLanSection(onDismiss: () -> Unit) {
                   },
                   modifier = Modifier.weight(1f),
                 ) {
-                  Text("Move to Phone", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                  Text("Pasar al teléfono", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
             }

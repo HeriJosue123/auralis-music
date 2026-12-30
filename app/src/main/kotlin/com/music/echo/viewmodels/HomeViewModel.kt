@@ -21,6 +21,7 @@ import com.music.innertube.pages.HomePage
 import com.music.innertube.utils.completed
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import echo.music.iad1tya.ai.AiRecommendationHelper
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.BlockedArtistsKey
 import echo.music.iad1tya.constants.DislikedSongsKey
@@ -196,7 +197,10 @@ constructor(
   val aiRecommendedPlaylist =
     database
       .playlistsByNameAsc()
-      .map { playlists -> playlists.find { it.playlist.name == "From your taste by Echo Music" } }
+      .map { playlists ->
+        playlists.find { it.playlist.name == AiRecommendationHelper.PLAYLIST_NAME }
+          ?: playlists.find { it.playlist.name == AiRecommendationHelper.OLD_PLAYLIST_NAME }
+      }
       .flatMapLatest { playlist ->
         if (playlist != null && playlist.songCount > 0) {
           database.playlistSongs(playlist.playlist.id).map { playlistSongs ->
@@ -342,7 +346,7 @@ constructor(
     }
   }
 
-  val accountName = MutableStateFlow("Guest")
+  val accountName = MutableStateFlow("Invitado")
 
   /**
    * YouTube Music's "Listen again", recognized in any language by the account's name it carries
@@ -1122,7 +1126,7 @@ constructor(
             loadAccountPlaylists()
           } else {
             YouTube.cookie = null
-            accountName.value = "Guest"
+            accountName.value = "Invitado"
             accountImageUrl.value = null
           }
         }

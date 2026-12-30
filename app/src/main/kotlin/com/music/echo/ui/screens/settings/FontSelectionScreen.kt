@@ -163,7 +163,7 @@ fun FontSelectionScreen(
 
         Text(
           text =
-            "Expressive typeface is applied to display, headlines, and titles. Body copy and labels remain in the system font for maximum readability.",
+            "La tipografía expresiva se aplica a encabezados y títulos. Los textos y etiquetas usan la fuente del sistema para que se lean mejor.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
         )

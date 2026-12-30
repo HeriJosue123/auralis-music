@@ -849,7 +849,7 @@ private fun AutoPlaylistHeader(
           val trackCountText =
             context.resources.getQuantityString(R.plurals.n_song, songs.size, songs.size)
           "$name is a personalized collection featuring $trackCountText.${
-                if (likeLength > 0) " Total listening time is ${makeTimeString(likeLength * 1000L)}." else ""
+                if (likeLength > 0) " Duración total: ${makeTimeString(likeLength * 1000L)}." else ""
             } This playlist is automatically curated for your musical enjoyment."
         }
 

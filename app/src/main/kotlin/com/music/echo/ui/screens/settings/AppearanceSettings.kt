@@ -228,8 +228,8 @@ fun AppearanceSettings(
     coroutineScope.launch {
       val result =
         snackbarHostState.showSnackbar(
-          message = "Icon updated, restart to apply",
-          actionLabel = "Restart",
+          message = "Icono actualizado, reinicia para aplicarlo",
+          actionLabel = "Reiniciar",
         )
       if (result == SnackbarResult.ActionPerformed) {
         val packageManager = activity.packageManager
@@ -615,7 +615,7 @@ fun AppearanceSettings(
           )
           Spacer(modifier = Modifier.height(2.dp))
           Text(
-            text = "Choose seekbar wave & style",
+            text = "Elige la onda y el estilo de la barra de progreso",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -705,7 +705,7 @@ fun AppearanceSettings(
                   Spacer(modifier = Modifier.width(3.dp))
                 }
                 Text(
-                  text = "Bar",
+                  text = "Barra",
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                   maxLines = 1,
@@ -1165,8 +1165,8 @@ fun AppearanceSettings(
                     Material3SettingsItem(
                       isHighlighted = (activeHighlightKey == stringResource(R.string.legacy_icon)),
                       icon = painterResource(R.drawable.grid_view),
-                      title = { Text("App Icon") },
-                      description = { Text("Choose your launcher icon") },
+                      title = { Text("Icono de la app") },
+                      description = { Text("Elige el icono de la app") },
                       onClick = { navController.navigate("settings/appearance/app_icon") },
                     ),
                   )
@@ -1336,9 +1336,9 @@ fun AppearanceSettings(
               items =
                 listOfNotNull(
                   Material3SettingsItem(
-                    isHighlighted = (activeHighlightKey == "Apple Music Inspired"),
+                    isHighlighted = (activeHighlightKey == "Inspirado en Apple Music"),
                     icon = painterResource(R.drawable.apple_music_me),
-                    title = { Text("Apple Music Inspired") },
+                    title = { Text("Inspirado en Apple Music") },
                     trailingContent = {
                       Switch(
                         checked = !useNewPlayerDesign,
@@ -1370,10 +1370,10 @@ fun AppearanceSettings(
                   ),
                   if (!useNewPlayerDesign)
                     Material3SettingsItem(
-                      isHighlighted = (activeHighlightKey == "Hide volume slider"),
+                      isHighlighted = (activeHighlightKey == "Ocultar control de volumen"),
                       icon = painterResource(R.drawable.linear_scale),
-                      title = { Text("Hide volume slider") },
-                      description = { Text("Hide the volume slider on the Apple Music player") },
+                      title = { Text("Ocultar control de volumen") },
+                      description = { Text("Oculta el control de volumen en el reproductor estilo Apple Music") },
                       trailingContent = {
                         Switch(
                           checked = hidePlayerSlider,
@@ -1435,7 +1435,7 @@ fun AppearanceSettings(
                     description = {
                       Text(
                         when (sliderStyle) {
-                          SliderStyle.DEFAULT -> "Bar"
+                          SliderStyle.DEFAULT -> "Barra"
                           SliderStyle.WAVY ->
                             if (squigglySlider) stringResource(R.string.squiggly)
                             else stringResource(R.string.wavy)
@@ -1617,10 +1617,10 @@ fun AppearanceSettings(
                     onClick = { onShowCommentButtonChange(!showCommentButton) },
                   ),
                   Material3SettingsItem(
-                    isHighlighted = (activeHighlightKey == "Show codec on player"),
+                    isHighlighted = (activeHighlightKey == "Mostrar códec en el reproductor"),
                     icon = painterResource(R.drawable.info),
-                    title = { Text("Show codec on player") },
-                    description = { Text("Display audio codec information below the timeline") },
+                    title = { Text("Mostrar códec en el reproductor") },
+                    description = { Text("Muestra el códec de audio debajo de la barra de progreso") },
                     trailingContent = {
                       Switch(
                         checked = showCodecOnPlayer,

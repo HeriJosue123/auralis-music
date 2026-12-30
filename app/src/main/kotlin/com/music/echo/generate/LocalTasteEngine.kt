@@ -174,7 +174,7 @@ constructor(
         }
 
         val playlistId = "local_taste_daily_mix"
-        val playlistName = "My Taste Mix"
+        val playlistName = "Mix de tus gustos"
 
         persistPlaylist(playlistId, playlistName, finalSongs)
 

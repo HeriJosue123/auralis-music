@@ -100,7 +100,7 @@ fun ExtensionSettingsScreen(
     rememberPreference(key = MonochromeSourceEnabledKey, defaultValue = false)
   val extraScope = rememberCoroutineScope()
   var extraSourceStatus by remember {
-    mutableStateOf("Tap to test JioSaavn & Monochrome reachability")
+    mutableStateOf("Toca para comprobar si JioSaavn y Monochrome responden")
   }
   var preferredAddonMenuExpanded by remember { mutableStateOf(false) }
   val selectedAddon = addons.firstOrNull { it.id == preferredAddonId && it.enabled }
@@ -124,12 +124,12 @@ fun ExtensionSettingsScreen(
     val context = LocalContext.current
 
     Material3SettingsGroup(
-      title = "Playback Priority",
+      title = "Prioridad de reproducción",
       items =
         listOf(
           Material3SettingsItem(
-            title = { Text("Prefer Extension Audio") },
-            description = { Text("Search extensions before YouTube Music") },
+            title = { Text("Preferir audio de extensiones") },
+            description = { Text("Busca en las extensiones antes que en YouTube Music") },
             icon = painterResource(R.drawable.extension),
             trailingContent = {
               EchoSwitch(
@@ -146,13 +146,13 @@ fun ExtensionSettingsScreen(
     Spacer(Modifier.height(16.dp))
 
     Material3SettingsGroup(
-      title = "Built-in Extra Audio Sources",
+      title = "Fuentes de audio extra incluidas",
       items =
         listOf(
           Material3SettingsItem(
             title = { Text("JioSaavn (AAC 320 kbps)") },
             description = {
-              Text("Fallback stream source for Indian & international tracks, no account needed")
+              Text("Fuente alternativa de música india e internacional, sin cuenta")
             },
             icon = painterResource(R.drawable.music_note),
             trailingContent = {
@@ -165,7 +165,7 @@ fun ExtensionSettingsScreen(
             onClick = { onJioSaavnEnabledChange(!jioSaavnEnabled) },
           ),
           Material3SettingsItem(
-            title = { Text("Monochrome (Lossless FLAC)") },
+            title = { Text("Monochrome (FLAC sin pérdida)") },
             description = { Text(stringResource(R.string.monochrome_source_desc)) },
             icon = painterResource(R.drawable.graphic_eq),
             trailingContent = {
@@ -178,11 +178,11 @@ fun ExtensionSettingsScreen(
             onClick = { onMonochromeEnabledChange(!monochromeEnabled) },
           ),
           Material3SettingsItem(
-            title = { Text("Test Extra Sources") },
+            title = { Text("Probar fuentes extra") },
             description = { Text(extraSourceStatus) },
             icon = painterResource(R.drawable.sync),
             onClick = {
-              extraSourceStatus = "Testing JioSaavn & Monochrome..."
+              extraSourceStatus = "Probando JioSaavn y Monochrome..."
               extraScope.launch {
                 val saavn = ExtraAudioSources.testJioSaavn()
                 val mono = ExtraAudioSources.testMonochrome()
@@ -216,14 +216,14 @@ fun ExtensionSettingsScreen(
 
     if (addons.any { it.enabled }) {
       Material3SettingsGroup(
-        title = "Audio Source",
+        title = "Fuente de audio",
         items =
           listOf(
             Material3SettingsItem(
-              title = { Text("Preferred Extension") },
+              title = { Text("Extensión preferida") },
               description = {
                 Text(
-                  selectedAddon?.name ?: "Automatic — use the first available extension",
+                  selectedAddon?.name ?: "Automático: usa la primera extensión disponible",
                   maxLines = 1,
                   overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
@@ -232,14 +232,14 @@ fun ExtensionSettingsScreen(
               trailingContent = {
                 Box {
                   TextButton(onClick = { preferredAddonMenuExpanded = true }) {
-                    Text(selectedAddon?.name ?: "Automatic")
+                    Text(selectedAddon?.name ?: "Automático")
                   }
                   DropdownMenu(
                     expanded = preferredAddonMenuExpanded,
                     onDismissRequest = { preferredAddonMenuExpanded = false },
                   ) {
                     DropdownMenuItem(
-                      text = { Text("Automatic") },
+                      text = { Text("Automático") },
                       onClick = {
                         onPreferredAddonIdChange("")
                         preferredAddonMenuExpanded = false
@@ -268,7 +268,7 @@ fun ExtensionSettingsScreen(
 
     if (addons.isNotEmpty()) {
       Material3SettingsGroup(
-        title = "Installed Addons",
+        title = "Complementos instalados",
         items =
           addons.map { addon ->
             Material3SettingsItem(
@@ -329,7 +329,7 @@ fun ExtensionSettingsScreen(
                   ) {
                     Icon(
                       painterResource(R.drawable.delete),
-                      contentDescription = "Remove",
+                      contentDescription = "Quitar",
                       modifier = Modifier.size(20.dp),
                       tint = MaterialTheme.colorScheme.error,
                     )
@@ -345,12 +345,12 @@ fun ExtensionSettingsScreen(
     }
 
     Material3SettingsGroup(
-      title = "Add new",
+      title = "Agregar nuevo",
       items =
         listOf(
           Material3SettingsItem(
-            title = { Text("Add Custom Server") },
-            description = { Text("Configure a custom addon host") },
+            title = { Text("Agregar servidor personalizado") },
+            description = { Text("Configura un servidor de complementos propio") },
             icon = painterResource(R.drawable.add),
             onClick = { showDialog = true },
           ),
@@ -364,8 +364,8 @@ fun ExtensionSettingsScreen(
       var url by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
 
       echo.music.iad1tya.ui.component.TextFieldDialog(
-        title = { Text("Add Extension") },
-        textFields = listOf("Name" to name, "Server URL" to url),
+        title = { Text("Agregar extensión") },
+        textFields = listOf("Nombre" to name, "URL del servidor" to url),
         onTextFieldsChange = { index, value ->
           if (index == 0) name = value
           if (index == 1) url = value
@@ -383,7 +383,7 @@ fun ExtensionSettingsScreen(
     }
   }
   TopAppBar(
-    title = { Text("Extension Sources") },
+    title = { Text("Fuentes de extensiones") },
     navigationIcon = {
       if (navController != null) {
         echo.music.iad1tya.ui.component.IconButton(

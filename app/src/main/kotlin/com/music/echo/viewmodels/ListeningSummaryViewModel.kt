@@ -62,7 +62,7 @@ class ListeningSummaryViewModel @Inject constructor(val database: MusicDatabase)
       .flatMapLatest { offset ->
         val weekStart = weekStartMs(offset)
         val dayNames =
-          listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+          listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 
         val dayFlows: List<Flow<DayUsageData>> =
           (0 until 7).map { dayIndex ->
@@ -130,27 +130,27 @@ class ListeningSummaryViewModel @Inject constructor(val database: MusicDatabase)
                 text.contains("chill") ||
                 text.contains("slowed") ||
                 text.contains("reverb") ||
-                text.contains("sleep") -> "🌙 Chill"
+                text.contains("sleep") -> "🌙 Relajado"
               text.contains("sad") ||
                 text.contains("broken") ||
                 text.contains("lonely") ||
-                text.contains("tears") -> "💔 Sad"
+                text.contains("tears") -> "💔 Triste"
               text.contains("love") || text.contains("romantic") || text.contains("heart") ->
-                "❤️ Romantic"
+                "❤️ Romántico"
               text.contains("bass") ||
                 text.contains("remix") ||
                 text.contains("hardstyle") ||
                 text.contains("edm") ||
-                text.contains("dance") -> "⚡ Energetic"
+                text.contains("dance") -> "⚡ Enérgico"
               text.contains("rock") || text.contains("metal") || text.contains("punk") -> "🎸 Rock"
               text.contains("pop") || text.contains("hits") -> "🎤 Pop"
               text.contains("jazz") || text.contains("blues") -> "🎷 Jazz"
               text.contains("rap") || text.contains("hip") || text.contains("trap") -> "🔥 Hip-Hop"
               text.contains("classical") || text.contains("piano") || text.contains("orchestra") ->
-                "🎻 Classical"
-              text.contains("acoustic") || text.contains("guitar") -> "🏕️ Acoustic"
+                "🎻 Clásico"
+              text.contains("acoustic") || text.contains("guitar") -> "🏕️ Acústico"
               text.contains("indie") || text.contains("alt") -> "✨ Indie"
-              else -> "✨ Diverse"
+              else -> "✨ Variado"
             }
           }
 
@@ -169,10 +169,10 @@ class ListeningSummaryViewModel @Inject constructor(val database: MusicDatabase)
               .mapValues { it.value.sumOf { e -> e.event.playTime } }
 
           val dominant =
-            currentVibes.filterKeys { it != "✨ Diverse" }.maxByOrNull { it.value }
+            currentVibes.filterKeys { it != "✨ Variado" }.maxByOrNull { it.value }
               ?: currentVibes.maxByOrNull { it.value }
           if (dominant == null) {
-            VibeSummary("✨ Diverse", 0L, 0L, 0)
+            VibeSummary("✨ Variado", 0L, 0L, 0)
           } else {
             val prevPlayTime = prevVibes[dominant.key] ?: 0L
             val diff =
@@ -182,7 +182,7 @@ class ListeningSummaryViewModel @Inject constructor(val database: MusicDatabase)
           }
         }
       }
-      .stateIn(viewModelScope, SharingStarted.Lazily, VibeSummary("✨ Diverse", 0L, 0L, 0))
+      .stateIn(viewModelScope, SharingStarted.Lazily, VibeSummary("✨ Variado", 0L, 0L, 0))
 
   fun setWeekFromEpoch(epochMilli: Long) {
     val selectedDate = Instant.ofEpochMilli(epochMilli).atZone(ZoneOffset.UTC).toLocalDate()

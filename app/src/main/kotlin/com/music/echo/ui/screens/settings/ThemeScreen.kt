@@ -241,7 +241,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
             )
             ThemeModeCard(
               modifier = Modifier.weight(1f),
-              title = "Light",
+              title = "Claro",
               icon = Icons.Rounded.LightMode,
               isSelected = !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
               onClick = {
@@ -258,7 +258,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
           ) {
             ThemeModeCard(
               modifier = Modifier.weight(1f),
-              title = "Dark",
+              title = "Oscuro",
               icon = Icons.Rounded.DarkMode,
               isSelected =
                 !isNothingTheme && darkMode == DarkMode.ON && !pureBlack && !isMonochrome,
@@ -299,7 +299,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
             )
             ThemeModeCard(
               modifier = Modifier.weight(1f),
-              title = "Monochrome OLED",
+              title = "Monocromo OLED",
               painter = painterResource(R.drawable.ic_monochrome_mode),
               isSelected = !isNothingTheme && isMonochrome && pureBlack,
               onClick = {
@@ -328,7 +328,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         if (isNothing) {
           NothingSectionHeader(
             title = stringResource(R.string.color_palette),
-            subtitle = "LOCKED IN NOTHING",
+            subtitle = "FIJO EN NOTHING",
             modifier = Modifier.padding(bottom = 14.dp),
           )
         } else {
@@ -709,7 +709,7 @@ fun HsvColorPicker(
       onValueChange = { hue = it },
       onValueChangeFinished = { commitColor() },
       valueRange = 0f..360f,
-      label = "Hue",
+      label = "Tono",
       brush =
         Brush.horizontalGradient(
           colors =

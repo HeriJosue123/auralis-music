@@ -316,9 +316,9 @@ fun SearchScreen(
                   text =
                     when {
                       isNothing && searchSource == SearchSource.ONLINE ->
-                        "SEARCH ARTISTS, SONGS, LYRICS..."
-                      isNothing -> "SEARCH LIBRARY..."
-                      searchSource == SearchSource.ONLINE -> "Artists, Songs, Lyrics & More"
+                        "BUSCA ARTISTAS, CANCIONES, LETRAS..."
+                      isNothing -> "BUSCAR EN LA BIBLIOTECA..."
+                      searchSource == SearchSource.ONLINE -> "Artistas, canciones, letras y más"
                       else -> stringResource(R.string.search_library)
                     },
                   style =
@@ -373,7 +373,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.close),
-                    contentDescription = "Clear",
+                    contentDescription = "Borrar",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                   )
@@ -388,7 +388,7 @@ fun SearchScreen(
                             RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
                           )
-                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search...")
+                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla para buscar...")
                         }
                       speechRecognizerLauncher.launch(intent)
                     } catch (e: Exception) {
@@ -399,7 +399,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.mic),
-                    contentDescription = "Voice Search",
+                    contentDescription = "Búsqueda por voz",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(21.dp),
                   )
@@ -422,7 +422,7 @@ fun SearchScreen(
                         SearchSource.ONLINE -> R.drawable.globe_search
                       },
                     ),
-                  contentDescription = "Search Source",
+                  contentDescription = "Buscar en",
                   tint = if (isNothing) NothingRed else MaterialTheme.colorScheme.primary,
                   modifier = Modifier.size(21.dp),
                 )

@@ -323,9 +323,9 @@
     <string name="wrapped_playlist_saved">Playlist uložen</string>
     <string name="casting_to">Přehrávání přes %s</string>
     <string name="progress_percent">Postup %s%%</string>
-    <string name="listening_to_echomusic">Poslouchá echomusic</string>
+    <string name="listening_to_echomusic">Poslouchá Auralis Music</string>
     <string name="listen_on_youtube_music">Poslouchat na YouTube Music</string>
-    <string name="visit_echomusic">Navštívit echomusic</string>
+    <string name="visit_echomusic">Navštívit Auralis Music</string>
     <string name="open">Otevřít</string>
     <string name="failed_to_create_image">Nepodařilo se vytvořit obrázek: %s</string>
     <string name="copied_title">Název zkopírován</string>
@@ -361,7 +361,7 @@
     <string name="system_equalizer">Systémový ekvalizér</string>
     <string name="album_art">Obal alba</string>
     <string name="no_song_playing">Nehraje žádná skladba</string>
-    <string name="tap_to_open">Klepnutím otevřete echomusic</string>
+    <string name="tap_to_open">Klepnutím otevřete Auralis Music</string>
     <string name="previous">Předchozí</string>
     <string name="play_pause">Přehrát/pozastavit</string>
     <string name="next">Další</string>
@@ -474,7 +474,7 @@
     <string name="crash_description">Došlo k neočekávané chybě. Pošlete nám hlášení o chybě, abyste nám pomohli problém opravit.</string>
     <string name="crash_share_logs">Sdílet logy</string>
     <string name="crash_share_title">Sdílet hlášení o chybě</string>
-    <string name="crash_report_subject">echomusic hlášení o chybě</string>
+    <string name="crash_report_subject">Auralis Music hlášení o chybě</string>
     <string name="crash_close">Zavřít</string>
     <string name="crash_no_log">Není k dispozici žádný záznam o chybě</string>
     <string name="palette_dynamic">Dynamická</string>
@@ -640,9 +640,9 @@
     <string name="discord_rpc_preview">Náhled stavu na Discordu</string>
     <string name="discord_presence">Stav</string>
     <string name="discord_connect_description">Přihlaste se k Discordu pro sdílení hudby, kterou posloucháte</string>
-    <string name="discord_playing_echomusic">Hraje echomusic</string>
-    <string name="discord_watching_echomusic">Sleduje echomusic</string>
-    <string name="discord_competing_echomusic">Soupeří v echomusic</string>
+    <string name="discord_playing_echomusic">Hraje Auralis Music</string>
+    <string name="discord_watching_echomusic">Sleduje Auralis Music</string>
+    <string name="discord_competing_echomusic">Soupeří v Auralis Music</string>
     <string name="discord_activity_name">Název aktivity</string>
     <string name="discord_activity_name_description">Vlastní název aktivity (ponechte prázdné pro výchozí)</string>
     <string name="discord_advanced_mode">Pokročilý režim</string>

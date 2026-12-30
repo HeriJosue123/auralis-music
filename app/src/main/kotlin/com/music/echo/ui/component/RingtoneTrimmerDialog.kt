@@ -150,7 +150,7 @@ fun RingtoneTrimmerDialog(
         }
 
         if (resolved.isNullOrBlank()) {
-            loadError = "Unable to load audio preview"
+            loadError = "No se pudo cargar la vista previa"
             isLoading = false
         } else {
             streamUrl = resolved
@@ -224,7 +224,7 @@ fun RingtoneTrimmerDialog(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Trim Ringtone",
+                            text = "Recortar tono",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -248,7 +248,7 @@ fun RingtoneTrimmerDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close",
+                            contentDescription = "Cerrar",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -270,7 +270,7 @@ fun RingtoneTrimmerDialog(
                         ) {
                             ContainedLoadingIndicator()
                             Text(
-                                text = "Preparing audio preview...",
+                                text = "Preparando la vista previa...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -320,7 +320,7 @@ fun RingtoneTrimmerDialog(
                                 ) {
                                     Icon(
                                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                        contentDescription = if (isPlaying) "Pause preview" else "Play preview",
+                                        contentDescription = if (isPlaying) "Pausar vista previa" else "Reproducir vista previa",
                                         modifier = Modifier.size(26.dp),
                                     )
                                 }
@@ -410,18 +410,18 @@ fun RingtoneTrimmerDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 TimeStatPill(
-                                    label = "Start",
+                                    label = "Inicio",
                                     value = makeTimeString(startMs),
                                     modifier = Modifier.weight(1f),
                                 )
                                 TimeStatPill(
-                                    label = "Length",
+                                    label = "Duración",
                                     value = "${selectedDurationSec.toInt()}s",
                                     highlighted = true,
                                     modifier = Modifier.weight(1f),
                                 )
                                 TimeStatPill(
-                                    label = "End",
+                                    label = "Fin",
                                     value = makeTimeString(endMs),
                                     modifier = Modifier.weight(1f),
                                 )
@@ -436,7 +436,7 @@ fun RingtoneTrimmerDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Preset",
+                            text = "Predefinido",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(end = 4.dp),
@@ -501,7 +501,7 @@ fun RingtoneTrimmerDialog(
                             onDismiss()
                         },
                     ) {
-                        Text("Cancel")
+                        Text("Cancelar")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -517,7 +517,7 @@ fun RingtoneTrimmerDialog(
                         ),
                     ) {
                         Text(
-                            text = "Set as Ringtone",
+                            text = "Usar como tono",
                             fontWeight = FontWeight.SemiBold,
                         )
                     }

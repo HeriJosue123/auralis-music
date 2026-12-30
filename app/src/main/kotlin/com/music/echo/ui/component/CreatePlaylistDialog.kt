@@ -65,7 +65,7 @@ fun CreatePlaylistDialog(
             }
             result.getOrNull()
           } else if (syncedPlaylist) {
-            Logger.getLogger("CreatePlaylistDialog").warning("Not signed in")
+            Logger.getLogger("CreatePlaylistDialog").warning("Sin sesión iniciada")
             return@launch
           } else null
 

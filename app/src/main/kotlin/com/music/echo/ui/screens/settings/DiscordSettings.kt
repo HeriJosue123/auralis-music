@@ -263,7 +263,7 @@ fun DiscordSettings(
   val (button1Label) =
     rememberPreference(
       key = DiscordActivityButton1LabelKey,
-      defaultValue = "Listen on YouTube Music",
+      defaultValue = "Escuchar en YouTube Music",
     )
   val (button1Enabled) =
     rememberPreference(
@@ -1165,7 +1165,7 @@ private fun DiscordReauthorizeWarningRow(
 private fun activitySourceLabel(source: ActivitySource): String =
   when (source) {
     ActivitySource.ARTIST -> stringResource(R.string.artist_name)
-    ActivitySource.ALBUM -> "Album Name"
+    ActivitySource.ALBUM -> "Nombre del álbum"
     ActivitySource.SONG -> stringResource(R.string.song_title)
     ActivitySource.APP -> stringResource(R.string.app_name)
   }
@@ -1201,18 +1201,18 @@ private fun discordActivityTypeLabel(value: String): String =
     "STREAMING" -> stringResource(R.string.discord_activity_type_streaming_label)
     "LISTENING" -> stringResource(R.string.discord_activity_type_listening_label)
     "WATCHING" -> stringResource(R.string.discord_activity_type_watching_label)
-    "COMPETING" -> "Competing"
+    "COMPETING" -> "Compitiendo"
     else -> value
   }
 
 @Composable
 private fun discordImageTypeLabel(value: String): String =
   when (value.lowercase()) {
-    "thumbnail" -> "Album Artwork"
-    "artist" -> "Artist Artwork"
-    "appicon" -> "App Icon"
-    "custom" -> "Custom"
-    "dontshow" -> "Don't Show"
+    "thumbnail" -> "Portada del álbum"
+    "artist" -> "Imagen del artista"
+    "appicon" -> "Icono de la app"
+    "custom" -> "Personalizado"
+    "dontshow" -> "No mostrar"
     else -> value
   }
 
@@ -1231,7 +1231,7 @@ fun EditablePreference(
     description = description ?: if (value.isEmpty()) defaultValue else value,
     icon = { Icon(painterResource(iconRes), null) },
     trailingContent = {
-      TextButton(onClick = { showDialog = true }, shapes = ButtonDefaults.shapes()) { Text("Edit") }
+      TextButton(onClick = { showDialog = true }, shapes = ButtonDefaults.shapes()) { Text("Editar") }
     },
   )
   if (showDialog) {
@@ -1246,15 +1246,15 @@ fun EditablePreference(
           },
           shapes = ButtonDefaults.shapes(),
         ) {
-          Text("Save")
+          Text("Guardar")
         }
       },
       dismissButton = {
         TextButton(onClick = { showDialog = false }, shapes = ButtonDefaults.shapes()) {
-          Text("Cancel")
+          Text("Cancelar")
         }
       },
-      title = { Text("Edit $title") },
+      title = { Text("Editar $title") },
       text = {
         TextField(
           value = text,
@@ -1280,7 +1280,7 @@ fun RichPresence(
   largeImageCustomUrl: String = "",
   smallImageType: String = "artist",
   smallImageCustomUrl: String = "",
-  button1Label: String = "Listen on YouTube Music",
+  button1Label: String = "Escuchar en YouTube Music",
   button1Enabled: Boolean = true,
   button1UrlSource: String = "songurl",
   button1CustomUrl: String = "",
@@ -1293,7 +1293,7 @@ fun RichPresence(
   val context = LocalContext.current
   val appName = stringResource(R.string.app_name)
   val artistNameFallback = stringResource(R.string.artist_name)
-  val albumNameFallback = "Album Name"
+  val albumNameFallback = "Nombre del álbum"
   val songTitleFallback = stringResource(R.string.song_title)
 
   fun resolveUrl(

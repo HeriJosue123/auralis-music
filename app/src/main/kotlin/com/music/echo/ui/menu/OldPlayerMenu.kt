@@ -163,7 +163,7 @@ fun OldPlayerMenu(
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
       title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      text = { androidx.compose.material3.Text("¿Quieres exportarla otra vez?") },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -190,7 +190,7 @@ fun OldPlayerMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text("Sí")
         }
       },
       dismissButton = {
@@ -425,7 +425,7 @@ fun OldPlayerMenu(
             add(
               Material3MenuItemData(
                 title = {
-                  Text(text = "Song DNA", color = animatedColor, fontWeight = FontWeight.Bold)
+                  Text(text = "ADN de la canción", color = animatedColor, fontWeight = FontWeight.Bold)
                 },
                 icon = {
                   androidx.compose.foundation.Image(
@@ -450,7 +450,7 @@ fun OldPlayerMenu(
 
             add(
               Material3MenuItemData(
-                title = { Text(text = "Ambient Mode") },
+                title = { Text(text = "Modo ambiente") },
                 icon = {
                   Icon(
                     painter = painterResource(R.drawable.fullscreen),
@@ -468,7 +468,7 @@ fun OldPlayerMenu(
 
             add(
               Material3MenuItemData(
-                title = { Text(text = if (showLyricsOnPlayer) "Hide Lyrics" else "Show Lyrics") },
+                title = { Text(text = if (showLyricsOnPlayer) "Ocultar letra" else "Mostrar letra") },
                 icon = {
                   Icon(
                     painter = painterResource(R.drawable.lyrics),
@@ -824,7 +824,7 @@ fun OldPlayerMenu(
         items =
           listOf(
             Material3MenuItemData(
-              title = { Text(text = "Set as Ringtone") },
+              title = { Text(text = "Usar como tono") },
               icon = {
                 Icon(
                   painter = painterResource(R.drawable.notification),

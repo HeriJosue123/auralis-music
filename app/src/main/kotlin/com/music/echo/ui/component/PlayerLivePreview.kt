@@ -88,7 +88,7 @@ data class PlayerPreviewState(
 )
 
 /** Title of the Appearance switch that turns on the legacy player design. */
-internal const val AppleMusicInspiredTitle = "Apple Music Inspired"
+internal const val AppleMusicInspiredTitle = "Inspirado en Apple Music"
 
 /**
  * Name of the setting that tapping [part] leads to, given the current [state]. Matches the titles
@@ -365,7 +365,7 @@ private fun PlayerPreviewContent(
         PreviewModeSegment(
           selected = true,
           icon = R.drawable.music_note,
-          label = "Song",
+          label = "Canción",
           color = onBackground,
           fontFamily = state.fontFamily,
         )

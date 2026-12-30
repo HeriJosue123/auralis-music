@@ -154,8 +154,8 @@ fun BackupAndRestore(
             items =
               listOf(
                 Material3SettingsItem(
-                  title = { Text("Local Backup") },
-                  description = { Text("Create a manual zip backup of your data") },
+                  title = { Text("Copia de seguridad local") },
+                  description = { Text("Crea una copia de tus datos en un archivo zip") },
                   icon = painterResource(R.drawable.backup),
                   onClick = {
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
@@ -168,13 +168,13 @@ fun BackupAndRestore(
                   },
                 ),
                 Material3SettingsItem(
-                  title = { Text("Import") },
-                  description = { Text("Restore data from backups or other sources") },
+                  title = { Text("Importar") },
+                  description = { Text("Restaura datos desde copias de seguridad u otras fuentes") },
                   icon = painterResource(R.drawable.restore),
                   onClick = { currentScreen = BackupSubScreen.IMPORT },
                 ),
                 Material3SettingsItem(
-                  title = { Text("Import from Spotify") },
+                  title = { Text("Importar desde Spotify") },
                   description = { Text(stringResource(R.string.spotify_import_desc)) },
                   icon = painterResource(R.drawable.ic_spotify),
                   onClick = { navController.navigate("settings/spotify_import") },
@@ -187,23 +187,23 @@ fun BackupAndRestore(
           Spacer(modifier = Modifier.height(16.dp))
 
           Material3SettingsGroup(
-            title = "Import Data",
+            title = "Importar datos",
             items =
               listOf(
                 Material3SettingsItem(
-                  title = { Text("Import from local file") },
+                  title = { Text("Importar desde un archivo local") },
                   icon = painterResource(R.drawable.restore),
                   onClick = {
                     restoreLauncher.launchSafely(arrayOf("application/octet-stream"), context)
                   },
                 ),
                 Material3SettingsItem(
-                  title = { Text("Import 'm3u' Playlist") },
+                  title = { Text("Importar lista «m3u»") },
                   icon = painterResource(R.drawable.playlist_add),
                   onClick = { importM3uLauncherOnline.launchSafely(arrayOf("audio/*"), context) },
                 ),
                 Material3SettingsItem(
-                  title = { Text("Import 'csv' Playlist") },
+                  title = { Text("Importar lista «csv»") },
                   icon = painterResource(R.drawable.playlist_add),
                   onClick = {
                     importPlaylistFromCsv.launchSafely(
@@ -232,7 +232,7 @@ fun BackupAndRestore(
   val titleRes =
     when (currentScreen) {
       BackupSubScreen.MAIN -> stringResource(R.string.backup_restore)
-      BackupSubScreen.IMPORT -> "Import"
+      BackupSubScreen.IMPORT -> "Importar"
     }
 
   TopAppBar(

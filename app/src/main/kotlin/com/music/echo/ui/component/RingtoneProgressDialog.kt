@@ -27,9 +27,9 @@ fun RingtoneProgressDialog(
     title = {
       Text(
         if (isComplete) {
-          if (isSuccess) "Success!" else "Failed"
+          if (isSuccess) "¡Listo!" else "Falló"
         } else {
-          "Setting Ringtone..."
+          "Creando tono..."
         },
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
@@ -66,7 +66,7 @@ fun RingtoneProgressDialog(
         Button(
           onClick = { if (isSuccess) onOpenSettings() else onDismiss() },
         ) {
-          Text(if (isSuccess) "Open Settings" else stringResource(R.string.close))
+          Text(if (isSuccess) "Abrir ajustes" else stringResource(R.string.close))
         }
       }
     },

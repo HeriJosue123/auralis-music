@@ -2231,7 +2231,7 @@ constructor(
         browsableMediaItem(
           "${MusicService.HOME_SECTION}/${homeSectionKey(section)}",
           section.title,
-          section.label ?: "${section.items.size} items",
+          section.label ?: "${section.items.size} elementos",
           artwork?.toUri(),
           MediaMetadata.MEDIA_TYPE_FOLDER_MIXED,
           singleItemStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,

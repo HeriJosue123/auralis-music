@@ -134,7 +134,7 @@ fun YouTubeSongMenu(
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
       title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      text = { androidx.compose.material3.Text("¿Quieres exportarla otra vez?") },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -161,7 +161,7 @@ fun YouTubeSongMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text("Sí")
         }
       },
       dismissButton = {
@@ -706,7 +706,7 @@ fun YouTubeSongMenu(
         items =
           listOf(
             Material3MenuItemData(
-              title = { Text(text = "Set as Ringtone") },
+              title = { Text(text = "Usar como tono") },
               icon = {
                 Icon(
                   painter = painterResource(R.drawable.notification),

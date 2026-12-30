@@ -314,7 +314,7 @@ constructor(
         }
 
         val playlistId = "local_taste_${System.currentTimeMillis()}"
-        val playlistName = "Taste Mix (${timeOfDay.replaceFirstChar { it.uppercase() }})"
+        val playlistName = "Mix de tus gustos (${timeOfDayLabel(timeOfDay)})"
 
         if (database == null && !allowNullDatabaseForTesting) {
           return@withContext Result.failure(
@@ -332,3 +332,13 @@ constructor(
       }
     }
 }
+
+/** [timeOfDay] is an internal key; this is the name shown in the playlist title. */
+private fun timeOfDayLabel(timeOfDay: String): String =
+  when (timeOfDay) {
+    "morning" -> "mañana"
+    "afternoon" -> "tarde"
+    "evening" -> "atardecer"
+    "night" -> "noche"
+    else -> timeOfDay
+  }

@@ -529,8 +529,8 @@ private fun ThumbnailHeader(
       ) {
         Text(
           text =
-            if (listenTogetherRoleState?.value == RoomRole.HOST) "Hosting Listen Together"
-            else "Listening Together",
+            if (listenTogetherRoleState?.value == RoomRole.HOST) "Eres el anfitrión"
+            else "Escuchando juntos",
           style = MaterialTheme.typography.titleMedium,
           color = textColor,
         )

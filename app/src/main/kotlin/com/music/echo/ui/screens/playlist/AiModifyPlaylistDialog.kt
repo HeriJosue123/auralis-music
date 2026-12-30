@@ -69,7 +69,7 @@ fun AiModifyPlaylistDialog(
           )
 
           if (logs.isNotEmpty()) {
-            Text(text = "Logs:", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Registro:", style = MaterialTheme.typography.bodyMedium)
             val scrollState = rememberScrollState()
             Text(
               text = logs,
@@ -90,7 +90,7 @@ fun AiModifyPlaylistDialog(
               onClick = {
                 if (prompt.isNotBlank()) {
                   isProcessing = true
-                  logs = "Starting modification...\n"
+                  logs = "Iniciando cambios...\n"
                   coroutineScope.launch {
                     AiPlaylistModifier.modifyPlaylist(
                       context = context,
@@ -106,7 +106,7 @@ fun AiModifyPlaylistDialog(
               },
               enabled = prompt.isNotBlank(),
             ) {
-              Text("Start")
+              Text("Empezar")
             }
           }
         } else {
@@ -119,7 +119,7 @@ fun AiModifyPlaylistDialog(
               color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.padding(top = 16.dp),
             )
-            val latestLog = logs.split("\n").firstOrNull { it.isNotBlank() } ?: "Processing..."
+            val latestLog = logs.split("\n").firstOrNull { it.isNotBlank() } ?: "Procesando..."
             Text(
               text = latestLog,
               style = MaterialTheme.typography.bodyMedium,

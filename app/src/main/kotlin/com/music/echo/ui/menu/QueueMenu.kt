@@ -126,16 +126,16 @@ fun QueueMenu(
   if (showWhyDialog) {
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showWhyDialog = false },
-      title = { androidx.compose.material3.Text(text = "Auralis Brain Recommendation") },
+      title = { androidx.compose.material3.Text(text = "Recomendación de Auralis Brain") },
       text = {
         androidx.compose.material3.Text(
           text =
-            "This song was dynamically added by Auralis Brain based on your listening patterns, the current song's genre, and your library's vibes."
+            "Auralis Brain agregó esta canción según lo que escuchas, el género de la canción actual y el estilo de tu biblioteca."
         )
       },
       confirmButton = {
         androidx.compose.material3.TextButton(onClick = { showWhyDialog = false }) {
-          androidx.compose.material3.Text("Got it")
+          androidx.compose.material3.Text("Entendido")
         }
       }
     )

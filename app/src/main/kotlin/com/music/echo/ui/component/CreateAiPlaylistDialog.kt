@@ -103,7 +103,7 @@ fun CreateAiPlaylistDialog(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Text(
-          text = "Create with AI",
+          text = "Crear con IA",
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
           fontWeight = FontWeight.Bold,
@@ -160,13 +160,13 @@ fun CreateAiPlaylistDialog(
           ) {
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "Tune into Weather",
+                text = "Según el clima",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
               )
               Text(
-                text = "Match playlist vibes to local weather",
+                text = "Adapta la lista al clima de tu zona",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -236,7 +236,7 @@ fun CreateAiPlaylistDialog(
                       color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                      text = "Fetching local weather atmosphere...",
+                      text = "Consultando el clima de tu zona...",
                       style = MaterialTheme.typography.bodyMedium,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -264,7 +264,7 @@ fun CreateAiPlaylistDialog(
                     )
                     Text(
                       text =
-                        "${state.data.temperature.toInt()}°C • ${state.data.condition} • ${state.data.humidity}% Humidity",
+                        "${state.data.temperature.toInt()}°C • ${state.data.condition} • ${state.data.humidity}% de humedad",
                       style = MaterialTheme.typography.labelLarge,
                       color = MaterialTheme.colorScheme.onSecondaryContainer,
                       fontWeight = FontWeight.Medium,
@@ -313,7 +313,7 @@ fun CreateAiPlaylistDialog(
                             containerColor = MaterialTheme.colorScheme.error,
                           ),
                       ) {
-                        Text(if (state.isPermanentlyDenied) "Open Settings" else "Enable Location")
+                        Text(if (state.isPermanentlyDenied) "Abrir ajustes" else "Activar ubicación")
                       }
                     }
                   }
@@ -329,15 +329,15 @@ fun CreateAiPlaylistDialog(
             onValueChange = viewModel::onPromptChanged,
             label = {
               Text(
-                if (weatherEnabled) "Extra vibes or specific artists (Optional)"
-                else "What kind of playlist do you want? (Required)",
+                if (weatherEnabled) "Ambiente o artistas concretos (opcional)"
+                else "¿Qué tipo de lista quieres? (obligatorio)",
               )
             },
             placeholder = {
               Text(
                 if (weatherEnabled)
-                  "Optional: Add extra vibes or leave blank to let the weather decide"
-                else "e.g. upbeat workout pop songs",
+                  "Opcional: agrega un ambiente o déjalo en blanco para que decida el clima"
+                else "p. ej. pop movido para entrenar",
               )
             },
             modifier = Modifier.fillMaxWidth(),
@@ -349,7 +349,7 @@ fun CreateAiPlaylistDialog(
           // Song Count Slider
           Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-              text = "Number of songs: ${numSongs.toInt()}",
+              text = "Número de canciones: ${numSongs.toInt()}",
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -372,7 +372,7 @@ fun CreateAiPlaylistDialog(
               shape = RoundedCornerShape(12.dp),
               contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
-              Text("From Taste", style = MaterialTheme.typography.labelLarge)
+              Text("Según tus gustos", style = MaterialTheme.typography.labelLarge)
             }
 
             Row(
@@ -394,7 +394,7 @@ fun CreateAiPlaylistDialog(
                 enabled = canGenerate,
                 shape = RoundedCornerShape(12.dp),
               ) {
-                Text("Generate")
+                Text("Generar")
               }
             }
           }
@@ -428,7 +428,7 @@ fun CreateAiPlaylistDialog(
               textAlign = TextAlign.Center,
             )
             Text(
-              text = "Last Log: $generationLog",
+              text = "Último registro: $generationLog",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,

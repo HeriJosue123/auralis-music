@@ -541,9 +541,9 @@
     <string name="plays">بار پخش</string>
     <string name="casting_to">در حال پخش روی %s</string>
     <string name="progress_percent">پیشرفت %s%%</string>
-    <string name="listening_to_echomusic">در حال گوش دادن در echomusic</string>
+    <string name="listening_to_echomusic">در حال گوش دادن در Auralis Music</string>
     <string name="listen_on_youtube_music">شنیدن در یوتیوب موزیک</string>
-    <string name="visit_echomusic">مشاهده echomusic</string>
+    <string name="visit_echomusic">مشاهده Auralis Music</string>
     <string name="open">باز کردن</string>
     <string name="failed_to_create_image">خطا در ساخت تصویر: %s</string>
     <string name="copied_title">عنوان کپی شد</string>
@@ -560,13 +560,13 @@
     <!-- Widget strings -->
     <string name="album_art">کاور آلبوم</string>
     <string name="no_song_playing">آهنگی در حال پخش نیست</string>
-    <string name="tap_to_open">برای باز کردن echomusic ضربه بزنید</string>
+    <string name="tap_to_open">برای باز کردن Auralis Music ضربه بزنید</string>
     <string name="previous">قبلی</string>
     <string name="play_pause">پخش/توقف</string>
     <string name="next">بعدی</string>
     <string name="like">پسندیدن</string>
     <string name="not_playing">آهنگی در حال پخش نیست</string>
-    <string name="tap_to_play">برای باز کردن echomusic ضربه بزنید</string>
+    <string name="tap_to_play">برای باز کردن Auralis Music ضربه بزنید</string>
     <string name="widget_description">ویجت پلیر موسیقی به همراه کنترل‌های پخش</string>
     <string name="queue_widget_description">ویجت پلیر موسیقی با امکان پیش‌نمایش صف پخش</string>
     <string name="turntable_widget_description">ویجت دایره‌ای موسیقی با کنترل‌های پخش و لایک</string>
@@ -729,7 +729,7 @@
     <string name="crash_share_logs">اشتراک‌گذاری لاگ‌ها</string>
     <string name="copy_logs">کپی کردن لاگ‌ها</string>
     <string name="crash_share_title">اشتراک‌گذاری گزارش خرابی</string>
-    <string name="crash_report_subject">گزارش خرابی echomusic</string>
+    <string name="crash_report_subject">گزارش خرابی Auralis Music</string>
     <string name="crash_close">بستن</string>
     <string name="crash_no_log">هیچ لاگی از خرابی برنامه در دسترس نیست</string>
 
@@ -820,9 +820,9 @@
     <string name="discord_rpc_preview">پیش‌نمایش Rich Presence</string>
     <string name="discord_presence">حضور (Presence)</string>
     <string name="discord_connect_description">برای اشتراک‌گذاری موزیک‌های در حال پخش، وارد حساب دیسکورد خود شوید</string>
-    <string name="discord_playing_echomusic">در حال اجرای echomusic</string>
-    <string name="discord_watching_echomusic">در حال تماشای echomusic</string>
-    <string name="discord_competing_echomusic">در حال رقابت در echomusic</string>
+    <string name="discord_playing_echomusic">در حال اجرای Auralis Music</string>
+    <string name="discord_watching_echomusic">در حال تماشای Auralis Music</string>
+    <string name="discord_competing_echomusic">در حال رقابت در Auralis Music</string>
     <string name="discord_activity_name">نام فعالیت</string>
     <string name="discord_activity_name_description">نام سفارشی برای فعالیت (برای حالت پیش‌فرض خالی بگذارید)</string>
     <string name="discord_advanced_mode">حالت پیشرفته</string>
@@ -880,7 +880,7 @@
 
     <string name="perm_required">الزامی</string>
     <string name="perm_permissions">دسترسی‌ها</string>
-    <string name="perm_intro_text">این دسترسی‌ها برای کارکرد صحیح echomusic الزامی هستند. لطفاً برای ادامه آن‌ها را اعطا کنید.</string>
+    <string name="perm_intro_text">این دسترسی‌ها برای کارکرد صحیح Auralis Music الزامی هستند. لطفاً برای ادامه آن‌ها را اعطا کنید.</string>
 
     <string name="perm_notif_title">اعلان‌ها</string>
     <string name="perm_notif_desc">بلافاصله از پخش موسیقی مطلع شوید و آن را از طریق نوار اعلان‌ها کنترل کنید.</string>
@@ -890,7 +890,7 @@
 
     <string name="feat_discover">کشف کردن</string>
     <string name="feat_features">قابلیت‌ها</string>
-    <string name="feat_intro">تمام چیزهایی که echomusic برای سفر موسیقیایی شما ارائه می‌دهد را کاوش کنید.</string>
+    <string name="feat_intro">تمام چیزهایی که Auralis Music برای سفر موسیقیایی شما ارائه می‌دهد را کاوش کنید.</string>
 
     <string name="feat_lyrics_title">متن آهنگ هوشمند</string>
     <string name="feat_lyrics_desc">از متن‌های همگام‌سازی‌شده کلمه به کلمه برای میلیون‌ها آهنگ لذت ببرید.</string>
@@ -914,7 +914,7 @@
     <string name="welcome_update_status">به‌روز باشید</string>
     <string name="welcome_update_intro">اطمینان از اینکه آخرین قابلیت‌ها و بهبودهای امنیتی را در اختیار دارید.</string>
     <string name="welcome_checking_updates">در حال بررسی برای به‌روزرسانی‌ها…</string>
-    <string name="welcome_up_to_date">برنامه echomusic به‌روز است!</string>
+    <string name="welcome_up_to_date">برنامه Auralis Music به‌روز است!</string>
     <string name="welcome_update_available">نسخه جدید در دسترس است: %s</string>
     <string name="welcome_everything_ready">اکنون همه‌چیز به‌روز است</string>
     <string name="commits_title">کامیت‌ها (Commits)</string>

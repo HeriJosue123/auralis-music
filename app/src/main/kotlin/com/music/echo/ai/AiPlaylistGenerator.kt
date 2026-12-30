@@ -42,7 +42,7 @@ object AiPlaylistGenerator {
     withContext(Dispatchers.IO) {
       val database = InternalDatabase.newInstance(context)
       try {
-        onLog("Connecting to AI Provider...")
+        onLog("Conectando con el proveedor de IA...")
 
         val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
 
@@ -103,7 +103,7 @@ object AiPlaylistGenerator {
         val jsonOutput =
           if (aiProvider == "Puter") {
             // Puter logic placeholder
-            onLog("Puter is not implemented yet. Using dummy data.")
+            onLog("Puter aún no está disponible. Se usarán datos de prueba.")
             "{}"
           } else {
             val apiKey = context.dataStore.get(OpenRouterApiKey, "")
@@ -115,12 +115,12 @@ object AiPlaylistGenerator {
             val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
 
             if (apiKey.isEmpty()) {
-              onLog("API Key is missing. Please set it in Settings.")
+              onLog("Falta la clave de API. Agrégala en Ajustes.")
               return@withContext null
             }
 
             if (!echo.music.iad1tya.api.OpenRouterService.isUrlSafe(baseUrl)) {
-              onLog("Restricted or unsafe AI endpoint destination.")
+              onLog("Dirección de IA restringida o no segura.")
               return@withContext null
             }
 
@@ -159,7 +159,7 @@ object AiPlaylistGenerator {
             try {
               client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                  onLog("AI Request failed: ${response.code}")
+                  onLog("Falló la solicitud a la IA: ${response.code}")
                   return@withContext null
                 }
 
@@ -169,19 +169,19 @@ object AiPlaylistGenerator {
                 choices.optJSONObject(0)?.optJSONObject("message")?.optString("content") ?: "{}"
               }
             } catch (e: Exception) {
-              onLog("Network error: ${e.message}")
+              onLog("Error de red: ${e.message}")
               return@withContext null
             }
           }
 
-        onLog("Parsing AI response...")
+        onLog("Leyendo la respuesta de la IA...")
         val cleanJsonStr = jsonOutput.replace("```json", "").replace("```", "").trim()
 
         val parsedJson =
           try {
             JSONObject(cleanJsonStr)
           } catch (e: Exception) {
-            onLog("Failed to parse AI output.")
+            onLog("No se pudo leer la respuesta de la IA.")
             return@withContext null
           }
 
@@ -191,14 +191,14 @@ object AiPlaylistGenerator {
         val resolvedSongs = mutableListOf<SongItem>()
         val totalSongs = songsArray.length()
 
-        onLog("Found $totalSongs songs. Searching InnerTube...")
+        onLog("Se encontraron $totalSongs canciones. Buscando...")
 
         for (i in 0 until totalSongs) {
           val item = songsArray.optJSONObject(i) ?: continue
           val title = item.optString("title")
           val artist = item.optString("artist")
           if (title.isNotEmpty()) {
-            onLog("Searching [${i + 1}/$totalSongs]: $title - $artist")
+            onLog("Buscando [${i + 1}/$totalSongs]: $title - $artist")
             val searchQuery = "$title $artist"
             val result = YouTube.search(searchQuery, YouTube.SearchFilter.FILTER_SONG).getOrNull()
             val topResult = result?.items?.firstOrNull() as? SongItem
@@ -209,11 +209,11 @@ object AiPlaylistGenerator {
         }
 
         if (resolvedSongs.isEmpty()) {
-          onLog("Failed to find any of the suggested songs.")
+          onLog("No se encontró ninguna de las canciones sugeridas.")
           return@withContext null
         }
 
-        onLog("Creating playlist...")
+        onLog("Creando lista...")
         val weatherSnapshot = weatherInfo?.toSnapshotString()
         val playlistEntity =
           PlaylistEntity(
@@ -241,7 +241,7 @@ object AiPlaylistGenerator {
         }
 
         AiLogger.log(context, "Prompt Playlist", "Generated playlist with AI: $playlistName")
-        onLog("Done!")
+        onLog("¡Listo!")
         return@withContext playlistId
       } finally {
         // Each AI run builds its own Room instance; leaving it open leaks the connection,

@@ -42,17 +42,17 @@ fun BlockedArtistsScreen(navController: NavController) {
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text("Blocked Artists") },
+        title = { Text("Artistas bloqueados") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
           }
         },
       )
     },
   ) { padding ->
     if (blockedArtists.isEmpty()) {
-      Text("No blocked artists", modifier = Modifier.padding(padding).padding(16.dp))
+      Text("No hay artistas bloqueados", modifier = Modifier.padding(padding).padding(16.dp))
     } else {
       LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -60,7 +60,7 @@ fun BlockedArtistsScreen(navController: NavController) {
         items(blockedArtists.size) { index ->
           val entry = blockedArtists.toList()[index]
           val id = entry.substringBefore("||")
-          val name = if (entry.contains("||")) entry.substringAfter("||") else "Unknown Artist"
+          val name = if (entry.contains("||")) entry.substringAfter("||") else "Artista desconocido"
 
           val shape =
             when {
@@ -106,7 +106,7 @@ fun BlockedArtistsScreen(navController: NavController) {
                     }
                   },
                 ) {
-                  Text("Unblock")
+                  Text("Desbloquear")
                 }
               },
             )

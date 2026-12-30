@@ -52,14 +52,14 @@ fun CreateFromTasteDialog(
           )
           Text(text = errorLog ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant)
           Button(onClick = onDismiss) {
-            Text("Close")
+            Text("Cerrar")
           }
         } else {
           CircularProgressIndicator(
             color = MaterialTheme.colorScheme.primary,
           )
           Text(
-            text = generationLog ?: "Analyzing taste...",
+            text = generationLog ?: "Analizando tus gustos...",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

@@ -49,15 +49,15 @@ object RingtoneHelper {
   ) =
     withContext(Dispatchers.IO) {
       try {
-        onProgress(0.05f, "Getting audio stream...")
+        onProgress(0.05f, "Obteniendo el audio...")
 
         val streamUrl = getStreamUrl(context, songId)
         if (streamUrl == null) {
-          withContext(Dispatchers.Main) { onComplete(false, "Failed to get audio stream", null) }
+          withContext(Dispatchers.Main) { onComplete(false, "No se pudo obtener el audio", null) }
           return@withContext
         }
 
-        onProgress(0.1f, "Fetching audio...")
+        onProgress(0.1f, "Descargando el audio...")
 
         val tempFile = File(context.cacheDir, "temp_ringtone_source_$songId")
 
@@ -78,7 +78,7 @@ object RingtoneHelper {
               if (contentLength > 0) {
                 val progress = 0.1f + (totalBytesRead.toFloat() / contentLength) * 0.4f
                 withContext(Dispatchers.Main) {
-                  onProgress(progress, "Downloading... ${(progress * 100).toInt()}%")
+                  onProgress(progress, "Descargando... ${(progress * 100).toInt()}%")
                 }
               }
             }
@@ -86,11 +86,11 @@ object RingtoneHelper {
         }
 
         if (!tempFile.exists() || tempFile.length() == 0L) {
-          withContext(Dispatchers.Main) { onComplete(false, "Failed to prepare source file", null) }
+          withContext(Dispatchers.Main) { onComplete(false, "No se pudo preparar el archivo", null) }
           return@withContext
         }
 
-        onProgress(0.6f, "Processing audio...")
+        onProgress(0.6f, "Procesando el audio...")
 
         val trimmedFile = File(context.cacheDir, "trimmed_ringtone_$songId.m4a")
         if (trimmedFile.exists()) trimmedFile.delete()
@@ -99,12 +99,12 @@ object RingtoneHelper {
 
         if (!success || !trimmedFile.exists() || trimmedFile.length() == 0L) {
           withContext(Dispatchers.Main) {
-            onComplete(false, "Failed to process audio or output is empty", null)
+            onComplete(false, "No se pudo procesar el audio", null)
           }
           return@withContext
         }
 
-        onProgress(0.85f, "Saving ringtone...")
+        onProgress(0.85f, "Guardando el tono...")
 
         val fileName = "${title.replace(Regex("[^a-zA-Z0-9\\s]"), "")}_trimmed_$songId.m4a"
 
@@ -119,7 +119,7 @@ object RingtoneHelper {
                   put(MediaStore.Audio.Media.IS_RINGTONE, true)
                   put(MediaStore.Audio.Media.IS_NOTIFICATION, true)
                   put(MediaStore.Audio.Media.IS_ALARM, true)
-                  put(MediaStore.Audio.Media.TITLE, "$title (Ringtone)")
+                  put(MediaStore.Audio.Media.TITLE, "$title (tono)")
                   put(MediaStore.Audio.Media.ARTIST, artist)
                   put(MediaStore.Audio.Media.IS_PENDING, 1)
                 }
@@ -149,7 +149,7 @@ object RingtoneHelper {
               val contentValues =
                 ContentValues().apply {
                   put(MediaStore.Audio.Media.DATA, file.absolutePath)
-                  put(MediaStore.Audio.Media.TITLE, "$title (Ringtone)")
+                  put(MediaStore.Audio.Media.TITLE, "$title (tono)")
                   put(MediaStore.Audio.Media.ARTIST, artist)
                   put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4")
                   put(MediaStore.Audio.Media.IS_RINGTONE, true)
@@ -167,13 +167,13 @@ object RingtoneHelper {
             trimmedFile.delete()
           }
 
-        onProgress(0.95f, "Song saved to Ringtones...")
+        onProgress(0.95f, "Canción guardada en Tonos...")
 
         withContext(Dispatchers.Main) {
-          onProgress(1f, "Done!")
+          onProgress(1f, "¡Listo!")
           onComplete(
             true,
-            "\"$title\" added to system ringtones. Please select it from settings.",
+            "«$title» se agregó a los tonos. Elígelo en los ajustes del teléfono.",
             ringtoneUri,
           )
         }
@@ -205,7 +205,7 @@ object RingtoneHelper {
       val intent =
         Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
           putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
-          putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select Ringtone")
+          putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Elegir tono")
           if (ringtoneUri != null) {
             putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, ringtoneUri)
           }

@@ -7,9 +7,9 @@ import kotlin.math.sin
 
 /** Transition length preset for Smart Crossmix. */
 enum class CrossmixLength(val label: String, val multiplier: Float, val defaultSeconds: Float) {
-  SHORT("Short", 0.65f, 3f),
-  MEDIUM("Medium", 1.0f, 5f),
-  LONG("Long", 1.45f, 8f),
+  SHORT("Corta", 0.65f, 3f),
+  MEDIUM("Media", 1.0f, 5f),
+  LONG("Larga", 1.45f, 8f),
 }
 
 /** Curated transition styles adapted from Mochy's Smart Crossmix planner. */
@@ -18,14 +18,14 @@ enum class CrossmixStyle(
   val subtitle: String,
   val category: StyleUse,
 ) {
-  AUTO("Auto (Smart)", "Beat-matched DJ mix, chosen from both songs' beats, phrases and voices", StyleUse.Everyday),
-  SMOOTH_BLEND("Smooth Blend", "Equal-power vocal-safe crossfade", StyleUse.Everyday),
-  BASS_SWAP("Bass Swap", "Swaps low-end cleanly on the drop", StyleUse.Everyday),
-  ECHO_FADE("Echo Fade", "Soft delay tail on the outgoing track", StyleUse.Fall),
-  FILTER_SWEEP("Filter Sweep", "High-pass sweep into incoming beat", StyleUse.Lift),
-  ENERGY_LIFT("Energy Lift", "Builds tension into high-energy tracks", StyleUse.Lift),
-  CHILL_DROP("Chill Drop", "Gentle roll-off for calmer tracks", StyleUse.Fall),
-  TAPE_STOP("Tape Stop", "Classic vinyl/tape slowdown handoff", StyleUse.Flavour),
+  AUTO("Automático (inteligente)", "Mezcla de DJ al ritmo, elegida según el compás, las frases y las voces de las dos canciones", StyleUse.Everyday),
+  SMOOTH_BLEND("Mezcla suave", "Transición pareja que cuida las voces", StyleUse.Everyday),
+  BASS_SWAP("Cambio de bajos", "Cambia los graves limpio, justo en el golpe", StyleUse.Everyday),
+  ECHO_FADE("Salida con eco", "La canción que termina se va con un eco suave", StyleUse.Fall),
+  FILTER_SWEEP("Barrido de filtro", "Un filtro va abriendo paso al ritmo que entra", StyleUse.Lift),
+  ENERGY_LIFT("Subida de energía", "Crea tensión antes de canciones movidas", StyleUse.Lift),
+  CHILL_DROP("Bajada tranquila", "Baja poco a poco hacia canciones calmadas", StyleUse.Fall),
+  TAPE_STOP("Freno de cinta", "Se frena como un vinilo o una cinta", StyleUse.Flavour),
 }
 
 enum class StyleUse {

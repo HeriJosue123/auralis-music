@@ -189,9 +189,9 @@ private fun SearchBarInputField(
             }
           }
           .semantics {
-            contentDescription = "Search"
+            contentDescription = "Buscar"
             if (active) {
-              stateDescription = "Suggestions available"
+              stateDescription = "Hay sugerencias"
             }
           }
           .onKeyEvent {

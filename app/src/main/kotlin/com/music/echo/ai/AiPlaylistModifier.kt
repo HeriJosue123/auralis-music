@@ -41,7 +41,7 @@ object AiPlaylistModifier {
     withContext(Dispatchers.IO) {
       val database = InternalDatabase.newInstance(context)
       try {
-        onLog("Connecting to AI Provider...")
+        onLog("Conectando con el proveedor de IA...")
 
         val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
 
@@ -87,7 +87,7 @@ object AiPlaylistModifier {
 
         val jsonOutput =
           if (aiProvider == "Puter") {
-            onLog("Puter is not implemented yet. Using dummy data.")
+            onLog("Puter aún no está disponible. Se usarán datos de prueba.")
             "{}"
           } else {
             val apiKey = context.dataStore.get(OpenRouterApiKey, "")
@@ -99,12 +99,12 @@ object AiPlaylistModifier {
             val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
 
             if (apiKey.isEmpty()) {
-              onLog("API Key is missing. Please set it in Settings.")
+              onLog("Falta la clave de API. Agrégala en Ajustes.")
               return@withContext
             }
 
             if (!echo.music.iad1tya.api.OpenRouterService.isUrlSafe(baseUrl)) {
-              onLog("Restricted or unsafe AI endpoint destination.")
+              onLog("Dirección de IA restringida o no segura.")
               return@withContext
             }
 
@@ -143,7 +143,7 @@ object AiPlaylistModifier {
             try {
               client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                  onLog("AI Request failed: ${response.code}")
+                  onLog("Falló la solicitud a la IA: ${response.code}")
                   return@withContext
                 }
 
@@ -153,19 +153,19 @@ object AiPlaylistModifier {
                 choices.optJSONObject(0)?.optJSONObject("message")?.optString("content") ?: "{}"
               }
             } catch (e: Exception) {
-              onLog("Network error: ${e.message}")
+              onLog("Error de red: ${e.message}")
               return@withContext
             }
           }
 
-        onLog("Parsing AI response...")
+        onLog("Leyendo la respuesta de la IA...")
         val cleanJsonStr = jsonOutput.replace("```json", "").replace("```", "").trim()
 
         val parsedJson =
           try {
             JSONObject(cleanJsonStr)
           } catch (e: Exception) {
-            onLog("Failed to parse AI output.")
+            onLog("No se pudo leer la respuesta de la IA.")
             return@withContext
           }
 
@@ -174,7 +174,7 @@ object AiPlaylistModifier {
 
         val totalToRemove = removeIdsArray?.length() ?: 0
         if (totalToRemove > 0) {
-          onLog("Removing $totalToRemove songs...")
+          onLog("Quitando $totalToRemove canciones...")
           for (i in 0 until totalToRemove) {
             val idToRemove = removeIdsArray?.optInt(i, -1) ?: -1
             if (idToRemove != -1) {
@@ -189,14 +189,14 @@ object AiPlaylistModifier {
         val totalToAdd = additionsArray?.length() ?: 0
         if (totalToAdd > 0) {
           val resolvedSongs = mutableListOf<SongItem>()
-          onLog("Searching for $totalToAdd new songs on InnerTube...")
+          onLog("Buscando $totalToAdd canciones nuevas...")
 
           for (i in 0 until totalToAdd) {
             val item = additionsArray?.optJSONObject(i) ?: continue
             val title = item.optString("title")
             val artist = item.optString("artist")
             if (title.isNotEmpty()) {
-              onLog("Searching [${i + 1}/$totalToAdd]: $title - $artist")
+              onLog("Buscando [${i + 1}/$totalToAdd]: $title - $artist")
               val searchQuery = "$title $artist"
               val result = YouTube.search(searchQuery, YouTube.SearchFilter.FILTER_SONG).getOrNull()
               val topResult = result?.items?.firstOrNull() as? SongItem
@@ -207,7 +207,7 @@ object AiPlaylistModifier {
           }
 
           if (resolvedSongs.isNotEmpty()) {
-            onLog("Adding ${resolvedSongs.size} songs to playlist...")
+            onLog("Agregando ${resolvedSongs.size} canciones a la lista...")
 
             // Get the current max position to append new songs
             val maxPosition = currentSongs.maxOfOrNull { it.map.position } ?: -1
@@ -230,14 +230,14 @@ object AiPlaylistModifier {
               )
             }
           } else {
-            onLog("Failed to find any of the suggested additions.")
+            onLog("No se encontró ninguna de las canciones sugeridas.")
           }
         }
 
         if (totalToRemove == 0 && totalToAdd == 0) {
-          onLog("No modifications requested by AI.")
+          onLog("La IA no propuso cambios.")
         } else {
-          onLog("Done! Playlist modified.")
+          onLog("¡Listo! Lista modificada.")
         }
       } finally {
         // Each AI run builds its own Room instance; leaving it open leaks the connection,

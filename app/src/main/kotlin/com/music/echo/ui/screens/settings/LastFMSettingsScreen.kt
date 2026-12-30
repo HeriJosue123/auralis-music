@@ -187,7 +187,7 @@ fun LastFMSettingsScreen(navController: NavController) {
         TextButton(
           onClick = {
             if (tempUsername.isBlank() || tempPassword.isBlank()) {
-              loginError = "Please enter both username and password"
+              loginError = "Escribe tu usuario y tu contraseña"
               return@TextButton
             }
 
@@ -216,17 +216,17 @@ fun LastFMSettingsScreen(navController: NavController) {
                         when (exception) {
                           is LastFM.LastFmException -> {
                             when (exception.code) {
-                              4 -> "Invalid username or password"
-                              6 -> "Invalid parameters"
-                              9 -> "Invalid session key"
-                              10 -> "Invalid API key"
-                              13 -> "Invalid method signature"
-                              14 -> "Unauthorized token"
-                              15 -> "Service temporarily unavailable"
-                              else -> "Login failed: ${exception.message}"
+                              4 -> "Usuario o contraseña incorrectos"
+                              6 -> "Parámetros no válidos"
+                              9 -> "Clave de sesión no válida"
+                              10 -> "Clave de API no válida"
+                              13 -> "Firma no válida"
+                              14 -> "Token no autorizado"
+                              15 -> "Servicio no disponible por el momento"
+                              else -> "No se pudo iniciar sesión: ${exception.message}"
                             }
                           }
-                          else -> "Network error. Please check your connection."
+                          else -> "Error de red. Revisa tu conexión."
                         }
                     }
                     reportException(exception)
@@ -234,7 +234,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               } catch (e: Exception) {
                 coroutineScope.launch(Dispatchers.Main) {
                   isLoggingIn = false
-                  loginError = "Unexpected error occurred"
+                  loginError = "Ocurrió un error inesperado"
                 }
                 reportException(e)
               }

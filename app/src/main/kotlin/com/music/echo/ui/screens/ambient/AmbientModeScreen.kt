@@ -192,7 +192,7 @@ fun AmbientModeScreen(navController: NavController) {
             ) {
               AsyncImage(
                 model = mediaMetadata?.thumbnailUrl,
-                contentDescription = "Album Art",
+                contentDescription = "Portada",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
               )
@@ -261,7 +261,7 @@ fun AmbientModeScreen(navController: NavController) {
       IconButton(onClick = { expandedMenu = true }) {
         Icon(
           imageVector = androidx.compose.material.icons.Icons.Rounded.MoreVert,
-          contentDescription = "Menu",
+          contentDescription = "Menú",
           tint = Color.White.copy(alpha = 0.5f),
         )
       }
@@ -271,7 +271,7 @@ fun AmbientModeScreen(navController: NavController) {
         onDismissRequest = { expandedMenu = false },
       ) {
         androidx.compose.material3.DropdownMenuItem(
-          text = { Text("Settings") },
+          text = { Text("Ajustes") },
           leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
           onClick = {
             expandedMenu = false
@@ -279,7 +279,7 @@ fun AmbientModeScreen(navController: NavController) {
           },
         )
         androidx.compose.material3.DropdownMenuItem(
-          text = { Text("Back") },
+          text = { Text("Atrás") },
           leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null) },
           onClick = {
             expandedMenu = false

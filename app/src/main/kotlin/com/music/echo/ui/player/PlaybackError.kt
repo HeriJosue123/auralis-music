@@ -74,13 +74,13 @@ fun PlaybackError(
 
   val errorMessage =
     if (isServerBusy) {
-      "The streaming server is busy (HTTP ${httpStatus ?: 429}). Tap Retry in a few seconds: the track itself is fine."
+      "El servidor está ocupado (HTTP ${httpStatus ?: 429}). Toca Reintentar en unos segundos: la canción está bien."
     } else if (isAgeRestricted) {
-      "This track is unplayable or age-restricted on YouTube Music. We are working on fixing this issue."
+      "Esta canción no se puede reproducir o tiene restricción de edad en YouTube Music."
     } else if (isNetworkError) {
-      "Connection timed out while loading audio stream. Please check your internet connection or tap Retry."
+      "La conexión tardó demasiado al cargar el audio. Revisa tu internet o toca Reintentar."
     } else if (httpStatus == 403) {
-      "The stream link expired (HTTP 403). Tap Retry to load a fresh one."
+      "El enlace del audio venció (HTTP 403). Toca Reintentar para cargar uno nuevo."
     } else {
       rawErrorMessage
     }
@@ -120,7 +120,7 @@ fun PlaybackError(
     Spacer(modifier = Modifier.height(4.dp))
 
     Text(
-      text = "Code: ${getErrorCodeName(error.errorCode)} (${error.errorCode})",
+      text = "Código: ${getErrorCodeName(error.errorCode)} (${error.errorCode})",
       style =
         MaterialTheme.typography.bodySmall.copy(
           fontFamily = FontFamily.Monospace,

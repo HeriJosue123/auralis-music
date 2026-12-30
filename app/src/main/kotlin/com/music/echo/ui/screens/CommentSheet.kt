@@ -309,7 +309,7 @@ fun CommentItem(
           ) {
             Icon(
               painter = painterResource(R.drawable.chat_msg),
-              contentDescription = "Replies",
+              contentDescription = "Respuestas",
               modifier = Modifier.size(14.dp),
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -380,10 +380,10 @@ fun CommentDetailPane(thread: CommentThreadRenderer, onBack: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
     ) {
       IconButton(onClick = onBack) {
-        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
       }
       Text(
-        text = "${mainComment.replyCount ?: 0} Replies",
+        text = "${mainComment.replyCount ?: 0} respuestas",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
       )

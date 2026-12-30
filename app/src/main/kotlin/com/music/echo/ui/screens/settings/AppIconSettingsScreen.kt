@@ -141,8 +141,8 @@ fun AppIconSettingsScreen(
     coroutineScope.launch {
       val result =
         snackbarHostState.showSnackbar(
-          message = "Icon updated, restart to apply",
-          actionLabel = "Restart",
+          message = "Icono actualizado, reinicia para aplicarlo",
+          actionLabel = "Reiniciar",
         )
       if (result == SnackbarResult.ActionPerformed) {
         val packageManager = activity.packageManager
@@ -161,10 +161,10 @@ fun AppIconSettingsScreen(
     containerColor = MaterialTheme.colorScheme.surface,
     topBar = {
       TopAppBar(
-        title = { Text("App Icon", fontWeight = FontWeight.Bold) },
+        title = { Text("Icono de la app", fontWeight = FontWeight.Bold) },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
-            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
         colors =
@@ -177,91 +177,91 @@ fun AppIconSettingsScreen(
           AppIconOption(
             AppIconType.CRAFT,
             "Craft",
-            "Craft icon by CR3TO_",
+            "Icono Craft, por CR3TO_",
             R.mipmap.ic_launcher_craft,
           ),
           AppIconOption(
             AppIconType.SADIE,
             "Sadie Sink",
-            "Sadie Sink on community demand",
+            "Sadie Sink, a petición de la comunidad",
             R.mipmap.ic_launcher_sadie,
           ),
           AppIconOption(
             AppIconType.BILLIE_EILISH,
             "Billie Eilish",
-            "billie eilish suggested by Lalo salamanca",
+            "Billie Eilish, sugerido por Lalo salamanca",
             R.mipmap.billie_eilish_icon,
           ),
           AppIconOption(
             AppIconType.CAT,
-            "Cat Icon",
-            "A Pinkish cat-themed icon",
+            "Icono de gato",
+            "Icono de gato en tono rosado",
             R.mipmap.cat_icon,
           ),
           AppIconOption(
             AppIconType.CRAZY_BLUE,
-            "Crazy Blue Icon",
-            "A vibrant crazy blue icon",
+            "Icono azul intenso",
+            "Un icono azul muy vivo",
             R.mipmap.crazy_blue_icon,
           ),
           AppIconOption(
             AppIconType.ECHO_CAT,
-            "Auralis Cat",
-            "A playful cat by Alarp_Svc",
+            "Gato Auralis",
+            "Un gato juguetón, por Alarp_Svc",
             R.mipmap.echo_cat_icon,
           ),
           AppIconOption(
             AppIconType.LEGACY,
-            "Legacy Icon",
-            "The OG Monochrome Icon",
+            "Icono clásico",
+            "El icono monocromo original",
             R.mipmap.legacy_icon,
           ),
           AppIconOption(
             AppIconType.DEFAULT,
-            "New Icon",
-            "The standard vibrant icon",
+            "Icono nuevo",
+            "El icono estándar a color",
             R.mipmap.ic_launcher,
           ),
           AppIconOption(
             AppIconType.POOKIE,
-            "Pookie Icon",
-            "A Cute Pink icon",
+            "Icono Pookie",
+            "Un icono rosa y tierno",
             R.mipmap.pookie_icon,
           ),
           AppIconOption(
             AppIconType.SABRINA_CARPENTER,
             "Sabrina Carpenter",
-            "Suggested by notdieinganymore",
+            "Sugerido por notdieinganymore",
             R.mipmap.ic_launcher_sabrina,
           ),
           AppIconOption(
             AppIconType.SABRINA_CARPENTER_2,
             "Sabrina Carpenter 2",
-            "Suggested by Falvik",
+            "Sugerido por Falvik",
             R.mipmap.ic_launcher_sabrina2,
           ),
           AppIconOption(
             AppIconType.SKY,
-            "Sky Icon",
-            "A beautiful sky-themed icon",
+            "Icono de cielo",
+            "Un icono con tema de cielo",
             R.mipmap.sky_icon,
           ),
           AppIconOption(
             AppIconType.NEON_GLASS,
-            "Neon Glass",
-            "A futuristic glowing neon glass icon",
+            "Vidrio neón",
+            "Icono futurista de vidrio neón brillante",
             R.mipmap.ic_launcher_neon_glass,
           ),
           AppIconOption(
             AppIconType.MILLIE_BOBBY_BROWN,
             "Millie Bobby Brown",
-            "Millie Bobby Brown on community demand",
+            "Millie Bobby Brown, a petición de la comunidad",
             R.mipmap.ic_launcher_millie,
           ),
           AppIconOption(
             AppIconType.GTA_6,
             "GTA 6",
-            "Vice City sunset gradient with palm silhouettes",
+            "Atardecer de Vice City con palmeras",
             R.mipmap.ic_launcher_gta6,
           ),
         )
@@ -320,7 +320,7 @@ fun AppIconSettingsScreen(
       Spacer(modifier = Modifier.height(20.dp))
 
       Text(
-        text = "Choose your launcher icon",
+        text = "Elige el icono de la app",
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,

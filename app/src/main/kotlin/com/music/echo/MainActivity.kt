@@ -623,68 +623,6 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    val HasShownBirthdayNotificationKey = remember {
-      androidx.datastore.preferences.core.booleanPreferencesKey("has_shown_birthday_notification")
-    }
-    LaunchedEffect(Unit) {
-      val today = java.time.LocalDate.now()
-      if (today.month == java.time.Month.OCTOBER && today.dayOfMonth == 14) {
-        val prefs = context.dataStore.data.first()
-        val hasShown = prefs[HasShownBirthdayNotificationKey] ?: false
-        if (!hasShown) {
-          if (
-            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
-              androidx.core.content.ContextCompat.checkSelfPermission(
-                context,
-                android.Manifest.permission.POST_NOTIFICATIONS,
-              ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-          ) {
-
-            val channelId = "birthday_channel"
-            val notificationManager =
-              context.getSystemService(android.app.NotificationManager::class.java)
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-              val channel =
-                android.app.NotificationChannel(
-                  channelId,
-                  "Birthday",
-                  android.app.NotificationManager.IMPORTANCE_HIGH,
-                )
-              notificationManager.createNotificationChannel(channel)
-            }
-
-            val bitmap =
-              android.graphics.BitmapFactory.decodeResource(
-                context.resources,
-                R.drawable.birthday_image,
-              )
-
-            val notification =
-              androidx.core.app.NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.echomusicnotification) // Use correct transparent echo icon
-                .setContentTitle("Happy Birthday Aditya!")
-                .setContentText("Today is the developer's birthday!")
-                .setLargeIcon(bitmap)
-                .setStyle(
-                  androidx.core.app.NotificationCompat.BigPictureStyle()
-                    .bigPicture(bitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?),
-                )
-                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build()
-
-            notificationManager.notify(1014, notification)
-
-            context.dataStore.edit { preferences ->
-              preferences[HasShownBirthdayNotificationKey] = true
-            }
-          }
-        }
-      }
-    }
-
     LaunchedEffect(enableHighRefreshRate) {
       val window = this@MainActivity.window
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -1709,9 +1647,6 @@ class MainActivity : ComponentActivity() {
                         },
                         aiHubIconRes = R.drawable.ai_pfp,
                         aiHubContentDescription = stringResource(R.string.ai_lyrics_translation),
-                        onWrappedClick = {
-                          navController.navigate("wrapped") { launchSingleTop = true }
-                        },
                         onSearchLongClick = onRailSearchLongClick,
                         isCollapsed =
                           isDefaultNavCollapsed &&
@@ -1984,14 +1919,14 @@ class MainActivity : ComponentActivity() {
             var codeInput by remember(pairReq.peer.id, pairReq.expiresAtMs) { mutableStateOf("") }
             androidx.compose.material3.AlertDialog(
               onDismissRequest = { lanSyncManager.dismissIncomingPairRequest() },
-              title = { Text("Pair with ${pairReq.peer.name}") },
+              title = { Text("Vincular con ${pairReq.peer.name}") },
               text = {
                 Column(
                   verticalArrangement =
                     androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 ) {
                   Text(
-                    "Enter the 6-digit Auralis Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
+                    "Escribe el código de 6 dígitos que muestra ${pairReq.peer.name} para vincular los dispositivos.",
                   )
                   androidx.compose.material3.OutlinedTextField(
                     value = codeInput,
@@ -2000,7 +1935,7 @@ class MainActivity : ComponentActivity() {
                         codeInput = next
                       }
                     },
-                    label = { Text("6-digit code") },
+                    label = { Text("Código de 6 dígitos") },
                     singleLine = true,
                     keyboardOptions =
                       androidx.compose.foundation.text.KeyboardOptions(
@@ -2022,14 +1957,14 @@ class MainActivity : ComponentActivity() {
                   onClick = { lanSyncManager.submitIncomingPairCode(codeInput) },
                   enabled = !pairReq.busy && codeInput.length == 6,
                 ) {
-                  Text(if (pairReq.busy) "Pairing..." else "Pair")
+                  Text(if (pairReq.busy) "Vinculando..." else "Vincular")
                 }
               },
               dismissButton = {
                 androidx.compose.material3.TextButton(
                   onClick = { lanSyncManager.dismissIncomingPairRequest() },
                 ) {
-                  Text("Cancel")
+                  Text("Cancelar")
                 }
               },
             )
@@ -2192,7 +2127,7 @@ class MainActivity : ComponentActivity() {
       uri.pathSegments.firstOrNull() == "listen" ||
         uri.host?.equals("listen", ignoreCase = true) == true
     if (!listenCode.isNullOrBlank() && isListenLink) {
-      val username = dataStore.get(ListenTogetherUsernameKey, "").ifBlank { "Guest" }
+      val username = dataStore.get(ListenTogetherUsernameKey, "").ifBlank { "Invitado" }
       listenTogetherManager.joinRoom(listenCode, username)
       return
     }

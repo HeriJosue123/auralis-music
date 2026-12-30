@@ -17,7 +17,7 @@ class JellyfinApiService @Inject constructor() {
 
   companion object {
     private const val TAG = "JellyfinApi"
-    private const val CLIENT_NAME = "EchoMusic"
+    private const val CLIENT_NAME = "Auralis Music"
     private const val CLIENT_VERSION = "1.0"
     private const val DEVICE_NAME = "Android"
     private const val DEVICE_ID = "EchoMusic-Android"

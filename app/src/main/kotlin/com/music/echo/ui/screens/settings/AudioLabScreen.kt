@@ -110,7 +110,7 @@ fun AudioLabScreen(
 
   Column(modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
     TopAppBar(
-      title = { Text("Audio Lab & Signal Path") },
+      title = { Text("Laboratorio de audio y ruta de señal") },
       navigationIcon = {
         IconButton(onClick = { navController.navigateUp() }) {
           Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = null)
@@ -128,7 +128,7 @@ fun AudioLabScreen(
               dsp.setSpatial8d(false, spatialSpeed, spatialDepth)
             },
           ) {
-            Text("Reset")
+            Text("Restablecer")
           }
         }
       },
@@ -147,7 +147,7 @@ fun AudioLabScreen(
       // 1. Live Connected Signal Path Hero Card
       item {
         SignalPathCard(
-          eqLabel = if (eqEnabled) (eqProfile?.name ?: "Custom EQ") else "Bypassed",
+          eqLabel = if (eqEnabled) (eqProfile?.name ?: "Ecualizador personalizado") else "Desactivado",
           eqActive = eqEnabled,
           widenerActive = spatialWidener,
           reverbPreset = reverbPreset,
@@ -205,7 +205,7 @@ fun AudioLabScreen(
                 }
                 Column {
                   Text(
-                    text = "Progenitor Studio Reverb",
+                    text = "Reverberación de estudio Progenitor",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                   )
@@ -329,7 +329,7 @@ fun AudioLabScreen(
             AnimatedVisibility(visible = reverbPreset != ReverbPreset.OFF) {
               Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SliderRow(
-                  label = "Room Size",
+                  label = "Tamaño de la sala",
                   valueLabel = "${(reverbRoom * 100).roundToInt()}%",
                   value = reverbRoom,
                   valueRange = 0.1f..0.95f,
@@ -339,7 +339,7 @@ fun AudioLabScreen(
                   },
                 )
                 SliderRow(
-                  label = "Wet Mix",
+                  label = "Cantidad de efecto",
                   valueLabel = "${(reverbWet * 100).roundToInt()}%",
                   value = reverbWet,
                   valueRange = 0.05f..0.70f,
@@ -399,12 +399,12 @@ fun AudioLabScreen(
                 }
                 Column {
                   Text(
-                    text = "Spatial 8D Orbit",
+                    text = "Órbita 8D espacial",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                   )
                   Text(
-                    text = "Rotates the soundstage smoothly around your headphones",
+                    text = "Hace girar el sonido suavemente alrededor de tus audífonos",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -431,7 +431,7 @@ fun AudioLabScreen(
             AnimatedVisibility(visible = spatial8d) {
               Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SliderRow(
-                  label = "Orbit Speed",
+                  label = "Velocidad de giro",
                   valueLabel = "${String.format("%.2f", spatialSpeed)} Hz",
                   value = spatialSpeed,
                   valueRange = 0.04f..0.50f,
@@ -441,7 +441,7 @@ fun AudioLabScreen(
                   },
                 )
                 SliderRow(
-                  label = "Orbit Depth",
+                  label = "Profundidad de giro",
                   valueLabel = "${(spatialDepth * 100).roundToInt()}%",
                   value = spatialDepth,
                   valueRange = 0.15f..1.0f,
@@ -459,24 +459,24 @@ fun AudioLabScreen(
       // 4. Quick DSP Links
       item {
         Material3SettingsGroup(
-          title = "Related DSP Controls",
+          title = "Controles de sonido relacionados",
           items =
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.echoequlizer),
-                title = { Text("Parametric Equalizer") },
+                title = { Text("Ecualizador paramétrico") },
                 description = {
                   Text(
-                    if (eqEnabled) "Active: ${eqProfile?.name ?: "Custom"}"
-                    else "Open EQ & AutoEQ presets",
+                    if (eqEnabled) "Activo: ${eqProfile?.name ?: "Custom"}"
+                    else "Abrir ecualizador y ajustes AutoEQ",
                   )
                 },
                 onClick = { navController.navigate("settings/equalizer") },
               ),
               Material3SettingsItem(
                 icon = painterResource(R.drawable.graphic_eq),
-                title = { Text("Stereo Widener") },
-                description = { Text("Widen stereo separation before reverb & 8D") },
+                title = { Text("Ampliador estéreo") },
+                description = { Text("Amplía la separación estéreo antes de la reverberación y el 8D") },
                 trailingContent = {
                   EchoSwitch(
                     checked = spatialWidener,
@@ -575,27 +575,27 @@ private fun SignalPathCard(
 ) {
   val stages =
     listOf(
-      SignalStage("Source Decoder", "Media3 / ExoPlayer PCM", active = true),
-      SignalStage("Parametric EQ", eqLabel, active = eqActive, onClick = onOpenEq),
+      SignalStage("Decodificador", "Media3 / ExoPlayer PCM", active = true),
+      SignalStage("Ecualizador paramétrico", eqLabel, active = eqActive, onClick = onOpenEq),
       SignalStage(
-        "Stereo Widener",
-        if (widenerActive) "1.35× Wide" else "Bypassed",
+        "Ampliador estéreo",
+        if (widenerActive) "Amplitud 1.35×" else "Desactivado",
         active = widenerActive,
       ),
       SignalStage(
-        "Progenitor Reverb",
-        if (reverbPreset == ReverbPreset.OFF) "Bypassed"
+        "Reverberación Progenitor",
+        if (reverbPreset == ReverbPreset.OFF) "Desactivado"
         else "${reverbPreset.title} (${(reverbWet * 100).roundToInt()}%)",
         active = reverbPreset != ReverbPreset.OFF,
       ),
       SignalStage(
-        "Spatial 8D Stage",
-        if (spatial8dActive) "Orbit ${String.format("%.2f", spatialSpeed)} Hz" else "Bypassed",
+        "Escena 8D espacial",
+        if (spatial8dActive) "Giro ${String.format("%.2f", spatialSpeed)} Hz" else "Desactivado",
         active = spatial8dActive,
       ),
       SignalStage(
-        "Output Sink",
-        if (bitPerfectDac) "Direct USB-DAC (Bit-Perfect)" else "Android AudioTrack",
+        "Salida de audio",
+        if (bitPerfectDac) "USB-DAC directo (bit-perfect)" else "Android AudioTrack",
         active = true,
       ),
     )
@@ -619,12 +619,12 @@ private fun SignalPathCard(
       ) {
         Column {
           Text(
-            text = "Audio Signal Path",
+            text = "Ruta de la señal de audio",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
           )
           Text(
-            text = "Live ExoPlayer DSP processing chain",
+            text = "Cadena de procesamiento de audio en vivo",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -636,7 +636,7 @@ private fun SignalPathCard(
           shape = RoundedCornerShape(999.dp),
         ) {
           Text(
-            text = if (bitPerfectDac) "USB-DAC" else "PCM Chain",
+            text = if (bitPerfectDac) "USB-DAC" else "Cadena PCM",
             style = MaterialTheme.typography.labelMedium,
             color =
               if (bitPerfectDac) MaterialTheme.colorScheme.onPrimaryContainer

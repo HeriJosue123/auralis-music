@@ -145,15 +145,15 @@ fun SettingDialoge(
 
       // Account Group
       Material3SettingsGroup(
-        title = "Account",
+        title = "Cuenta",
         compact = true,
         items =
           buildList {
             add(
               Material3SettingsItem(
-                title = { Text(if (isLoggedIn) accountName else "Anonymous") },
+                title = { Text(if (isLoggedIn) accountName else "Anónimo") },
                 description = {
-                  Text(if (isLoggedIn) accountEmail.ifEmpty { "Logged In" } else "Not Logged In")
+                  Text(if (isLoggedIn) accountEmail.ifEmpty { "Sesión iniciada" } else "Sin sesión")
                 },
                 icon = painterResource(R.drawable.account),
                 trailingContent =
@@ -161,7 +161,7 @@ fun SettingDialoge(
                     {
                       AsyncImage(
                         model = accountImageUrl,
-                        contentDescription = "Profile Photo",
+                        contentDescription = "Foto de perfil",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(40.dp).clip(CircleShape),
                       )
@@ -197,8 +197,8 @@ fun SettingDialoge(
             )
             add(
               Material3SettingsItem(
-                title = { Text("Extensions") },
-                description = { Text("Manage third-party content plugins") },
+                title = { Text("Extensiones") },
+                description = { Text("Administra complementos de terceros") },
                 icon =
                   androidx.compose.ui.res.painterResource(echo.music.iad1tya.R.drawable.extension),
                 onClick = {
@@ -207,48 +207,17 @@ fun SettingDialoge(
                 },
               ),
             )
-            add(
-              Material3SettingsItem(
-                title = {
-                  Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Auralis Wrapped")
-                    Spacer(Modifier.width(8.dp))
-                    Surface(
-                      color = MaterialTheme.colorScheme.primaryContainer,
-                      shape = RoundedCornerShape(6.dp),
-                    ) {
-                      Text(
-                        text = "2026",
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        style =
-                          MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                          ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                      )
-                    }
-                  }
-                },
-                description = { Text("Your year in sound & personal music recap") },
-                icon = painterResource(R.drawable.ic_echo_wrapped),
-                onClick = {
-                  onDismissRequest()
-                  onNavigate("wrapped")
-                },
-              ),
-            )
           },
       )
 
       if (isLoggedIn) {
         Material3SettingsGroup(
-          title = "Preferences",
+          title = "Preferencias",
           compact = true,
           items =
             listOf(
               Material3SettingsItem(
-                title = { Text("Use Account for Browsing") },
+                title = { Text("Usar la cuenta para explorar") },
                 icon = painterResource(R.drawable.add_circle),
                 trailingContent = {
                   EchoSwitch(
@@ -266,7 +235,7 @@ fun SettingDialoge(
                 },
               ),
               Material3SettingsItem(
-                title = { Text("YouTube Music Sync") },
+                title = { Text("Sincronizar con YouTube Music") },
                 icon = painterResource(R.drawable.cached),
                 trailingContent = {
                   EchoSwitch(
@@ -297,7 +266,7 @@ fun SettingDialoge(
               },
             ),
             Material3SettingsItem(
-              title = { Text("About") },
+              title = { Text("Acerca de") },
               icon = painterResource(R.drawable.info),
               trailingContent = {
                 Text(
@@ -321,7 +290,7 @@ fun SettingDialoge(
         horizontalArrangement = Arrangement.Center,
       ) {
         Text(
-          text = "Just vibe to the music — the dev's got the rest handled.",
+          text = "Tú disfruta la música, de lo demás nos encargamos nosotros.",
           style = MaterialTheme.typography.bodySmall,
           color = onSecondaryColor,
           modifier = Modifier.padding(4.dp),
@@ -470,7 +439,7 @@ private fun DesktopReleaseBannerCard(
           }
           Spacer(Modifier.height(2.dp))
           Text(
-            text = "Echo Music for your desktop",
+            text = "Auralis Music en tu computadora",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -482,7 +451,7 @@ private fun DesktopReleaseBannerCard(
         ) {
           Icon(
             painter = painterResource(R.drawable.close),
-            contentDescription = "Dismiss",
+            contentDescription = "Descartar",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
           )

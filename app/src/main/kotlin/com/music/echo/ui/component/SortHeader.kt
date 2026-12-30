@@ -89,7 +89,7 @@ inline fun <reified T : Enum<T>> SortHeader(
     },
     trailingButton = {
       if (displayDescending) {
-        val description = "Toggle sort order"
+        val description = "Cambiar el orden"
         TooltipBox(
           positionProvider =
             TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
@@ -112,7 +112,7 @@ inline fun <reified T : Enum<T>> SortHeader(
               else null,
             modifier =
               Modifier.semantics {
-                stateDescription = if (sortDescending) "Descending" else "Ascending"
+                stateDescription = if (sortDescending) "Descendente" else "Ascendente"
                 contentDescription = description
               },
           ) {
@@ -142,8 +142,8 @@ inline fun <reified T : Enum<T>> SortHeader(
             ),
           modifier =
             Modifier.semantics {
-              stateDescription = if (menuExpanded) "Expanded" else "Collapsed"
-              contentDescription = "Show sort options"
+              stateDescription = if (menuExpanded) "Abierto" else "Cerrado"
+              contentDescription = "Ver opciones de orden"
             },
         ) {
           val rotation: Float by

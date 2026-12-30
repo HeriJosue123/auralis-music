@@ -57,10 +57,10 @@ fun DislikedSongsScreen(navController: NavController) {
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text("Disliked Songs", fontWeight = FontWeight.Bold) },
+        title = { Text("Canciones que no te gustan", fontWeight = FontWeight.Bold) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
           }
         },
       )
@@ -72,7 +72,7 @@ fun DislikedSongsScreen(navController: NavController) {
         modifier = Modifier.fillMaxSize().padding(padding),
       ) {
         Text(
-          text = "No disliked songs",
+          text = "No hay canciones marcadas",
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -86,8 +86,8 @@ fun DislikedSongsScreen(navController: NavController) {
           val entry = list[index]
           val parts = entry.split("||")
           val id = parts.getOrNull(0).orEmpty()
-          val title = parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "Unknown Song"
-          val artist = parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Unknown Artist"
+          val title = parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "Canción desconocida"
+          val artist = parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Artista desconocido"
           val thumbnailUrl = parts.getOrNull(3)?.takeIf { it.isNotBlank() }
 
           val shape =
@@ -172,7 +172,7 @@ fun DislikedSongsScreen(navController: NavController) {
                     }
                   },
                 ) {
-                  Text("Remove")
+                  Text("Quitar")
                 }
               },
             )

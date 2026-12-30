@@ -389,8 +389,8 @@ fun ArtistScreen(
 
                   Text(
                     text =
-                      if (isNothing) (artistName ?: "Unknown").uppercase()
-                      else (artistName ?: "Unknown"),
+                      if (isNothing) (artistName ?: "Desconocido").uppercase()
+                      else (artistName ?: "Desconocido"),
                     style =
                       if (isNothing) NothingTextStyles.displayHeader
                       else MaterialTheme.typography.headlineLarge,
@@ -581,7 +581,7 @@ fun ArtistScreen(
                           }
                           prefs[BlockedArtistsKey] = current - toRemove.toSet()
                         } else {
-                          val name = artistPage?.artist?.title ?: "Unknown Artist"
+                          val name = artistPage?.artist?.title ?: "Artista desconocido"
                           prefs[BlockedArtistsKey] = current + "${viewModel.artistId}||${name}"
                         }
                       }
@@ -637,7 +637,7 @@ fun ArtistScreen(
                             if (shuffledSongs.isNotEmpty()) {
                               playerConnection.playQueue(
                                 ListQueue(
-                                  title = libraryArtist?.artist?.name ?: "Unknown Artist",
+                                  title = libraryArtist?.artist?.name ?: "Artista desconocido",
                                   items = shuffledSongs.map { it.toMediaItem() },
                                 ),
                               )
@@ -649,7 +649,7 @@ fun ArtistScreen(
                       }
 
                       NothingPillButton(
-                        text = if (isBlocked) "Blocked" else "Block",
+                        text = if (isBlocked) "Bloqueado" else "Bloquear",
                         onClick = onToggleBlock,
                         primary = isBlocked,
                         modifier = Modifier.weight(1f),
@@ -762,7 +762,7 @@ fun ArtistScreen(
                             if (shuffledSongs.isNotEmpty()) {
                               playerConnection.playQueue(
                                 ListQueue(
-                                  title = libraryArtist?.artist?.name ?: "Unknown Artist",
+                                  title = libraryArtist?.artist?.name ?: "Artista desconocido",
                                   items = shuffledSongs.map { it.toMediaItem() },
                                 ),
                               )
@@ -801,7 +801,7 @@ fun ArtistScreen(
                         )
                         Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
                         Text(
-                          text = if (isBlocked) "Blocked" else "Block",
+                          text = if (isBlocked) "Bloqueado" else "Bloquear",
                           style = MaterialTheme.typography.labelMedium,
                           maxLines = 1,
                           overflow = TextOverflow.Ellipsis,
@@ -869,7 +869,7 @@ fun ArtistScreen(
                         } else {
                           playerConnection.playQueue(
                             ListQueue(
-                              title = libraryArtist?.artist?.name ?: "Unknown Artist",
+                              title = libraryArtist?.artist?.name ?: "Artista desconocido",
                               items = librarySongs.map { it.toMediaItem() },
                               startIndex = index,
                             ),
@@ -1135,7 +1135,7 @@ fun ArtistScreen(
             if (librarySongs.isNotEmpty()) {
               playerConnection.playQueue(
                 ListQueue(
-                  title = libraryArtist?.artist?.name ?: "Unknown Artist",
+                  title = libraryArtist?.artist?.name ?: "Artista desconocido",
                   items = librarySongs.map { it.toMediaItem() },
                 ),
               )
@@ -1207,7 +1207,7 @@ fun ArtistScreen(
         ) {
           Icon(
             painter = painterResource(R.drawable.play),
-            contentDescription = "Play All",
+            contentDescription = "Reproducir todo",
             modifier = Modifier.size(32.dp),
           )
         }
@@ -1273,7 +1273,7 @@ fun ArtistScreen(
         onClick = {
           viewModel.artistPage?.artist?.shareLink?.let { link ->
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("Artist Link", link)
+            val clip = ClipData.newPlainText("Enlace del artista", link)
             clipboard.setPrimaryClip(clip)
             Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show()
           }

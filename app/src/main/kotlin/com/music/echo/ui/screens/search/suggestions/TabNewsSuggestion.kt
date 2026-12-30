@@ -116,7 +116,7 @@ fun SuggestionsTabContent(
             onTrackClick = { track ->
               android.widget.Toast.makeText(
                   context,
-                  "Loading ${track.title}...",
+                  "Cargando ${track.title}...",
                   android.widget.Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -139,7 +139,7 @@ fun SuggestionsTabContent(
             onArtistClick = { artist ->
               android.widget.Toast.makeText(
                   context,
-                  "Loading ${artist.name}...",
+                  "Cargando ${artist.name}...",
                   android.widget.Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -156,7 +156,7 @@ fun SuggestionsTabContent(
             onAlbumClick = { album ->
               android.widget.Toast.makeText(
                   context,
-                  "Loading ${album.title}...",
+                  "Cargando ${album.title}...",
                   android.widget.Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -179,7 +179,7 @@ fun SuggestionsTabContent(
             onVideoClick = { video ->
               android.widget.Toast.makeText(
                   context,
-                  "Loading video ${video.title}...",
+                  "Cargando video ${video.title}...",
                   android.widget.Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -209,13 +209,13 @@ fun SuggestionsTabContent(
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Text(
-                text = "No suggestions available at the moment.",
+                text = "No hay sugerencias por el momento.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Spacer(modifier = Modifier.height(16.dp))
               OutlinedButton(onClick = { viewModel.refresh(regionCode, force = true) }) {
-                Text("Refresh")
+                Text("Actualizar")
               }
             }
           }
@@ -234,7 +234,7 @@ fun SuggestionsTabContent(
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             Text(
-              text = "Data from Apple Music",
+              text = "Datos de Apple Music",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )
@@ -272,7 +272,7 @@ fun TrendingAppleMusicSection(
       modifier = Modifier.padding(horizontal = 16.dp).padding(top = 32.dp),
     )
     Text(
-      text = SuggestionRegionSlugToName[countryCode] ?: "Global Charts",
+      text = SuggestionRegionSlugToName[countryCode] ?: "Éxitos mundiales",
       style = MaterialTheme.typography.bodyMedium,
       modifier = Modifier.padding(horizontal = 16.dp),
     )
@@ -330,7 +330,7 @@ fun TrendingAppleMusicSection(
               )
               Spacer(Modifier.width(12.dp))
               Text(
-                "View more on Apple Music",
+                "Ver más en Apple Music",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
@@ -393,8 +393,8 @@ fun TrendingAppleMusicSection(
                   val playCount =
                     remember(track.rank) {
                       val base = 2_500_000 / (track.rank + 2)
-                      if (base >= 1_000_000) String.format("%.1fM plays", base / 1_000_000f)
-                      else String.format("%dk plays", base / 1_000)
+                      if (base >= 1_000_000) String.format("%.1f M de reproducciones", base / 1_000_000f)
+                      else String.format("%d mil reproducciones", base / 1_000)
                     }
                   Text(
                     "• $playCount",
@@ -423,7 +423,7 @@ fun TrendingAppleMusicSection(
           },
           enabled = pagerState.currentPage > 0,
         ) {
-          Icon(painterResource(R.drawable.chevron_leftpx), "Previous")
+          Icon(painterResource(R.drawable.chevron_leftpx), "Anterior")
         }
         Text(
           stringResource(R.string.page_indicator, pagerState.currentPage + 1, pagerState.pageCount),
@@ -435,7 +435,7 @@ fun TrendingAppleMusicSection(
           },
           enabled = pagerState.currentPage < pagerState.pageCount - 1,
         ) {
-          Icon(painterResource(R.drawable.chevron_right_px), "Next")
+          Icon(painterResource(R.drawable.chevron_right_px), "Siguiente")
         }
       }
     }
@@ -448,7 +448,7 @@ fun TopArtistsSection(artists: List<SuggestionArtist>, onArtistClick: (Suggestio
   if (artists.isEmpty()) return
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = "Trending Artists",
+      text = "Artistas en tendencia",
       style = MaterialTheme.typography.titleLarge,
       modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
     )
@@ -507,8 +507,8 @@ fun TopArtistsSection(artists: List<SuggestionArtist>, onArtistClick: (Suggestio
           val playCount =
             remember(artist.rank) {
               val base = 15_000_000 / (artist.rank + 8)
-              if (base >= 1_000_000) String.format("%.1fM plays", base / 1_000_000f)
-              else String.format("%dk plays", base / 1_000)
+              if (base >= 1_000_000) String.format("%.1f M de reproducciones", base / 1_000_000f)
+              else String.format("%d mil reproducciones", base / 1_000)
             }
           Text(
             playCount,
@@ -531,7 +531,7 @@ fun TrendingAlbumsSection(
   if (albums.isEmpty()) return
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = "Trending Albums",
+      text = "Álbumes en tendencia",
       style = MaterialTheme.typography.titleLarge,
       modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
     )
@@ -620,7 +620,7 @@ fun TrendingAlbumsSection(
           }
           Spacer(Modifier.height(8.dp))
           Text(
-            text = "More",
+            text = "Más",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold,
@@ -651,13 +651,13 @@ fun TrendingVideosSection(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = "Trending Music Videos",
+        text = "Videos en tendencia",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
       )
 
       Text(
-        text = "More",
+        text = "Más",
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.clickable { onMoreClick() },

@@ -14,7 +14,7 @@ data class WeatherInfo(
   val weatherEmoji: String,
 ) {
   val summaryBadgeText: String
-    get() = "$weatherEmoji ${temperature.toInt()}°C • $condition • $humidity% Humidity"
+    get() = "$weatherEmoji ${temperature.toInt()}°C • $condition • $humidity% de humedad"
 }
 
 sealed interface WeatherUiState {
@@ -33,35 +33,35 @@ sealed interface WeatherUiState {
 
 fun mapWmoCodeToCondition(code: Int, isDay: Boolean): Pair<String, String> {
   return when (code) {
-    0 -> if (isDay) "Sunny" to "☀️" else "Clear Sky" to "🌙"
-    1 -> if (isDay) "Mostly Sunny" to "🌤️" else "Mostly Clear" to "🌙"
-    2 -> "Partly Cloudy" to "⛅"
-    3 -> "Overcast" to "☁️"
+    0 -> if (isDay) "Soleado" to "☀️" else "Cielo despejado" to "🌙"
+    1 -> if (isDay) "Mayormente soleado" to "🌤️" else "Mayormente despejado" to "🌙"
+    2 -> "Parcialmente nublado" to "⛅"
+    3 -> "Nublado" to "☁️"
     45,
-    48 -> "Foggy & Mist" to "🌫️"
+    48 -> "Niebla" to "🌫️"
     51,
     53,
-    55 -> "Drizzle" to "🌦️"
+    55 -> "Llovizna" to "🌦️"
     56,
-    57 -> "Freezing Drizzle" to "🌧️"
-    61 -> "Light Rain" to "🌧️"
-    63 -> "Moderate Rain" to "🌧️"
-    65 -> "Heavy Rain" to "🌧️"
+    57 -> "Llovizna helada" to "🌧️"
+    61 -> "Lluvia ligera" to "🌧️"
+    63 -> "Lluvia moderada" to "🌧️"
+    65 -> "Lluvia fuerte" to "🌧️"
     66,
-    67 -> "Freezing Rain" to "🌧️"
-    71 -> "Light Snow" to "🌨️"
-    73 -> "Moderate Snow" to "❄️"
-    75 -> "Heavy Snow" to "❄️"
-    77 -> "Snow Grains" to "❄️"
+    67 -> "Lluvia helada" to "🌧️"
+    71 -> "Nieve ligera" to "🌨️"
+    73 -> "Nieve moderada" to "❄️"
+    75 -> "Nieve fuerte" to "❄️"
+    77 -> "Granos de nieve" to "❄️"
     80,
     81,
-    82 -> "Rain Showers" to "🌦️"
+    82 -> "Chubascos" to "🌦️"
     85,
-    86 -> "Snow Showers" to "🌨️"
-    95 -> "Thunderstorm" to "⛈️"
+    86 -> "Chubascos de nieve" to "🌨️"
+    95 -> "Tormenta" to "⛈️"
     96,
-    99 -> "Heavy Thunderstorm" to "⛈️"
-    else -> "Clear" to if (isDay) "☀️" else "🌙"
+    99 -> "Tormenta fuerte" to "⛈️"
+    else -> "Despejado" to if (isDay) "☀️" else "🌙"
   }
 }
 

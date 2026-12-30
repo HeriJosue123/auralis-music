@@ -309,7 +309,7 @@ fun CachePlaylistScreen(
                     } else {
                       playerConnection.playQueue(
                         ListQueue(
-                          title = "Cache Songs",
+                          title = "Canciones en caché",
                           items = cachedSongs.map { it.toMediaItem() },
                           startIndex = cachedSongs.indexOfFirst { it.id == song.id },
                         ),
@@ -664,7 +664,7 @@ private fun CachePlaylistHeader(
         val trackCountText =
           context.resources.getQuantityString(R.plurals.n_song, songs.size, songs.size)
         "$name is your local collection of cached tracks, featuring $trackCountText.${
-                if (cacheLength > 0) " Combined duration is ${makeTimeString(cacheLength * 1000L)}." else ""
+                if (cacheLength > 0) " Duración total: ${makeTimeString(cacheLength * 1000L)}." else ""
             } These songs are stored on your device for quick access."
       }
 

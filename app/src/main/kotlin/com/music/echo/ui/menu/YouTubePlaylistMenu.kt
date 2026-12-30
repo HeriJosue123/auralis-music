@@ -129,7 +129,7 @@ fun YouTubePlaylistMenu(
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
       title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      text = { androidx.compose.material3.Text("¿Quieres exportarla otra vez?") },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -156,7 +156,7 @@ fun YouTubePlaylistMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text("Sí")
         }
       },
       dismissButton = {
@@ -529,7 +529,7 @@ fun YouTubePlaylistMenu(
             ),
             Material3MenuItemData(
               title = {
-                Text(text = if (isPinned) "Unpin from Speed dial" else "Pin to Speed dial")
+                Text(text = if (isPinned) "Quitar del acceso rápido" else "Fijar en acceso rápido")
               },
               icon = {
                 Icon(

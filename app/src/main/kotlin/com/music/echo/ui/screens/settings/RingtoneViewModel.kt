@@ -61,7 +61,7 @@ class RingtoneViewModel : ViewModel() {
       it.copy(
         showProgress = true,
         progress = 0f,
-        statusMessage = "Starting...",
+        statusMessage = "Iniciando...",
         isComplete = false,
         isSuccess = false,
         ringtoneUri = null,

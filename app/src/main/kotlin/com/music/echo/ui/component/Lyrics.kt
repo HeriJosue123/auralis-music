@@ -903,7 +903,7 @@ fun Lyrics(
             Text(
               text =
                 if (isNothing) "LYRICS // ${lyricsEntity?.provider?.uppercase()}"
-                else "Lyrics from ${lyricsEntity?.provider}",
+                else "Letra de ${lyricsEntity?.provider}",
               style =
                 if (isNothing) NothingTextStyles.monoBadge else MaterialTheme.typography.labelSmall,
               fontSize = if (isNothing) 11.sp else 12.sp,
@@ -1436,7 +1436,7 @@ fun Lyrics(
               Spacer(modifier = Modifier.height(14.dp))
 
               Text(
-                text = "Aspect Ratio",
+                text = "Proporción",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -1456,7 +1456,7 @@ fun Lyrics(
               }
 
               Text(
-                text = "Alignment & Text",
+                text = "Alineación y texto",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -1470,9 +1470,9 @@ fun Lyrics(
                     .padding(bottom = 12.dp),
               ) {
                 listOf(
-                    LyricsPosition.LEFT to "Left",
-                    LyricsPosition.CENTER to "Center",
-                    LyricsPosition.RIGHT to "Right",
+                    LyricsPosition.LEFT to "Izquierda",
+                    LyricsPosition.CENTER to "Centro",
+                    LyricsPosition.RIGHT to "Derecha",
                   )
                   .forEach { (pos, label) ->
                     androidx.compose.material3.FilterChip(
@@ -1482,9 +1482,9 @@ fun Lyrics(
                     )
                   }
                 listOf(
-                    0.82f to "Small",
-                    1.0f to "Medium",
-                    1.22f to "Large",
+                    0.82f to "Pequeño",
+                    1.0f to "Mediano",
+                    1.22f to "Grande",
                   )
                   .forEach { (scale, label) ->
                     androidx.compose.material3.FilterChip(
@@ -1496,12 +1496,12 @@ fun Lyrics(
                 androidx.compose.material3.FilterChip(
                   selected = previewExtraBold,
                   onClick = { previewExtraBold = !previewExtraBold },
-                  label = { Text("ExtraBold") },
+                  label = { Text("Extra negrita") },
                 )
               }
 
               Text(
-                text = "Card Elements",
+                text = "Elementos de la tarjeta",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -1517,17 +1517,17 @@ fun Lyrics(
                 androidx.compose.material3.FilterChip(
                   selected = previewShowCoverArt,
                   onClick = { previewShowCoverArt = !previewShowCoverArt },
-                  label = { Text("Album Art") },
+                  label = { Text("Portada") },
                 )
                 androidx.compose.material3.FilterChip(
                   selected = previewShowBranding,
                   onClick = { previewShowBranding = !previewShowBranding },
-                  label = { Text("Branding") },
+                  label = { Text("Marca") },
                 )
                 androidx.compose.material3.FilterChip(
                   selected = previewRoundedCorners,
                   onClick = { previewRoundedCorners = !previewRoundedCorners },
-                  label = { Text("Rounded") },
+                  label = { Text("Redondeado") },
                 )
               }
 
@@ -1709,7 +1709,7 @@ fun Lyrics(
                         ComposeToImage.saveBitmapAsFile(context, image, filename)
                         Toast.makeText(
                             context,
-                            "Saved to Pictures/echomusic",
+                            "Guardado en Imágenes/Auralis",
                             Toast.LENGTH_SHORT,
                           )
                           .show()

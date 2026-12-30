@@ -747,7 +747,7 @@ private fun TopPlaylistHeader(
         )
         ExpandableText(
           text =
-            "$name is a playlist featuring your ${songs.size} most played tracks. Keep listening to discover how your top songs evolve over time.",
+            "$name reúne tus ${songs.size} canciones más escuchadas. Sigue escuchando y mira cómo cambia con el tiempo.",
           collapsedMaxLines = 3,
         )
       }

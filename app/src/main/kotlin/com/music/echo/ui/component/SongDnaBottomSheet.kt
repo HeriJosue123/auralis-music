@@ -177,7 +177,7 @@ fun SongDnaBottomSheet(
           artistBio = artistBio,
           artistListenersOrSubs = artistListeners,
           songStory = wikiSong?.extract,
-          songStoryTitle = wikiSong?.title ?: "About the Song",
+          songStoryTitle = wikiSong?.title ?: "Sobre la canción",
         )
     }
   }
@@ -216,7 +216,7 @@ fun SongDnaBottomSheet(
           }
           Spacer(Modifier.width(10.dp))
           Text(
-            text = "Song DNA",
+            text = "ADN de la canción",
             style =
               MaterialTheme.typography.titleLarge.copy(
                 fontWeight = FontWeight.Bold,
@@ -233,7 +233,7 @@ fun SongDnaBottomSheet(
         ) {
           Icon(
             imageVector = Icons.Default.Close,
-            contentDescription = "Close",
+            contentDescription = "Cerrar",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
           )
@@ -309,7 +309,7 @@ fun SongDnaBottomSheet(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
-                text = "ABOUT THE ARTIST",
+                text = "SOBRE EL ARTISTA",
                 style =
                   MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
@@ -334,7 +334,7 @@ fun SongDnaBottomSheet(
                   modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                 ) {
                   Text(
-                    text = dnaState.artistName ?: "Artist",
+                    text = dnaState.artistName ?: "Artista",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -370,7 +370,7 @@ fun SongDnaBottomSheet(
                       modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {
                       Text(
-                        text = "View Artist",
+                        text = "Ver artista",
                         style =
                           MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
@@ -405,7 +405,7 @@ fun SongDnaBottomSheet(
                 if (bioText.length > 200) {
                   Spacer(Modifier.height(6.dp))
                   Text(
-                    text = if (expandedBio) "Show less" else "Read more",
+                    text = if (expandedBio) "Ver menos" else "Leer más",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { expandedBio = !expandedBio },
@@ -413,13 +413,13 @@ fun SongDnaBottomSheet(
                 }
               } else if (dnaState.isLoading) {
                 Text(
-                  text = "Loading artist insights...",
+                  text = "Cargando información del artista...",
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
               } else {
                 Text(
-                  text = "Biography is not available for this artist yet.",
+                  text = "Aún no hay biografía de este artista.",
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
@@ -450,18 +450,18 @@ fun SongDnaBottomSheet(
 
               // Performed By
               CreditRow(
-                role = "Performed by",
+                role = "Interpretada por",
                 names = dnaState.performers.ifEmpty { listOfNotNull(dnaState.artistName) },
-                badge = "Artist",
+                badge = "Artista",
               )
 
               // Written By
               if (dnaState.songwriters.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 CreditRow(
-                  role = "Written by",
+                  role = "Escrita por",
                   names = dnaState.songwriters,
-                  badge = "Composer / Lyricist",
+                  badge = "Compositor / Letrista",
                 )
               }
 
@@ -469,9 +469,9 @@ fun SongDnaBottomSheet(
               if (dnaState.producers.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 CreditRow(
-                  role = "Produced by",
+                  role = "Producida por",
                   names = dnaState.producers,
-                  badge = "Producer",
+                  badge = "Productor",
                 )
               }
 
@@ -479,9 +479,9 @@ fun SongDnaBottomSheet(
               if (!dnaState.recordLabel.isNullOrBlank()) {
                 Spacer(Modifier.height(12.dp))
                 CreditRow(
-                  role = "Source",
+                  role = "Fuente",
                   names = listOf(dnaState.recordLabel.orEmpty()),
-                  badge = "Record Label",
+                  badge = "Discográfica",
                 )
               }
             }
@@ -499,7 +499,7 @@ fun SongDnaBottomSheet(
             ) {
               Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                  text = "BEHIND THE MUSIC",
+                  text = "DETRÁS DE LA MÚSICA",
                   style =
                     MaterialTheme.typography.labelSmall.copy(
                       fontWeight = FontWeight.Bold,

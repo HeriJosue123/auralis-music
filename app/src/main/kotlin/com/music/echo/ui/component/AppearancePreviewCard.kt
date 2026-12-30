@@ -213,7 +213,7 @@ fun FullPlayerPreview(
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
-              text = "Song",
+              text = "Canción",
               style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
               color = colorScheme.onSurface,
             )
@@ -729,7 +729,7 @@ fun PlayerBackgroundStyleModal(
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-          text = "${availableStyles.size} styles available • Scroll to explore",
+          text = "${availableStyles.size} estilos disponibles • Desliza para verlos",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -866,7 +866,7 @@ fun PlayerBackgroundStyleModal(
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
-              text = "Scroll for more",
+              text = "Desliza para ver más",
               style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
               fontWeight = FontWeight.Medium,
               color = MaterialTheme.colorScheme.onSurface,
@@ -920,7 +920,7 @@ fun PlayerButtonsStyleModal(
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-          text = "${availableStyles.size} button styles available",
+          text = "${availableStyles.size} estilos de botón disponibles",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1057,7 +1057,7 @@ fun PlayerButtonsStyleModal(
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
-              text = "Scroll for more",
+              text = "Desliza para ver más",
               style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
               fontWeight = FontWeight.Medium,
               color = MaterialTheme.colorScheme.onSurface,
@@ -1104,7 +1104,7 @@ fun MiniPlayerBackgroundStyleModal(
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-          text = "${availableStyles.size} styles available • Scroll to explore",
+          text = "${availableStyles.size} estilos disponibles • Desliza para verlos",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1205,7 +1205,7 @@ fun MiniPlayerBackgroundStyleModal(
                       Spacer(Modifier.width(4.dp))
                     }
                     Text(
-                      text = if (isSelected) "Selected" else "Select",
+                      text = if (isSelected) "Seleccionado" else "Seleccionar",
                       style = MaterialTheme.typography.labelSmall,
                       fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     )
@@ -1237,7 +1237,7 @@ fun MiniPlayerBackgroundStyleModal(
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
-              text = "Scroll for more",
+              text = "Desliza para ver más",
               style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
               fontWeight = FontWeight.Medium,
               color = MaterialTheme.colorScheme.onSurface,

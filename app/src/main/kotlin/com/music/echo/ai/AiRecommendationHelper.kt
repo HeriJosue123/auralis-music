@@ -34,20 +34,23 @@ object AiRecommendationHelper {
       .writeTimeout(30, TimeUnit.SECONDS)
       .build()
 
-  private const val PLAYLIST_NAME = "From your taste by Echo Music"
+  const val PLAYLIST_NAME = "Según tus gustos, por Auralis Music"
+
+  /** Name used before the Auralis one; an existing playlist keeps being updated. */
+  const val OLD_PLAYLIST_NAME = "From your taste by Echo Music"
 
   suspend fun generateRecommendations(context: Context, onLog: (suspend (String) -> Unit)? = null) =
     withContext(Dispatchers.IO) {
       val database = InternalDatabase.newInstance(context)
       try {
-        onLog?.invoke("Analyzing your listening history...")
+        onLog?.invoke("Analizando lo que escuchas...")
         // 1. Gather User Taste
         val topSongs: List<Song> = database.topSongs(20).firstOrNull() ?: emptyList()
         val likedSongs: List<Song> =
           database.likedSongsByPlayTimeAsc().firstOrNull()?.take(20) ?: emptyList()
 
         if (topSongs.isEmpty() && likedSongs.isEmpty()) {
-          onLog?.invoke("Not enough listening history found.")
+          onLog?.invoke("Aún no hay suficiente historial.")
           return@withContext // Not enough data
         }
 
@@ -78,7 +81,7 @@ object AiRecommendationHelper {
             .trimIndent()
 
         // 2. Query AI Provider
-        onLog?.invoke("Connecting to AI Provider...")
+        onLog?.invoke("Conectando con el proveedor de IA...")
         val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
         val jsonOutput =
           if (aiProvider == "Puter") {
@@ -94,12 +97,12 @@ object AiRecommendationHelper {
             val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
 
             if (apiKey.isEmpty()) {
-              onLog?.invoke("API Key is missing.")
+              onLog?.invoke("Falta la clave de API.")
               return@withContext
             }
 
             if (!echo.music.iad1tya.api.OpenRouterService.isUrlSafe(baseUrl)) {
-              onLog?.invoke("Restricted or unsafe AI endpoint destination.")
+              onLog?.invoke("Dirección de IA restringida o no segura.")
               return@withContext
             }
 
@@ -131,7 +134,7 @@ object AiRecommendationHelper {
 
             client.newCall(request).execute().use { response ->
               if (!response.isSuccessful) {
-                onLog?.invoke("AI Request failed: ${response.code}")
+                onLog?.invoke("Falló la solicitud a la IA: ${response.code}")
                 return@withContext
               }
 
@@ -147,25 +150,25 @@ object AiRecommendationHelper {
 
         val jsonArray =
           try {
-            onLog?.invoke("Parsing AI response...")
+            onLog?.invoke("Leyendo la respuesta de la IA...")
             JSONArray(cleanJsonStr)
           } catch (e: Exception) {
             e.printStackTrace()
-            onLog?.invoke("Failed to parse AI output.")
+            onLog?.invoke("No se pudo leer la respuesta de la IA.")
             return@withContext
           }
 
         // 3. Resolve with InnerTube and Save
         val resolvedSongs = mutableListOf<SongItem>()
         val totalSongs = jsonArray.length()
-        onLog?.invoke("Found $totalSongs songs. Searching InnerTube...")
+        onLog?.invoke("Se encontraron $totalSongs canciones. Buscando...")
 
         for (i in 0 until totalSongs) {
           val item = jsonArray.optJSONObject(i) ?: continue
           val title = item.optString("title")
           val artist = item.optString("artist")
           if (title.isNotEmpty()) {
-            onLog?.invoke("Searching [${i + 1}/$totalSongs]: $title - $artist")
+            onLog?.invoke("Buscando [${i + 1}/$totalSongs]: $title - $artist")
             val searchQuery = "$title $artist"
             val result = YouTube.search(searchQuery, YouTube.SearchFilter.FILTER_SONG).getOrNull()
             val topResult = result?.items?.firstOrNull() as? SongItem
@@ -176,18 +179,29 @@ object AiRecommendationHelper {
         }
 
         if (resolvedSongs.isEmpty()) {
-          onLog?.invoke("Failed to find any of the suggested songs.")
+          onLog?.invoke("No se encontró ninguna de las canciones sugeridas.")
           return@withContext
         }
 
         // 4. Update Playlist
-        onLog?.invoke("Updating playlist...")
+        onLog?.invoke("Actualizando lista...")
         var playlist =
           database
             .searchPlaylists(PLAYLIST_NAME)
             .firstOrNull()
             ?.find { it.playlist.name == PLAYLIST_NAME }
             ?.playlist
+        if (playlist == null) {
+          // Playlist created under the previous name: keep it and rename it.
+          playlist =
+            database
+              .searchPlaylists(OLD_PLAYLIST_NAME)
+              .firstOrNull()
+              ?.find { it.playlist.name == OLD_PLAYLIST_NAME }
+              ?.playlist
+              ?.copy(name = PLAYLIST_NAME)
+              ?.also { database.update(it) }
+        }
         if (playlist == null) {
           playlist =
             PlaylistEntity(
@@ -221,7 +235,7 @@ object AiRecommendationHelper {
           "Playlist Generation",
           "Generated daily AI recommendations playlist with ${resolvedSongs.size} songs.",
         )
-        onLog?.invoke("Done!")
+        onLog?.invoke("¡Listo!")
       } finally {
         // Each AI run builds its own Room instance; leaving it open leaks the connection,
         // its WAL and its query threads until the process dies.

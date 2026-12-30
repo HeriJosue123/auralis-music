@@ -72,7 +72,7 @@ constructor(
   private val _isGenerating = MutableStateFlow(false)
   val isGenerating: StateFlow<Boolean> = _isGenerating.asStateFlow()
 
-  private val _generationLog = MutableStateFlow("Initializing...")
+  private val _generationLog = MutableStateFlow("Iniciando...")
   val generationLog: StateFlow<String> = _generationLog.asStateFlow()
 
   private val _errorLog = MutableStateFlow<String?>(null)
@@ -103,7 +103,7 @@ constructor(
       isTasteGenerating = false
     }
     _isGenerating.value = false
-    _generationLog.value = "Initializing..."
+    _generationLog.value = "Iniciando..."
     _errorLog.value = null
     _prompt.value = ""
     _weatherEnabled.value = false
@@ -162,13 +162,13 @@ constructor(
             _weatherUiState.value =
               WeatherUiState.Error(
                 message =
-                  error.localizedMessage ?: "Failed to fetch weather data. Check your connection.",
+                  error.localizedMessage ?: "No se pudo consultar el clima. Revisa tu conexión.",
               )
           },
         )
       } else {
         _weatherUiState.value =
-          WeatherUiState.Error(message = "Could not determine location from GPS or IP location.")
+          WeatherUiState.Error(message = "No se pudo obtener tu ubicación.")
       }
     }
   }
@@ -198,7 +198,7 @@ constructor(
 
       if (playlistId != null) {
         _isGenerating.value = false
-        _generationLog.value = "Initializing..."
+        _generationLog.value = "Iniciando..."
         onPlaylistCreated(playlistId)
       } else {
         _isGenerating.value = false
@@ -212,7 +212,7 @@ constructor(
     isTasteGenerating = true
     _isGenerating.value = true
     _errorLog.value = null
-    val startMsg = "Analyzing local listening momentum..."
+    val startMsg = "Analizando lo que escuchas..."
     _generationLog.value = startMsg
     generationStatus.start(startMsg)
 
@@ -231,7 +231,7 @@ constructor(
           onFailure = { error ->
             isTasteGenerating = false
             _isGenerating.value = false
-            val message = error.message.orEmpty().ifBlank { "Failed to generate taste mix" }
+            val message = error.message.orEmpty().ifBlank { "No se pudo generar el mix" }
             _errorLog.value = message
             generationStatus.fail(message)
           },
@@ -240,7 +240,7 @@ constructor(
         if (e is kotlinx.coroutines.CancellationException) throw e
         isTasteGenerating = false
         _isGenerating.value = false
-        val message = e.message ?: "Failed to generate playlist"
+        val message = e.message ?: "No se pudo generar la lista"
         _errorLog.value = message
         generationStatus.fail(message)
       }

@@ -135,7 +135,7 @@ fun LoginScreen(navController: NavController) {
 
           android.widget.Toast.makeText(
               context,
-              "Logged in as ${it.name}",
+              "Sesión iniciada como ${it.name}",
               android.widget.Toast.LENGTH_SHORT,
             )
             .show()

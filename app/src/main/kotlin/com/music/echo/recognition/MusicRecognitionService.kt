@@ -39,7 +39,7 @@ object MusicRecognitionService {
   suspend fun recognize(context: Context): RecognitionStatus =
     withContext(Dispatchers.IO) {
       if (!hasRecordPermission(context)) {
-        return@withContext RecognitionStatus.Error("Microphone permission not granted")
+        return@withContext RecognitionStatus.Error("Falta el permiso del micrófono")
       }
 
       _recognitionStatus.value = RecognitionStatus.Listening
@@ -96,10 +96,10 @@ object MusicRecognitionService {
             _recognitionStatus.value = RecognitionStatus.Success(recognitionResult)
           },
           onFailure = { error ->
-            val message = error.message ?: "Unknown error"
+            val message = error.message ?: "Error desconocido"
             _recognitionStatus.value =
               if (message.contains("No match", ignoreCase = true)) {
-                RecognitionStatus.NoMatch("No matches found. Try again with clearer audio.")
+                RecognitionStatus.NoMatch("No se encontró la canción. Prueba con un audio más claro.")
               } else {
                 RecognitionStatus.Error(message)
               }
@@ -108,7 +108,7 @@ object MusicRecognitionService {
 
         _recognitionStatus.value
       } catch (e: Exception) {
-        _recognitionStatus.value = RecognitionStatus.Error(e.message ?: "Recognition failed")
+        _recognitionStatus.value = RecognitionStatus.Error(e.message ?: "No se pudo reconocer")
         _recognitionStatus.value
       }
     }

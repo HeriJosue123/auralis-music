@@ -75,7 +75,7 @@ constructor(
                 _uiState.value = GenerateUiState.AllExcluded
               } else {
                 _uiState.value =
-                  GenerateUiState.Error(message.ifBlank { "Failed to generate playlist" })
+                  GenerateUiState.Error(message.ifBlank { "No se pudo generar la lista" })
               }
             }
             is GenerationState.Idle -> {
@@ -95,7 +95,7 @@ constructor(
     generationJob?.cancel()
     generationJob = viewModelScope.launch {
       try {
-        val initialMsg = "Analyzing listening momentum..."
+        val initialMsg = "Analizando lo que escuchas..."
         _uiState.value = GenerateUiState.Generating(initialMsg)
         generationStatus?.start(initialMsg)
 
@@ -113,7 +113,7 @@ constructor(
               _uiState.value = GenerateUiState.AllExcluded
             } else {
               _uiState.value =
-                GenerateUiState.Error(message.ifBlank { "Failed to generate playlist" })
+                GenerateUiState.Error(message.ifBlank { "No se pudo generar la lista" })
             }
             generationStatus?.fail(message)
           },
@@ -121,7 +121,7 @@ constructor(
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
       } catch (e: Exception) {
-        val msg = e.message ?: "Unexpected error"
+        val msg = e.message ?: "Error inesperado"
         _uiState.value = GenerateUiState.Error(msg)
         generationStatus?.fail(msg)
       }

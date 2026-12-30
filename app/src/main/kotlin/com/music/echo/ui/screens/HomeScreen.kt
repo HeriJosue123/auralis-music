@@ -854,7 +854,7 @@ fun HomeScreen(
               homePage
                 ?.chips
                 ?.filter {
-                  !it.title.equals("Uploaded", ignoreCase = true) &&
+                  !it.title.equals("Subidas", ignoreCase = true) &&
                     !it.title.contains("podcast", ignoreCase = true)
                 }
                 ?.map { it to it.title } ?: emptyList(),

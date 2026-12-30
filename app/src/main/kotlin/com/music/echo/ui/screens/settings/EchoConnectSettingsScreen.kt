@@ -140,7 +140,7 @@ fun EchoConnectSettingsScreen(
             )
             Text(
               text =
-                "Auto-syncs Google account, local & Spotify playlists, podcasts, and playback every 5 minutes.",
+                "Sincroniza cada 5 minutos la cuenta de Google, las listas locales y de Spotify, los podcasts y la reproducción.",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -172,14 +172,14 @@ fun EchoConnectSettingsScreen(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = "Pair with ${session.peer.name}",
+                text = "Vincular con ${session.peer.name}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
               )
-              TextButton(onClick = { lanManager.cancelPairing() }) { Text("Cancel") }
+              TextButton(onClick = { lanManager.cancelPairing() }) { Text("Cancelar") }
             }
             Text(
-              text = "Enter this code in the popup on ${session.peer.name}:",
+              text = "Escribe este código en la ventana de ${session.peer.name}:",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -201,7 +201,7 @@ fun EchoConnectSettingsScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-              text = "Refreshes in ${session.secondsLeft}s",
+              text = "Se renueva en ${session.secondsLeft} s",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -235,16 +235,16 @@ fun EchoConnectSettingsScreen(
               )
               Column(modifier = Modifier.weight(1f)) {
                 Text(
-                  text = pairedPeerName ?: "Paired Desktop",
+                  text = pairedPeerName ?: "Computadora vinculada",
                   style = MaterialTheme.typography.titleSmall,
                   fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                   text =
                     when {
-                      isLive -> "Playing / Controlling remotely"
-                      onlinePeer != null -> "Bound • Online on Wi-Fi"
-                      else -> "Bound • Waiting for Wi-Fi"
+                      isLive -> "Reproduciendo o controlando a distancia"
+                      onlinePeer != null -> "Vinculada • En línea por Wi-Fi"
+                      else -> "Vinculada • Esperando Wi-Fi"
                     },
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,7 +265,7 @@ fun EchoConnectSettingsScreen(
                   modifier = Modifier.weight(1f),
                 ) {
                   Text(
-                    if (isLive) "Disconnect" else "Play on ${onlinePeer.name}",
+                    if (isLive) "Desconectar" else "Reproducir en ${onlinePeer.name}",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                   )
@@ -274,7 +274,7 @@ fun EchoConnectSettingsScreen(
                   onClick = { lanManager.continueFromPeer(onlinePeer) },
                   modifier = Modifier.weight(1f),
                 ) {
-                  Text("Move to Phone", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                  Text("Pasar al teléfono", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
             }
@@ -291,7 +291,7 @@ fun EchoConnectSettingsScreen(
                 if (syncBusy) {
                   CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                   Spacer(Modifier.width(8.dp))
-                  Text("Syncing...")
+                  Text("Sincronizando...")
                 } else {
                   Icon(
                     Icons.Filled.Sync,
@@ -299,14 +299,14 @@ fun EchoConnectSettingsScreen(
                     modifier = Modifier.size(18.dp),
                   )
                   Spacer(Modifier.width(6.dp))
-                  Text("Force Sync")
+                  Text("Sincronizar ahora")
                 }
               }
               OutlinedButton(
                 onClick = { lanManager.unpair(onlinePeer) },
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Unpair")
+                Text("Desvincular")
               }
             }
           }
@@ -315,14 +315,14 @@ fun EchoConnectSettingsScreen(
 
       // Available Devices using native Material3SettingsGroup
       Material3SettingsGroup(
-        title = "Available Devices",
+        title = "Dispositivos disponibles",
         items =
           if (peers.isEmpty()) {
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.ic_echo_connect),
-                title = { Text("Searching Wi-Fi...") },
-                description = { Text("Open the desktop app on the same Wi-Fi") },
+                title = { Text("Buscando en la red Wi-Fi...") },
+                description = { Text("Abre la app de escritorio en la misma red Wi-Fi") },
                 onClick = {},
               ),
             )
@@ -345,7 +345,7 @@ fun EchoConnectSettingsScreen(
                 title = { Text(peer.name) },
                 description = {
                   Text(
-                    if (isPaired) "Bound • ${peer.host}" else "Tap to pair • ${peer.host}",
+                    if (isPaired) "Vinculado • ${peer.host}" else "Toca para vincular • ${peer.host}",
                   )
                 },
                 onClick = {
@@ -369,20 +369,20 @@ fun EchoConnectSettingsScreen(
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Text(
-            text = "Sync Details",
+            text = "Detalles de la sincronización",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
           )
           val lastText =
             if (syncDetails.lastSyncAtMs > 0L) timeFmt.format(Date(syncDetails.lastSyncAtMs))
-            else "Never"
-          SyncDetailRow("Last Sync", lastText)
+            else "Nunca"
+          SyncDetailRow("Última sincronización", lastText)
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-          SyncDetailRow("Google Account", syncDetails.accountStatus)
-          SyncDetailRow("Local Playlists", syncDetails.localPlaylistsStatus)
-          SyncDetailRow("Spotify Playlists", syncDetails.spotifyPlaylistsStatus)
-          SyncDetailRow("Podcast Episodes", syncDetails.episodesStatus)
+          SyncDetailRow("Cuenta de Google", syncDetails.accountStatus)
+          SyncDetailRow("Listas locales", syncDetails.localPlaylistsStatus)
+          SyncDetailRow("Listas de Spotify", syncDetails.spotifyPlaylistsStatus)
+          SyncDetailRow("Episodios de podcast", syncDetails.episodesStatus)
 
           if (syncLogs.isNotEmpty()) {
             HorizontalDivider(
@@ -390,7 +390,7 @@ fun EchoConnectSettingsScreen(
               color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
             )
             Text(
-              text = "Recent Activity",
+              text = "Actividad reciente",
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

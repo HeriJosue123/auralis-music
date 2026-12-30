@@ -417,7 +417,7 @@ fun AlbumMenu(
             ),
             Material3MenuItemData(
               title = {
-                Text(text = if (isPinned) "Unpin from Speed dial" else "Pin to Speed dial")
+                Text(text = if (isPinned) "Quitar del acceso rápido" else "Fijar en acceso rápido")
               },
               icon = {
                 Icon(
@@ -567,14 +567,14 @@ fun AlbumMenu(
               title = {
                 Text(
                   text =
-                    if (isAlbumExcluded) "Allow in recommendations" else "Never recommend again",
+                    if (isAlbumExcluded) "Permitir en recomendaciones" else "No volver a recomendar",
                 )
               },
               description = {
                 Text(
                   text =
-                    if (isAlbumExcluded) "Remove album exclusion from taste recommendations"
-                    else "Exclude album from local taste recommendations",
+                    if (isAlbumExcluded) "Vuelve a incluir el álbum en tus recomendaciones"
+                    else "Excluye el álbum de tus recomendaciones",
                 )
               },
               icon = {
@@ -611,8 +611,8 @@ fun AlbumMenu(
                 }
                 Toast.makeText(
                     context,
-                    if (wasExcluded) "Album re-allowed in recommendations"
-                    else "Album excluded from recommendations",
+                    if (wasExcluded) "El álbum volverá a recomendarse"
+                    else "El álbum ya no se recomendará",
                     Toast.LENGTH_SHORT,
                   )
                   .show()

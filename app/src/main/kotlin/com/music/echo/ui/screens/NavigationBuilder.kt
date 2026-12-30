@@ -137,7 +137,6 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("stats") { StatsScreen(navController) }
 
-  composable("wrapped") { com.music.echo.ui.screens.wrapped.WrappedScreen(navController) }
 
   composable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
 
@@ -386,7 +385,7 @@ fun NavGraphBuilder.navigationBuilder(
     AccountSettingsScreen(
       navController,
       scrollBehavior,
-      highlightKey = backStackEntry.arguments?.getString("highlightKey") ?: "Integrations",
+      highlightKey = backStackEntry.arguments?.getString("highlightKey") ?: "Integraciones",
     )
   }
 

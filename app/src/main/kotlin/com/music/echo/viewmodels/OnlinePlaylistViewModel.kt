@@ -91,7 +91,7 @@ constructor(
           _error.value =
             throwable.message?.takeIf { it.isNotBlank() }
               ?: throwable::class.java.simpleName
-              ?: "Failed to load playlist"
+              ?: "No se pudo cargar la lista"
           _isLoading.value = false
           reportException(throwable)
         }

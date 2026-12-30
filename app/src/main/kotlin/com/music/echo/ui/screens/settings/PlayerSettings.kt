@@ -343,7 +343,7 @@ fun PlayerSettings(
       values = listOf(echo.music.iad1tya.constants.DownloadQuality.YOUTUBE),
       valueText = {
         when (it) {
-          echo.music.iad1tya.constants.DownloadQuality.YOUTUBE -> "YouTube Music (AAC/Default)"
+          echo.music.iad1tya.constants.DownloadQuality.YOUTUBE -> "YouTube Music (AAC, predeterminado)"
           else -> ""
         }
       },
@@ -389,7 +389,7 @@ fun PlayerSettings(
         echo.music.iad1tya.utils.YTPlayerUtils.playbackEngine = it
         showPlaybackEngineDialog = false
       },
-      title = "Playback Engine",
+      title = "Motor de reproducción",
       current = playbackEngine,
       values =
         listOf(
@@ -401,17 +401,17 @@ fun PlayerSettings(
         when (it) {
           echo.music.iad1tya.constants.PlaybackEngine.POTOKEN -> "eXtended InnerTube"
           echo.music.iad1tya.constants.PlaybackEngine.BRAVEPIPE -> "BravePipe (NewPipe)"
-          echo.music.iad1tya.constants.PlaybackEngine.AUTO -> "Auto (Try Both)"
+          echo.music.iad1tya.constants.PlaybackEngine.AUTO -> "Automático (probar ambos)"
         }
       },
       valueDescription = {
         when (it) {
           echo.music.iad1tya.constants.PlaybackEngine.POTOKEN ->
-            "Uses WebView PoToken + CipherDeobfuscator. Most reliable and future-proof."
+            "Usa WebView PoToken + CipherDeobfuscator. Es el más confiable."
           echo.music.iad1tya.constants.PlaybackEngine.BRAVEPIPE ->
-            "Uses NewPipe extractor for stream resolution. Lightweight but may break with YouTube updates."
+            "Usa el extractor de NewPipe. Es ligero, pero puede fallar cuando YouTube cambia."
           echo.music.iad1tya.constants.PlaybackEngine.AUTO ->
-            "Tries PoToken first, falls back to BravePipe if it fails."
+            "Prueba primero PoToken y, si falla, usa BravePipe."
         }
       },
     )
@@ -434,17 +434,17 @@ fun PlayerSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Data Saver",
+      title = "Ahorro de datos",
       items =
         buildList {
           add(
             Material3SettingsItem(
-              isHighlighted = (highlightKey == "Data Saver Mode (Beta)"),
+              isHighlighted = (highlightKey == "Modo ahorro de datos (Beta)"),
               icon = painterResource(R.drawable.offline),
-              title = { Text("Data Saver Mode (Beta)") },
+              title = { Text("Modo ahorro de datos (Beta)") },
               description = {
                 Text(
-                  "Disable lyrics, videos, preloading, background syncs, and force Opus audio to save data.",
+                  "Desactiva letras, videos, precarga y sincronización en segundo plano, y fuerza el audio Opus para gastar menos datos.",
                 )
               },
               trailingContent = {
@@ -536,8 +536,8 @@ fun PlayerSettings(
                 Text(
                   when (downloadQuality) {
                     echo.music.iad1tya.constants.DownloadQuality.YOUTUBE ->
-                      "YouTube Music (AAC/Default)"
-                    else -> "YouTube Music (AAC/Default)"
+                      "YouTube Music (AAC, predeterminado)"
+                    else -> "YouTube Music (AAC, predeterminado)"
                   },
                 )
               },
@@ -547,10 +547,10 @@ fun PlayerSettings(
 
           add(
             Material3SettingsItem(
-              isHighlighted = (highlightKey == "Download with metadata"),
+              isHighlighted = (highlightKey == "Descargar con metadatos"),
               icon = painterResource(R.drawable.download),
-              title = { Text("Download with metadata") },
-              description = { Text("Downloads lyrics when downloading a song") },
+              title = { Text("Descargar con metadatos") },
+              description = { Text("Descarga también la letra al descargar una canción") },
               trailingContent = {
                 EchoSwitch(
                   checked = downloadWithMetadata,
@@ -606,13 +606,13 @@ fun PlayerSettings(
             Material3SettingsItem(
               isHighlighted = false,
               icon = painterResource(R.drawable.tune),
-              title = { Text("Playback Engine") },
+              title = { Text("Motor de reproducción") },
               description = {
                 Text(
                   when (playbackEngine) {
                     echo.music.iad1tya.constants.PlaybackEngine.POTOKEN -> "eXtended InnerTube"
                     echo.music.iad1tya.constants.PlaybackEngine.BRAVEPIPE -> "BravePipe (NewPipe)"
-                    echo.music.iad1tya.constants.PlaybackEngine.AUTO -> "Auto (Try Both)"
+                    echo.music.iad1tya.constants.PlaybackEngine.AUTO -> "Automático (probar ambos)"
                   },
                 )
               },
@@ -645,10 +645,10 @@ fun PlayerSettings(
 
           add(
             Material3SettingsItem(
-              isHighlighted = (highlightKey == "Bit-Perfect USB-DAC"),
+              isHighlighted = (highlightKey == "USB-DAC bit-perfect"),
               icon = painterResource(R.drawable.volume_up),
-              title = { Text("Bit-Perfect USB-DAC Output") },
-              description = { Text("Direct UAC1/UAC2 driver bypassing Android OS mixer") },
+              title = { Text("Salida USB-DAC bit-perfect") },
+              description = { Text("Controlador UAC1/UAC2 directo, sin pasar por el mezclador de Android") },
               trailingContent = {
                 EchoSwitch(
                   checked = enableBitPerfectUsbDac,
@@ -867,10 +867,10 @@ fun PlayerSettings(
 
           add(
             Material3SettingsItem(
-              isHighlighted = (highlightKey == "Preload Next Song"),
+              isHighlighted = (highlightKey == "Precargar la siguiente canción"),
               icon = painterResource(R.drawable.skip_next),
-              title = { Text("Preload Next Song") },
-              description = { Text("Cache the next song for gapless playback") },
+              title = { Text("Precargar la siguiente canción") },
+              description = { Text("Guarda la siguiente canción para reproducirla sin pausas") },
               trailingContent = {
                 EchoSwitch(
                   checked = preloadNextSongEnabled,
@@ -894,9 +894,9 @@ fun PlayerSettings(
           if (preloadNextSongEnabled) {
             add(
               Material3SettingsItem(
-                isHighlighted = (highlightKey == "Preload Limit"),
+                isHighlighted = (highlightKey == "Límite de precarga"),
                 icon = painterResource(R.drawable.library_music),
-                title = { Text("Preload Limit") },
+                title = { Text("Límite de precarga") },
                 description = {
                   Slider(
                     value = preloadNextSongLimit.toFloat(),
@@ -911,10 +911,10 @@ fun PlayerSettings(
 
             add(
               Material3SettingsItem(
-                isHighlighted = (highlightKey == "Preload Lyrics"),
+                isHighlighted = (highlightKey == "Precargar letras"),
                 icon = painterResource(R.drawable.queue_music),
-                title = { Text("Preload Lyrics") },
-                description = { Text("Also cache lyrics for the preloaded songs") },
+                title = { Text("Precargar letras") },
+                description = { Text("Guarda también la letra de las canciones precargadas") },
                 trailingContent = {
                   EchoSwitch(
                     checked = preloadLyricsEnabled,
@@ -1000,9 +1000,9 @@ fun PlayerSettings(
           add(
             Material3SettingsItem(
               icon = painterResource(R.drawable.ic_audio_lab),
-              title = { Text("Audio Lab & Signal Path") },
+              title = { Text("Laboratorio de audio y ruta de señal") },
               description = {
-                Text("Progenitor studio reverb, Spatial 8D orbit, and live DSP signal path")
+                Text("Reverberación de estudio, audio 8D y ruta de la señal en vivo")
               },
               onClick = { navController.navigate("settings/audio_lab") },
             ),
@@ -1302,10 +1302,10 @@ fun PlayerSettings(
           ),
           Material3SettingsItem(
             icon = painterResource(R.drawable.cast_tv),
-            title = { Text("Auralis Connect (LAN Sync)") },
+            title = { Text("Auralis Connect (sincronización en red local)") },
             description = {
               Text(
-                "Discover a desktop app on your Wi-Fi for playback handoff, remote control, and podcast sync",
+                "Encuentra una app de escritorio en tu Wi-Fi para pasar la música, controlarla a distancia y sincronizar podcasts",
               )
             },
             trailingContent = {
@@ -1450,7 +1450,7 @@ fun PlayerSettings(
             isHighlighted = (highlightKey == stringResource(R.string.export_desc)),
             icon = painterResource(R.drawable.file_export),
             title = { Text(stringResource(R.string.export_desc)) },
-            description = { Text("Show 'Export as MP3' in menus") },
+            description = { Text("Mostrar «Exportar como MP3» en los menús") },
             trailingContent = {
               EchoSwitch(
                 checked = enableExportAsMp3,

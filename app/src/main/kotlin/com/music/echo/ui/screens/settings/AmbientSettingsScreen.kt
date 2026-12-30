@@ -34,12 +34,12 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
   Column(modifier = modifier.fillMaxWidth().verticalScroll(scrollState)) {
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Display Options",
+      title = "Opciones de pantalla",
       items =
         listOf(
           Material3SettingsItem(
-            title = { Text("Show Music Art") },
-            description = { Text("Display the album artwork") },
+            title = { Text("Mostrar portada") },
+            description = { Text("Muestra la portada del álbum") },
             icon = painterResource(R.drawable.image),
             trailingContent = {
               EchoSwitch(checked = showArt, onCheckedChange = { showArt = it })
@@ -50,7 +50,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
           (if (showArt)
             listOf(
               Material3SettingsItem(
-                title = { Text("Music Art Size") },
+                title = { Text("Tamaño de la portada") },
                 description = { Text("${(artScale * 100).toInt()}%") },
                 icon = painterResource(R.drawable.image),
                 trailingContent = {
@@ -67,7 +67,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
           else emptyList()) +
           listOf(
             Material3SettingsItem(
-              title = { Text("Spacing Between Art and Lyrics") },
+              title = { Text("Espacio entre portada y letra") },
               description = { Text("${spacing.toInt()} dp") },
               icon = painterResource(R.drawable.image),
               trailingContent = {
@@ -81,8 +81,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               onClick = {},
             ),
             Material3SettingsItem(
-              title = { Text("Show Song Name") },
-              description = { Text("Display the current song title") },
+              title = { Text("Mostrar nombre de la canción") },
+              description = { Text("Muestra el título de la canción actual") },
               icon = painterResource(R.drawable.music_note),
               trailingContent = {
                 EchoSwitch(checked = showTitle, onCheckedChange = { showTitle = it })
@@ -90,8 +90,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               onClick = { showTitle = !showTitle },
             ),
             Material3SettingsItem(
-              title = { Text("Show Artist Name") },
-              description = { Text("Display the current artist name") },
+              title = { Text("Mostrar nombre del artista") },
+              description = { Text("Muestra el nombre del artista actual") },
               icon = painterResource(R.drawable.person),
               trailingContent = {
                 EchoSwitch(checked = showArtist, onCheckedChange = { showArtist = it })
@@ -99,8 +99,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               onClick = { showArtist = !showArtist },
             ),
             Material3SettingsItem(
-              title = { Text("Show Lyrics") },
-              description = { Text("Display synchronized lyrics if available") },
+              title = { Text("Mostrar letra") },
+              description = { Text("Muestra la letra sincronizada si está disponible") },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
                 EchoSwitch(checked = showLyrics, onCheckedChange = { showLyrics = it })
@@ -114,11 +114,11 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
       Spacer(modifier = Modifier.height(16.dp))
       Material3SettingsGroup(
         scrollState = scrollState,
-        title = "Lyrics Customization",
+        title = "Personalizar la letra",
         items =
           listOf(
             Material3SettingsItem(
-              title = { Text("Lyrics Animation Style") },
+              title = { Text("Estilo de animación de la letra") },
               description = { Text(lyricsAnimationStyle.name) },
               icon = painterResource(R.drawable.music_note),
               trailingContent = {
@@ -128,7 +128,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
                     lyricsAnimationStyle = values[(lyricsAnimationStyle.ordinal + 1) % values.size]
                   },
                 ) {
-                  Text("Next")
+                  Text("Siguiente")
                 }
               },
               onClick = {
@@ -148,7 +148,7 @@ fun AmbientSettingsScreen(navController: NavController) {
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text("Ambient Mode Settings") },
+        title = { Text("Ajustes del modo ambiente") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
             Icon(painterResource(R.drawable.arrow_back), contentDescription = null)

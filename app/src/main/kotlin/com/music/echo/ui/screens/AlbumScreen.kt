@@ -323,7 +323,7 @@ fun AlbumScreen(
                 if (albumWithSongs.album.year != null) {
                   append(" • ${albumWithSongs.album.year}")
                 }
-                append(" • ${albumWithSongs.songs.size} Tracks")
+                append(" • ${albumWithSongs.songs.size} canciones")
                 val totalDuration = albumWithSongs.songs.sumOf { it.song.duration }
                 val hours = totalDuration / 3600
                 val minutes = (totalDuration % 3600) / 60
@@ -642,7 +642,7 @@ fun AlbumScreen(
             val staticDescription =
               remember(albumWithSongs) {
                 "${albumWithSongs.album.title} is an album by ${albumWithSongs.artists.joinToString { it.name }}${
-                            if (albumWithSongs.album.year != null) ", released in ${albumWithSongs.album.year}" else ""
+                            if (albumWithSongs.album.year != null) ", publicado en ${albumWithSongs.album.year}" else ""
                         }. This collection features ${albumWithSongs.songs.size} tracks showcasing their musical artistry."
               }
 

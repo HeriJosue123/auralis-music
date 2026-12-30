@@ -44,7 +44,7 @@ fun DiscordExperimental(navController: NavController) {
   val (button1Label, onButton1LabelChange) =
     rememberPreference(
       key = DiscordActivityButton1LabelKey,
-      defaultValue = "Listen on YouTube Music",
+      defaultValue = "Escuchar en YouTube Music",
     )
   val (button1Enabled, onButton1EnabledChange) =
     rememberPreference(
@@ -103,11 +103,11 @@ fun DiscordExperimental(navController: NavController) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         item {
-          PreferenceGroup(title = "Discord Button Options") {
+          PreferenceGroup(title = "Opciones del botón de Discord") {
             item {
               SwitchPreference(
-                title = { Text("Show Button 1") },
-                description = "Show Button 1 on Discord RPC",
+                title = { Text("Mostrar botón 1") },
+                description = "Muestra el botón 1 en tu estado de Discord",
                 icon = { Icon(painterResource(R.drawable.add), null) },
                 checked = button1Enabled,
                 onCheckedChange = onButton1EnabledChange,
@@ -117,7 +117,7 @@ fun DiscordExperimental(navController: NavController) {
             if (button1Enabled) {
               item {
                 EditTextPreference(
-                  title = { Text("Button 1 Label") },
+                  title = { Text("Texto del botón 1") },
                   icon = { Icon(painterResource(R.drawable.edit), null) },
                   value = button1Label,
                   onValueChange = onButton1LabelChange,
@@ -127,7 +127,7 @@ fun DiscordExperimental(navController: NavController) {
 
               item {
                 ListPreference(
-                  title = { Text("Button 1 URL Source") },
+                  title = { Text("Enlace del botón 1") },
                   icon = { Icon(painterResource(R.drawable.link), null) },
                   selectedValue = button1UrlSource,
                   values = DiscordExperimentalButtonUrlOptions,
@@ -140,7 +140,7 @@ fun DiscordExperimental(navController: NavController) {
             if (button1Enabled && button1UrlSource == "custom") {
               item {
                 EditTextPreference(
-                  title = { Text("Button 1 Custom URL") },
+                  title = { Text("Enlace personalizado del botón 1") },
                   icon = { Icon(painterResource(R.drawable.link), null) },
                   value = button1CustomUrl,
                   onValueChange = onButton1CustomUrlChange,
@@ -152,11 +152,11 @@ fun DiscordExperimental(navController: NavController) {
         }
 
         item {
-          PreferenceGroup(title = "Discord Button 2 Options") {
+          PreferenceGroup(title = "Opciones del botón 2 de Discord") {
             item {
               SwitchPreference(
-                title = { Text("Show Button 2") },
-                description = "Show Button 2 on Discord RPC",
+                title = { Text("Mostrar botón 2") },
+                description = "Muestra el botón 2 en tu estado de Discord",
                 icon = { Icon(painterResource(R.drawable.add), null) },
                 checked = button2Enabled,
                 onCheckedChange = onButton2EnabledChange,
@@ -166,7 +166,7 @@ fun DiscordExperimental(navController: NavController) {
             if (button2Enabled) {
               item {
                 EditTextPreference(
-                  title = { Text("Button 2 Label") },
+                  title = { Text("Texto del botón 2") },
                   icon = { Icon(painterResource(R.drawable.edit), null) },
                   value = button2Label,
                   onValueChange = onButton2LabelChange,
@@ -176,7 +176,7 @@ fun DiscordExperimental(navController: NavController) {
 
               item {
                 ListPreference(
-                  title = { Text("Button 2 URL Source") },
+                  title = { Text("Enlace del botón 2") },
                   icon = { Icon(painterResource(R.drawable.link), null) },
                   selectedValue = button2UrlSource,
                   values = DiscordExperimentalButtonUrlOptions,
@@ -189,7 +189,7 @@ fun DiscordExperimental(navController: NavController) {
             if (button2Enabled && button2UrlSource == "custom") {
               item {
                 EditTextPreference(
-                  title = { Text("Button 2 Custom URL") },
+                  title = { Text("Enlace personalizado del botón 2") },
                   icon = { Icon(painterResource(R.drawable.link), null) },
                   value = button2CustomUrl,
                   onValueChange = onButton2CustomUrlChange,

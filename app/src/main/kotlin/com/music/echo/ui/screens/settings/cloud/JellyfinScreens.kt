@@ -56,7 +56,7 @@ fun JellyfinLoginScreen(
         title = { Text("Jellyfin") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
       )
@@ -83,12 +83,12 @@ fun JellyfinLoginScreen(
       }
 
       Text(
-        text = "Connect Jellyfin Server",
+        text = "Conectar servidor Jellyfin",
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
       )
       Spacer(modifier = Modifier.height(4.dp))
       Text(
-        text = "Stream bit-exact lossless FLAC directly from your personal Jellyfin media library.",
+        text = "Escucha FLAC sin pérdida directo desde tu biblioteca de Jellyfin.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 8.dp),
@@ -102,7 +102,7 @@ fun JellyfinLoginScreen(
           serverUrl = it
           errorMessage = null
         },
-        label = { Text("Server URL & Port") },
+        label = { Text("URL y puerto del servidor") },
         placeholder = { Text("http://192.168.1.100:8096") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
@@ -120,11 +120,11 @@ fun JellyfinLoginScreen(
       ) {
         SuggestionChip(
           onClick = { if (!serverUrl.startsWith("http")) serverUrl = "http://$serverUrl" },
-          label = { Text("Add http://") },
+          label = { Text("Agregar http://") },
         )
         SuggestionChip(
           onClick = { if (!serverUrl.startsWith("http")) serverUrl = "https://$serverUrl" },
-          label = { Text("Add https://") },
+          label = { Text("Agregar https://") },
         )
       }
 
@@ -136,7 +136,7 @@ fun JellyfinLoginScreen(
           username = it
           errorMessage = null
         },
-        label = { Text("Username") },
+        label = { Text("Usuario") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -154,7 +154,7 @@ fun JellyfinLoginScreen(
           password = it
           errorMessage = null
         },
-        label = { Text("Password") },
+        label = { Text("Contraseña") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -173,7 +173,7 @@ fun JellyfinLoginScreen(
                 painterResource(
                   if (isPasswordVisible) R.drawable.visibility else R.drawable.visibility_off,
                 ),
-              contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+              contentDescription = if (isPasswordVisible) "Ocultar contraseña" else "Mostrar contraseña",
             )
           }
         },
@@ -201,7 +201,7 @@ fun JellyfinLoginScreen(
       Button(
         onClick = {
           if (serverUrl.isBlank() || username.isBlank()) {
-            errorMessage = "Please enter server URL and username."
+            errorMessage = "Escribe la URL del servidor y el usuario."
             return@Button
           }
           val normalizedUrl =
@@ -216,7 +216,7 @@ fun JellyfinLoginScreen(
             isLoading = false
             result.fold(
               onSuccess = {
-                Toast.makeText(context, "Connected to Jellyfin server!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "¡Conectado al servidor Jellyfin!", Toast.LENGTH_SHORT).show()
                 navController.navigate("settings/jellyfin_dashboard") {
                   popUpTo("settings/jellyfin_login") { inclusive = true }
                 }
@@ -224,7 +224,7 @@ fun JellyfinLoginScreen(
               onFailure = {
                 errorMessage =
                   it.localizedMessage
-                    ?: "Failed to connect to Jellyfin server. Please check your credentials and URL."
+                    ?: "No se pudo conectar con Jellyfin. Revisa la URL y tus datos."
               },
             )
           }
@@ -240,9 +240,9 @@ fun JellyfinLoginScreen(
             strokeWidth = 2.dp,
           )
           Spacer(modifier = Modifier.width(8.dp))
-          Text("Connecting...")
+          Text("Conectando...")
         } else {
-          Text("Connect Jellyfin", fontWeight = FontWeight.Bold)
+          Text("Conectar Jellyfin", fontWeight = FontWeight.Bold)
         }
       }
     }
@@ -277,7 +277,7 @@ fun JellyfinDashboardScreen(
         title = { Text("Jellyfin") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
       )
@@ -305,7 +305,7 @@ fun JellyfinDashboardScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = username ?: "Connected Account",
+                text = username ?: "Cuenta conectada",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
               )
               Text(
@@ -317,7 +317,7 @@ fun JellyfinDashboardScreen(
             AssistChip(
               onClick = {},
               label = {
-                Text("Online", color = Color(0xFF2E7D32), fontWeight = FontWeight.SemiBold)
+                Text("En línea", color = Color(0xFF2E7D32), fontWeight = FontWeight.SemiBold)
               },
               leadingIcon = {
                 Box(
@@ -342,7 +342,7 @@ fun JellyfinDashboardScreen(
                   result.fold(
                     onSuccess = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
                     onFailure = {
-                      Toast.makeText(context, "Ping failed: ${it.message}", Toast.LENGTH_SHORT)
+                      Toast.makeText(context, "No respondió: ${it.message}", Toast.LENGTH_SHORT)
                         .show()
                     },
                   )
@@ -354,7 +354,7 @@ fun JellyfinDashboardScreen(
               if (isTesting) {
                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
               } else {
-                Text("Test Ping")
+                Text("Probar respuesta")
               }
             }
 
@@ -368,14 +368,14 @@ fun JellyfinDashboardScreen(
                     onSuccess = { count ->
                       Toast.makeText(
                           context,
-                          "Synced $count Jellyfin songs to Library!",
+                          "¡Se sincronizaron $count canciones de Jellyfin!",
                           Toast.LENGTH_SHORT,
                         )
                         .show()
                       repository.getPlaylists().onSuccess { playlists = it }
                     },
                     onFailure = {
-                      Toast.makeText(context, "Sync failed: ${it.message}", Toast.LENGTH_SHORT)
+                      Toast.makeText(context, "Falló la sincronización: ${it.message}", Toast.LENGTH_SHORT)
                         .show()
                     },
                   )
@@ -391,9 +391,9 @@ fun JellyfinDashboardScreen(
                   strokeWidth = 2.dp,
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Syncing...")
+                Text("Sincronizando...")
               } else {
-                Text("Sync to Library")
+                Text("Sincronizar con la biblioteca")
               }
             }
           }
@@ -403,7 +403,7 @@ fun JellyfinDashboardScreen(
       Spacer(modifier = Modifier.height(20.dp))
 
       Text(
-        text = "Jellyfin Playlists (${playlists.size})",
+        text = "Listas de Jellyfin (${playlists.size})",
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
       )
 
@@ -428,13 +428,13 @@ fun JellyfinDashboardScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-              text = "No playlists found",
+              text = "No se encontraron listas",
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-              text = "Tap 'Sync to Library' to import audio from your server",
+              text = "Toca «Sincronizar con la biblioteca» para importar la música de tu servidor",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.outline,
             )
@@ -488,7 +488,7 @@ fun JellyfinDashboardScreen(
                       MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "${pl.songCount} tracks · Lossless Direct Stream",
+                    text = "${pl.songCount} canciones · Sin pérdida",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -504,7 +504,7 @@ fun JellyfinDashboardScreen(
       OutlinedButton(
         onClick = {
           repository.logout()
-          Toast.makeText(context, "Disconnected from Jellyfin", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, "Desconectado de Jellyfin", Toast.LENGTH_SHORT).show()
           navController.navigateUp()
         },
         colors =
@@ -512,7 +512,7 @@ fun JellyfinDashboardScreen(
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
         shape = RoundedCornerShape(12.dp),
       ) {
-        Text("Disconnect Server")
+        Text("Desconectar servidor")
       }
     }
   }

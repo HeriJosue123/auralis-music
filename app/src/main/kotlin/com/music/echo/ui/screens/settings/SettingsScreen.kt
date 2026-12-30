@@ -67,12 +67,12 @@ import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
 
 private enum class SettingsCategory(val label: String) {
-  ALL("All"),
-  AUDIO("Audio & DSP"),
-  ACCOUNT("Account"),
-  PERSONALIZE("Personalize"),
-  LIBRARY("Library"),
-  SYSTEM("System"),
+  ALL("Todo"),
+  AUDIO("Audio y efectos"),
+  ACCOUNT("Cuenta"),
+  PERSONALIZE("Personalizar"),
+  LIBRARY("Biblioteca"),
+  SYSTEM("Sistema"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,13 +144,13 @@ fun SettingsScreen(
         ),
       )
     }
-    if (matches("echo connect", "sync", "desktop", "pair")) {
+    if (matches("auralis connect", "sincronizar", "computadora", "vincular", "sync", "desktop", "pair")) {
       add(
         Material3SettingsItem(
           isHighlighted = (highlightKey == "Auralis Connect"),
           icon = painterResource(R.drawable.ic_echo_connect),
           title = { Text("Auralis Connect") },
-          description = { Text("Pair with Desktop, sync account, playlists & playback") },
+          description = { Text("Vincula tu computadora y sincroniza cuenta, listas y reproducción") },
           onClick = { navController.navigate("settings/echo_connect") },
         ),
       )
@@ -168,16 +168,6 @@ fun SettingsScreen(
           title = { Text(listenTogetherText) },
           description = { Text(listenTogetherDesc) },
           onClick = { navController.navigate(Screens.ListenTogether.route) },
-        ),
-      )
-    }
-    if (matches("echo wrapped", "wrapped", "replay")) {
-      add(
-        Material3SettingsItem(
-          icon = painterResource(R.drawable.ic_echo_wrapped),
-          title = { Text("Auralis Wrapped") },
-          description = { Text("Your year in sound & personal music recap") },
-          onClick = { navController.navigate("wrapped") },
         ),
       )
     }
@@ -210,8 +200,8 @@ fun SettingsScreen(
       add(
         Material3SettingsItem(
           icon = painterResource(R.drawable.ic_audio_lab),
-          title = { Text("Audio Lab & Signal Path") },
-          description = { Text("Progenitor studio reverb, Spatial 8D orbit & live DSP chain") },
+          title = { Text("Laboratorio de audio y ruta de señal") },
+          description = { Text("Reverberación de estudio, audio 8D y efectos en vivo") },
           onClick = { navController.navigate("settings/audio_lab") },
         ),
       )
@@ -220,8 +210,8 @@ fun SettingsScreen(
       add(
         Material3SettingsItem(
           icon = painterResource(R.drawable.extension),
-          title = { Text("Extensions & Audio Sources") },
-          description = { Text("Manage audio addons, Monochrome FLAC & JioSaavn") },
+          title = { Text("Extensiones y fuentes de audio") },
+          description = { Text("Administra complementos de audio, Monochrome FLAC y JioSaavn") },
           onClick = { navController.navigate("settings/extensions") },
         ),
       )
@@ -367,14 +357,14 @@ fun SettingsScreen(
       )
     }
     if (
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && matches("supported links", "app linking")
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && matches("Enlaces compatibles", "app linking")
     ) {
       add(
         Material3SettingsItem(
-          isHighlighted = (highlightKey == "supported links"),
+          isHighlighted = (highlightKey == "Enlaces compatibles"),
           icon = painterResource(R.drawable.link),
-          title = { Text("Supported Links") },
-          description = { Text("App linking settings") },
+          title = { Text("Enlaces compatibles") },
+          description = { Text("Elige qué enlaces abre la app") },
           onClick = {
             try {
               val intent =
@@ -388,10 +378,10 @@ fun SettingsScreen(
               when (e) {
                 is ActivityNotFoundException,
                 is SecurityException -> {
-                  Toast.makeText(context, "Cannot open settings", Toast.LENGTH_SHORT).show()
+                  Toast.makeText(context, "No se pueden abrir los ajustes", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                  Toast.makeText(context, "An error occurred", Toast.LENGTH_SHORT).show()
+                  Toast.makeText(context, "Ocurrió un error", Toast.LENGTH_SHORT).show()
                 }
               }
             }
@@ -475,7 +465,7 @@ fun SettingsScreen(
       trailingIcon = {
         if (searchQuery.isNotEmpty()) {
           IconButton(onClick = { searchQuery = "" }) {
-            Icon(imageVector = Icons.Rounded.Clear, contentDescription = "Clear")
+            Icon(imageVector = Icons.Rounded.Clear, contentDescription = "Borrar")
           }
         }
       },
@@ -568,7 +558,7 @@ fun SettingsScreen(
       if (searchResults.isEmpty()) {
         Spacer(modifier = Modifier.height(32.dp))
         Text(
-          text = "No settings found for \"$searchQuery\"",
+          text = "No hay ajustes para «$searchQuery»",
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
@@ -577,7 +567,7 @@ fun SettingsScreen(
       } else {
         Spacer(modifier = Modifier.height(8.dp))
         Material3SettingsGroup(
-          title = "Search Results (${searchResults.size})",
+          title = "Resultados (${searchResults.size})",
           scrollState = scrollState,
           items = searchResults,
         )
@@ -599,7 +589,7 @@ fun SettingsScreen(
           audioItems.isNotEmpty()
       ) {
         Material3SettingsGroup(
-          title = "Audio & Playback",
+          title = "Audio y reproducción",
           scrollState = scrollState,
           items = audioItems,
         )
@@ -611,7 +601,7 @@ fun SettingsScreen(
           selectedCategory == SettingsCategory.PERSONALIZE) && personalizeItems.isNotEmpty()
       ) {
         Material3SettingsGroup(
-          title = "Personalization & AI",
+          title = "Personalización e IA",
           scrollState = scrollState,
           items = personalizeItems,
         )
@@ -623,7 +613,7 @@ fun SettingsScreen(
           selectedCategory == SettingsCategory.LIBRARY) && libraryItems.isNotEmpty()
       ) {
         Material3SettingsGroup(
-          title = "Library & Data",
+          title = "Biblioteca y datos",
           scrollState = scrollState,
           items = libraryItems,
         )
@@ -635,7 +625,7 @@ fun SettingsScreen(
           systemItems.isNotEmpty()
       ) {
         Material3SettingsGroup(
-          title = "System & About",
+          title = "Sistema y acerca de",
           scrollState = scrollState,
           items = systemItems,
         )

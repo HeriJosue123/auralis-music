@@ -58,7 +58,7 @@ constructor(
           val result = dspController.applyProfile(profile)
           result
             .onSuccess { eqProfileRepository.setActiveProfile(profileId) }
-            .onFailure { e -> _state.update { it.copy(error = e.message ?: "Unknown error") } }
+            .onFailure { e -> _state.update { it.copy(error = e.message ?: "Error desconocido") } }
         }
       }
     }
@@ -88,7 +88,7 @@ constructor(
 
         val validationErrors = ParametricEQParser.validate(parametricEQ)
         if (validationErrors.isNotEmpty()) {
-          onError(Exception("Invalid EQ file: ${validationErrors.first()}"))
+          onError(Exception("Archivo de ecualizador no válido: ${validationErrors.first()}"))
           return@launch
         }
 
@@ -96,10 +96,10 @@ constructor(
 
         eqProfileRepository.importCustomProfile(profileName, parametricEQ)
 
-        _state.update { it.copy(importStatus = "Successfully imported $profileName") }
+        _state.update { it.copy(importStatus = "Se importó $profileName") }
         onSuccess()
       } catch (e: Exception) {
-        onError(Exception("Failed to import EQ profile: ${e.message}"))
+        onError(Exception("No se pudo importar el ajuste: ${e.message}"))
       }
     }
   }

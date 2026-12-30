@@ -176,10 +176,10 @@ class LanSyncManager private constructor(private val appContext: Context) {
 
   data class SyncDetails(
     val lastSyncAtMs: Long = 0L,
-    val accountStatus: String = "Not synced yet",
-    val localPlaylistsStatus: String = "Not synced yet",
-    val spotifyPlaylistsStatus: String = "Not synced yet",
-    val episodesStatus: String = "Not synced yet",
+    val accountStatus: String = "Aún sin sincronizar",
+    val localPlaylistsStatus: String = "Aún sin sincronizar",
+    val spotifyPlaylistsStatus: String = "Aún sin sincronizar",
+    val episodesStatus: String = "Aún sin sincronizar",
   )
 
   private val prefs by lazy { appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
@@ -300,7 +300,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
     _remotePlaying.value = false
     _remotePositionMs.value = 0L
     _remoteDurationMs.value = 0L
-    _statusMessage.value = "Switched back to this phone"
+    _statusMessage.value = "De vuelta en este teléfono"
   }
 
   fun attachAsController(peer: LanPeer) {
@@ -702,7 +702,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
         }
       } catch (e: Exception) {
         Log.w(TAG, "sendControl failed", e)
-        _statusMessage.value = "Control failed: ${e.message}"
+        _statusMessage.value = "Falló el control: ${e.message}"
       }
     }
   }
@@ -773,7 +773,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
       val state = withContext(Dispatchers.Main) { buildLocalState() }
       lastObservedTrackId = state.current?.videoId
       if (state.current == null && state.queue.isEmpty()) {
-        _statusMessage.value = "Connected to ${peer.name} (play a song to send)"
+        _statusMessage.value = "Conectado a ${peer.name} (pon una canción para enviarla)"
         return@launch
       }
       val items = state.queue.ifEmpty { listOfNotNull(state.current) }
@@ -793,12 +793,12 @@ class LanSyncManager private constructor(private val appContext: Context) {
           val st = parsePeerState(JSONObject(body))
           _remoteStates.value = _remoteStates.value + (peer.id to st)
           applyRemoteState(st)
-          _statusMessage.value = "Live Sync active on ${peer.name}"
+          _statusMessage.value = "Sincronización en vivo con ${peer.name}"
         } else {
-          _statusMessage.value = "Handoff failed"
+          _statusMessage.value = "No se pudo pasar la música"
         }
       } catch (e: Exception) {
-        _statusMessage.value = "Handoff error: ${e.message}"
+        _statusMessage.value = "Error al pasar la música: ${e.message}"
       }
     }
   }
@@ -813,7 +813,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
       val st =
         refreshPeerState(peer)
           ?: run {
-            _statusMessage.value = "Could not reach ${peer.name}"
+            _statusMessage.value = "No se encontró ${peer.name}"
             return@launch
           }
       val items = st.queue.ifEmpty { listOfNotNull(st.current) }
@@ -833,7 +833,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
           episodes = st.episodes,
         )
       }
-      _statusMessage.value = "Continuing from ${peer.name}"
+      _statusMessage.value = "Continuando desde ${peer.name}"
     }
   }
 
@@ -959,7 +959,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
               val obj = JSONObject(bodyStr)
               val id = obj.optString("deviceId")
               if (_pairedPeerId.value == null || _pairedPeerId.value == id) {
-                clearPairingStorage("Unpaired by remote device")
+                clearPairingStorage("El otro dispositivo se desvinculó")
               }
               JSONObject().put("ok", true).toString()
             }
@@ -1312,7 +1312,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
         try {
           executePostWithFallback(peer, "/v1/pair/start", payload.toString())
         } catch (e: Exception) {
-          _statusMessage.value = "Could not reach ${peer.name}: ${e.message}"
+          _statusMessage.value = "No se encontró ${peer.name}: ${e.message}"
         }
         for (sec in 59 downTo 0) {
           delay(1000)
@@ -1338,7 +1338,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
     val req = _incomingPairRequest.value ?: return
     val trimmed = code.trim()
     if (trimmed.length != 6) {
-      _incomingPairRequest.value = req.copy(error = "Enter the 6-digit code")
+      _incomingPairRequest.value = req.copy(error = "Escribe el código de 6 dígitos")
       return
     }
     _incomingPairRequest.value = req.copy(busy = true, error = null)
@@ -1362,15 +1362,15 @@ class LanSyncManager private constructor(private val appContext: Context) {
           _pairedPeerId.value = req.peer.id
           _pairedPeerName.value = req.peer.name
           _incomingPairRequest.value = null
-          _statusMessage.value = "Paired with ${req.peer.name}"
-          appendSyncLog("Paired with ${req.peer.name}")
+          _statusMessage.value = "Vinculado con ${req.peer.name}"
+          appendSyncLog("Vinculado con ${req.peer.name}")
         } else {
           val err =
             resp?.optString("error")?.takeIf { it.isNotBlank() } ?: "Invalid or expired code"
           _incomingPairRequest.value = req.copy(busy = false, error = err)
         }
       } catch (e: Exception) {
-        _incomingPairRequest.value = req.copy(busy = false, error = e.message ?: "Pairing failed")
+        _incomingPairRequest.value = req.copy(busy = false, error = e.message ?: "No se pudo vincular")
       }
     }
   }
@@ -1426,8 +1426,8 @@ class LanSyncManager private constructor(private val appContext: Context) {
     _pairedPeerId.value = boundId
     _pairedPeerName.value = boundName
     cancelPairing()
-    _statusMessage.value = "Paired with $boundName"
-    appendSyncLog("Paired with $boundName")
+    _statusMessage.value = "Vinculado con $boundName"
+    appendSyncLog("Vinculado con $boundName")
     return JSONObject().put("ok", true).put("pairToken", token)
   }
 
@@ -1441,13 +1441,13 @@ class LanSyncManager private constructor(private val appContext: Context) {
         val body = executePostWithFallback(target, "/v1/sync", bundle.toString())
         if (body != null) {
           applyIncomingSyncBundle(JSONObject(body))
-          _statusMessage.value = "Sync complete with ${target.name}"
+          _statusMessage.value = "Sincronizado con ${target.name}"
         } else {
-          _statusMessage.value = "Sync failed: empty response"
+          _statusMessage.value = "Falló la sincronización: respuesta vacía"
         }
       } catch (e: Exception) {
-        _statusMessage.value = "Sync failed: ${e.message}"
-        appendSyncLog("Sync failed: ${e.message}")
+        _statusMessage.value = "Falló la sincronización: ${e.message}"
+        appendSyncLog("Falló la sincronización: ${e.message}")
       } finally {
         _syncBusy.value = false
       }
@@ -1580,12 +1580,12 @@ class LanSyncManager private constructor(private val appContext: Context) {
         lastSyncAtMs = now,
         accountStatus =
           if (cookie.isNotBlank())
-            "Synced (${acctName.ifBlank { acctEmail.ifBlank { "Signed in" } }})"
-          else "Not signed in",
-        localPlaylistsStatus = "$localCount playlists sent",
+            "Sincronizada (${acctName.ifBlank { acctEmail.ifBlank { "Sesión iniciada" } }})"
+          else "Sin sesión iniciada",
+        localPlaylistsStatus = "$localCount listas enviadas",
         spotifyPlaylistsStatus =
-          if (spToken.isNotBlank()) "$spotifyCount playlists sent" else "Spotify not connected",
-        episodesStatus = "${eps.size} episodes",
+          if (spToken.isNotBlank()) "$spotifyCount listas enviadas" else "Spotify sin conectar",
+        episodesStatus = "${eps.size} episodios",
       )
 
     return JSONObject().apply {
@@ -1618,10 +1618,10 @@ class LanSyncManager private constructor(private val appContext: Context) {
             if (email.isNotBlank()) p[AccountEmailKey] = email
             if (handle.isNotBlank()) p[AccountChannelHandleKey] = handle
           }
-          acctMsg = "Signed in (${name.ifBlank { email }})"
-          appendSyncLog("Google account signed in from Desktop")
+          acctMsg = "Sesión iniciada (${name.ifBlank { email }})"
+          appendSyncLog("Cuenta de Google iniciada desde la computadora")
         } else {
-          acctMsg = "Synced (${name.ifBlank { "Active" }})"
+          acctMsg = "Sincronizada (${name.ifBlank { "Activa" }})"
         }
       }
     }
@@ -1689,11 +1689,11 @@ class LanSyncManager private constructor(private val appContext: Context) {
         lastSyncAtMs = now,
         accountStatus = acctMsg,
         localPlaylistsStatus =
-          if (mergedPlaylists > 0) "$mergedPlaylists playlists merged"
+          if (mergedPlaylists > 0) "$mergedPlaylists listas combinadas"
           else _syncDetails.value.localPlaylistsStatus,
-        episodesStatus = "${localEpisodes().size} episodes synced",
+        episodesStatus = "${localEpisodes().size} episodios sincronizados",
       )
-    appendSyncLog("Synced with ${obj.optString("senderName").ifBlank { "Desktop" }}")
+    appendSyncLog("Sincronizado con ${obj.optString("senderName").ifBlank { "Computadora" }}")
   }
 
   private fun appendSyncLog(message: String) {

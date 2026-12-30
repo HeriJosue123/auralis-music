@@ -48,7 +48,7 @@ fun ListeningSummaryScreen(
     return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
   }
 
-  val weekLabel = if (weekOffset == 0) "This week" else "${weekOffset}w ago"
+  val weekLabel = if (weekOffset == 0) "Esta semana" else "Hace ${weekOffset} sem."
 
   var showDatePicker by remember { mutableStateOf(false) }
 
@@ -79,7 +79,7 @@ fun ListeningSummaryScreen(
           Text("OK")
         }
       },
-      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } },
+      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") } },
     ) {
       DatePicker(state = datePickerState, showModeToggle = false)
     }
@@ -88,10 +88,10 @@ fun ListeningSummaryScreen(
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text(text = "Listening Summary") },
+        title = { Text(text = "Resumen de escucha") },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
-            Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = "Atrás")
           }
         },
       )
@@ -102,7 +102,7 @@ fun ListeningSummaryScreen(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       item {
-        if (vibeSummary.dominantVibePlayTime > 0 || vibeSummary.dominantVibe == "✨ Diverse") {
+        if (vibeSummary.dominantVibePlayTime > 0 || vibeSummary.dominantVibe == "✨ Variado") {
           Card(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             colors =
@@ -113,24 +113,24 @@ fun ListeningSummaryScreen(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
-                text = "Your Music Vibe This Week",
+                text = "Tu estilo musical de la semana",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
               )
               Spacer(modifier = Modifier.height(4.dp))
-              Text(text = "${vibeSummary.dominantVibe} is your most-played style this week!")
+              Text(text = "¡${vibeSummary.dominantVibe} es tu estilo más escuchado esta semana!")
 
-              val direction = if (vibeSummary.percentageChange >= 0) "increased" else "decreased"
+              val direction = if (vibeSummary.percentageChange >= 0) "aumentó" else "bajó"
               if (vibeSummary.previousVibePlayTime > 0) {
                 Text(
                   text =
-                    "Your ${vibeSummary.dominantVibe.split(" ")[1]} listening $direction by ${kotlin.math.abs(vibeSummary.percentageChange)}% compared with last week.",
+                    "Tu escucha de ${vibeSummary.dominantVibe.split(" ")[1]} $direction un ${kotlin.math.abs(vibeSummary.percentageChange)}% respecto a la semana pasada.",
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )
               } else {
                 Text(
-                  text = "You discovered this vibe this week!",
+                  text = "¡Descubriste este estilo esta semana!",
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )
@@ -159,7 +159,7 @@ fun ListeningSummaryScreen(
             ) {
               Column {
                 Text(
-                  text = "Total listened",
+                  text = "Total escuchado",
                   style = MaterialTheme.typography.labelLarge,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -173,7 +173,7 @@ fun ListeningSummaryScreen(
               androidx.compose.material3.IconButton(onClick = { showDatePicker = true }) {
                 Icon(
                   painter = painterResource(id = R.drawable.ic_calendar_month),
-                  contentDescription = "Select Date",
+                  contentDescription = "Elegir fecha",
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
@@ -184,13 +184,13 @@ fun ListeningSummaryScreen(
               days =
                 weekDailyData.ifEmpty {
                   listOf(
-                      "Monday",
-                      "Tuesday",
-                      "Wednesday",
-                      "Thursday",
-                      "Friday",
-                      "Saturday",
-                      "Sunday",
+                      "Lunes",
+                      "Martes",
+                      "Miércoles",
+                      "Jueves",
+                      "Viernes",
+                      "Sábado",
+                      "Domingo",
                     )
                     .map { DayUsageData(it, 0L, 0L, 0L, 0L, 0L) }
                 },
@@ -229,7 +229,7 @@ fun ListeningSummaryScreen(
                 IconButton(onClick = { viewModel.goToPreviousWeek() }) {
                   Icon(
                     painter = painterResource(id = R.drawable.ic_nav_chevron_left),
-                    contentDescription = "Previous week",
+                    contentDescription = "Semana anterior",
                     modifier = Modifier.size(16.dp),
                   )
                 }
@@ -241,7 +241,7 @@ fun ListeningSummaryScreen(
                 IconButton(onClick = { viewModel.goToNextWeek() }) {
                   Icon(
                     painter = painterResource(id = R.drawable.ic_nav_chevron_right),
-                    contentDescription = "Next week",
+                    contentDescription = "Semana siguiente",
                     modifier = Modifier.size(16.dp),
                     tint =
                       if (viewModel.isCurrentWeek())
@@ -283,7 +283,7 @@ fun ListeningSummaryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(
-              text = "Listening breakdown",
+              text = "Detalle de escucha",
               style = MaterialTheme.typography.titleMedium,
               color = contentColor,
             )
@@ -298,7 +298,7 @@ fun ListeningSummaryScreen(
           if (weekDailyData.isNotEmpty()) {
             weekDailyData
           } else {
-            listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+            listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
               .map { name -> DayUsageData(name, 0L, 0L, 0L, 0L, 0L) }
           }
 
@@ -376,9 +376,9 @@ fun ListeningSummaryScreen(
                 ) {
                   val breakdownItems =
                     listOf(
-                      "Songs" to formatMs(dayData.songsMs),
-                      "Artists" to formatMs(dayData.artistsMs),
-                      "Albums" to formatMs(dayData.albumsMs),
+                      "Canciones" to formatMs(dayData.songsMs),
+                      "Artistas" to formatMs(dayData.artistsMs),
+                      "Álbumes" to formatMs(dayData.albumsMs),
                     )
                   Column(
                     modifier =

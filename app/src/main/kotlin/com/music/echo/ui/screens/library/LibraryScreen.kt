@@ -298,7 +298,7 @@ fun LibraryScreen(navController: NavController) {
             contentColor =
               if (isNothing) nothingTokens.canvas else MaterialTheme.colorScheme.surface,
           ) {
-            Icon(painter = painterResource(R.drawable.add), contentDescription = "Add")
+            Icon(painter = painterResource(R.drawable.add), contentDescription = "Agregar")
           }
         }
       }
@@ -330,7 +330,7 @@ fun LibraryScreen(navController: NavController) {
                 },
               ),
               Material3SettingsItem(
-                title = { Text("Create from Taste") },
+                title = { Text("Crear según tus gustos") },
                 icon = painterResource(R.drawable.tast),
                 tintIcon = false,
                 iconShape = androidx.compose.foundation.shape.CircleShape,
@@ -450,7 +450,7 @@ fun LibraryScreen(navController: NavController) {
           echo.music.iad1tya.ui.component.PreferenceEntry(
             icon = { Icon(painter = painterResource(R.drawable.add), contentDescription = null) },
             title = { Text(stringResource(R.string.create_playlist_normally)) },
-            description = "Standard playlist creation",
+            description = "Crear una lista normal",
             onClick = {
               showCreatePlaylistOptionsDialog = false
               showCreatePlaylistDialog = true
@@ -472,7 +472,7 @@ fun LibraryScreen(navController: NavController) {
               )
             },
             title = { Text(stringResource(R.string.create_playlist_with_ai)) },
-            description = "AI-powered playlist generation",
+            description = "Crear una lista con IA",
             onClick = {
               showCreatePlaylistOptionsDialog = false
               showAiPlaylistDialog = true

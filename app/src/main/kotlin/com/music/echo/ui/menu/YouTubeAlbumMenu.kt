@@ -379,7 +379,7 @@ fun YouTubeAlbumMenu(
             ),
             Material3MenuItemData(
               title = {
-                Text(text = if (isPinned) "Unpin from Speed dial" else "Pin to Speed dial")
+                Text(text = if (isPinned) "Quitar del acceso rápido" else "Fijar en acceso rápido")
               },
               icon = {
                 Icon(

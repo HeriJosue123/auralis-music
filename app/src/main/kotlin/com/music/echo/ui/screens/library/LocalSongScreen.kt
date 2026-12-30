@@ -984,7 +984,7 @@ private fun LocalSongEmptyState(
             if (scanState.isScanning) {
               stringResource(R.string.scanning_device)
             } else if (!hasStoragePermission) {
-              "Grant Storage Access"
+              "Dar acceso al almacenamiento"
             } else {
               stringResource(R.string.scan_device)
             },

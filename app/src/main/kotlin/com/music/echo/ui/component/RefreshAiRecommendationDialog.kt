@@ -24,7 +24,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
   val coroutineScope = rememberCoroutineScope()
 
   var isGenerating by remember { mutableStateOf(true) }
-  var generationLog by remember { mutableStateOf("Initializing...") }
+  var generationLog by remember { mutableStateOf("Iniciando...") }
   var errorLog by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(Unit) {
@@ -38,7 +38,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
       } catch (e: Exception) {
         withContext(Dispatchers.Main) {
           isGenerating = false
-          errorLog = "An error occurred: ${e.message}"
+          errorLog = "Ocurrió un error: ${e.message}"
         }
       }
     }
@@ -64,7 +64,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Text(
-          text = "Refreshing Recommendations",
+          text = "Actualizando recomendaciones",
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -88,7 +88,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
             textAlign = TextAlign.Center,
           )
           Text(
-            text = "Last Log: $generationLog",
+            text = "Último registro: $generationLog",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

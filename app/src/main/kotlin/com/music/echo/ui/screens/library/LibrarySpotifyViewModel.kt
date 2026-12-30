@@ -111,7 +111,7 @@ constructor(
         _uiState.update {
           it.copy(
             isLoading = false,
-            error = e.message ?: "Failed to load Spotify library",
+            error = e.message ?: "No se pudo cargar la biblioteca de Spotify",
           )
         }
         false

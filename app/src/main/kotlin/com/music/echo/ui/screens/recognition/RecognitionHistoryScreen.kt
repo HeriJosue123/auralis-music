@@ -99,9 +99,9 @@ fun RecognitionHistoryScreen(navController: NavController) {
       filteredItems.groupBy { item ->
         val date = item.recognizedAt.toLocalDate()
         when {
-          date == today -> "Today"
-          date == today.minusDays(1) -> "Yesterday"
-          date >= today.minusDays(7) -> "This Week"
+          date == today -> "Hoy"
+          date == today.minusDays(1) -> "Ayer"
+          date >= today.minusDays(7) -> "Esta semana"
           else -> item.recognizedAt.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
         }
       }
@@ -238,7 +238,7 @@ fun RecognitionHistoryScreen(navController: NavController) {
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "No recognition history",
+                text = "No hay historial de reconocimiento",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -257,7 +257,7 @@ fun RecognitionHistoryScreen(navController: NavController) {
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "No results for \"${query.text}\"",
+                text = "Sin resultados para «${query.text}»",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )

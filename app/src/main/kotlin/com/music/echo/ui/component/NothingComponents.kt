@@ -525,7 +525,7 @@ fun NothingSwitch(
             Modifier
           },
         )
-        .semantics { stateDescription = if (checked) "On" else "Off" }
+        .semantics { stateDescription = if (checked) "Sí" else "No" }
         .padding(4.dp),
     contentAlignment = Alignment.CenterStart,
   ) {

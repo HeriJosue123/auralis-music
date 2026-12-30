@@ -112,7 +112,7 @@ constructor(
         _uiState.update {
           it.copy(
             isLoading = false,
-            error = e.message ?: "Failed to load tracks",
+            error = e.message ?: "No se pudieron cargar las canciones",
           )
         }
         false

@@ -72,6 +72,6 @@ object IpLocationRepository {
         Timber.e(e, "Error fetching IP location")
       }
 
-      Result.failure(Exception("Could not determine location from IP."))
+      Result.failure(Exception("No se pudo obtener tu ubicación."))
     }
 }

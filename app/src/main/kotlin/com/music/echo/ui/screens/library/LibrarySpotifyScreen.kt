@@ -315,7 +315,7 @@ fun LibrarySpotifyScreen(
         }
 
         val showLikedSongs =
-          playlistQuery.isBlank() || "liked songs".contains(playlistQuery.trim().lowercase())
+          playlistQuery.isBlank() || "liked songs canciones que te gustan".contains(playlistQuery.trim().lowercase())
 
         if (!showLikedSongs && filteredAndSortedPlaylists.isEmpty()) {
           item(
@@ -339,7 +339,7 @@ fun LibrarySpotifyScreen(
                     .padding(horizontal = 16.dp, vertical = 2.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .clickable {
-                      val titleEnc = Uri.encode("Liked Songs")
+                      val titleEnc = Uri.encode("Canciones que te gustan")
                       val coverEnc = Uri.encode(SPOTIFY_LIKED_SONGS_COVER)
                       navController.navigate(
                         "spotify_playlist/liked?title=$titleEnc&cover=$coverEnc",
@@ -408,7 +408,7 @@ fun LibrarySpotifyScreen(
             span = { GridItemSpan(maxLineSpan) },
           ) { playlist ->
             val coverUrl = SpotifyMapper.getPlaylistThumbnail(playlist)
-            val countText = playlist.tracks?.total?.let { "$it songs" } ?: "Playlist"
+            val countText = playlist.tracks?.total?.let { "$it canciones" } ?: "Playlist"
             Surface(
               shape = RoundedCornerShape(16.dp),
               color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -515,7 +515,7 @@ fun LibrarySpotifyScreen(
                 fillMaxWidth = true,
                 modifier =
                   Modifier.fillMaxWidth().clickable {
-                    val titleEnc = Uri.encode("Liked Songs")
+                    val titleEnc = Uri.encode("Canciones que te gustan")
                     val coverEnc = Uri.encode(SPOTIFY_LIKED_SONGS_COVER)
                     navController.navigate("spotify_playlist/liked?title=$titleEnc&cover=$coverEnc")
                   },
@@ -528,7 +528,7 @@ fun LibrarySpotifyScreen(
             key = { it.id },
           ) { playlist ->
             val coverUrl = SpotifyMapper.getPlaylistThumbnail(playlist)
-            val countText = playlist.tracks?.total?.let { "$it songs" } ?: ""
+            val countText = playlist.tracks?.total?.let { "$it canciones" } ?: ""
 
             GridItem(
               title = {
@@ -890,7 +890,7 @@ private fun SpotifyProfileHeader(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-              text = "$playlistCount playlists • $likedSongsCount liked",
+              text = "$playlistCount listas • $likedSongsCount me gusta",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               maxLines = 1,
@@ -904,7 +904,7 @@ private fun SpotifyProfileHeader(
         FilledTonalIconButton(onClick = onSettingsClick) {
           Icon(
             painter = painterResource(R.drawable.settings),
-            contentDescription = "Spotify settings",
+            contentDescription = "Ajustes de Spotify",
             modifier = Modifier.size(18.dp),
           )
         }
@@ -916,7 +916,7 @@ private fun SpotifyProfileHeader(
         ) {
           Icon(
             painter = painterResource(R.drawable.cached),
-            contentDescription = "Refresh",
+            contentDescription = "Actualizar",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
           )
