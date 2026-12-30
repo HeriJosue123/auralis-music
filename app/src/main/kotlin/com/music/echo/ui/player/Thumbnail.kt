@@ -122,8 +122,20 @@ data class ThumbnailDimensions(
 
 @Immutable data class MediaItemsData(val items: List<MediaItem>, val currentIndex: Int)
 
+/** Smallest space kept above and below the portrait artwork. */
+internal val ArtworkVerticalGap = 12.dp
+
+private val HeaderMaxHeight = 48.dp
+private val HeaderMinHeight = 8.dp
+
+/** Empty space above the portrait artwork: given up on short screens so the artwork stays full size. */
+internal fun portraitHeaderHeight(availableWidth: Dp, availableHeight: Dp): Dp {
+  val artwork = availableWidth - (PlayerHorizontalPadding * 2) + (ArtworkVerticalGap * 2)
+  return (availableHeight - artwork).coerceIn(HeaderMinHeight, HeaderMaxHeight)
+}
+
 @Stable
-private fun calculateThumbnailDimensions(
+internal fun calculateThumbnailDimensions(
   containerWidth: Dp,
   containerHeight: Dp = containerWidth,
   horizontalPadding: Dp = PlayerHorizontalPadding,
@@ -135,7 +147,10 @@ private fun calculateThumbnailDimensions(
     if (isLandscape) {
       minOf(containerWidth, containerHeight) - (horizontalPadding * 2)
     } else {
-      containerWidth - (horizontalPadding * 2)
+      // On short screens the controls leave less height than width. The artwork has to shrink with
+      // it, or it is squeezed into a rectangle with bars on the sides and touches the controls.
+      minOf(containerWidth - (horizontalPadding * 2), containerHeight - (ArtworkVerticalGap * 2))
+        .coerceAtLeast(0.dp)
     }
   return ThumbnailDimensions(
     itemWidth = containerWidth,
@@ -406,81 +421,85 @@ fun Thumbnail(
       modifier =
         Modifier.fillMaxSize().then(if (!isLandscape) Modifier.statusBarsPadding() else Modifier),
     ) {
-      Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = if (isLandscape) Arrangement.Center else Arrangement.Top,
-      ) {
-        if (!isLandscape) {
-          ThumbnailHeader(
-            queueTitle = queueTitle,
-            albumTitle = mediaMetadata?.album?.title,
-            textColor = textBackgroundColor,
-          )
-        }
-
-        BoxWithConstraints(
-          contentAlignment = Alignment.Center,
-          modifier =
-            if (isLandscape) {
-              Modifier.weight(1f, false)
-            } else {
-              Modifier.fillMaxSize()
-            },
+      BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val headerHeight = portraitHeaderHeight(maxWidth, maxHeight)
+        Column(
+          modifier = Modifier.fillMaxSize(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = if (isLandscape) Arrangement.Center else Arrangement.Top,
         ) {
-          val dimensions =
-            remember(maxWidth, maxHeight, isLandscape, thumbnailCornerRadius) {
-              calculateThumbnailDimensions(
-                containerWidth = maxWidth,
-                containerHeight = maxHeight,
-                cornerRadius = thumbnailCornerRadius.dp,
-                isLandscape = isLandscape,
-              )
-            }
-
-          val onSeekCallback = remember {
-            { direction: String, showEffect: Boolean ->
-              seekDirection = direction
-              showSeekEffect = showEffect
-            }
+          if (!isLandscape) {
+            ThumbnailHeader(
+              queueTitle = queueTitle,
+              albumTitle = mediaMetadata?.album?.title,
+              textColor = textBackgroundColor,
+              emptyHeight = headerHeight,
+            )
           }
 
-          val isScrollEnabled by
-            remember(swipeThumbnail) { derivedStateOf { swipeThumbnail && isPlayerExpanded() } }
-
-          LazyHorizontalGrid(
-            state = thumbnailLazyGridState,
-            rows = GridCells.Fixed(1),
-            flingBehavior = rememberSnapFlingBehavior(thumbnailSnapLayoutInfoProvider),
-            userScrollEnabled = isScrollEnabled,
+          BoxWithConstraints(
+            contentAlignment = Alignment.Center,
             modifier =
               if (isLandscape) {
-                Modifier.size(dimensions.thumbnailSize + (PlayerHorizontalPadding * 2))
+                Modifier.weight(1f, false)
               } else {
                 Modifier.fillMaxSize()
               },
           ) {
-            items(
-              items = mediaItems,
-              key = { item -> item.mediaId.ifEmpty { "unknown_${item.hashCode()}" } },
-            ) { item ->
-              ThumbnailItem(
-                item = item,
-                dimensions = dimensions,
-                hidePlayerThumbnail = hidePlayerThumbnail,
-                cropAlbumArt = cropAlbumArt,
-                textBackgroundColor = textBackgroundColor,
-                layoutDirection = layoutDirection,
-                onSeek = onSeekCallback,
-                playerConnection = playerConnection,
-                context = context,
-                lazyGridState = thumbnailLazyGridState,
-                isLandscape = isLandscape,
-                isListenTogetherGuest = isListenTogetherGuest,
-                currentMediaId = mediaMetadata?.id,
-                currentMediaThumbnail = mediaMetadata?.thumbnailUrl,
-                playerBackground = playerBackground,
-              )
+            val dimensions =
+              remember(maxWidth, maxHeight, isLandscape, thumbnailCornerRadius) {
+                calculateThumbnailDimensions(
+                  containerWidth = maxWidth,
+                  containerHeight = maxHeight,
+                  cornerRadius = thumbnailCornerRadius.dp,
+                  isLandscape = isLandscape,
+                )
+              }
+
+            val onSeekCallback = remember {
+              { direction: String, showEffect: Boolean ->
+                seekDirection = direction
+                showSeekEffect = showEffect
+              }
+            }
+
+            val isScrollEnabled by
+              remember(swipeThumbnail) { derivedStateOf { swipeThumbnail && isPlayerExpanded() } }
+
+            LazyHorizontalGrid(
+              state = thumbnailLazyGridState,
+              rows = GridCells.Fixed(1),
+              flingBehavior = rememberSnapFlingBehavior(thumbnailSnapLayoutInfoProvider),
+              userScrollEnabled = isScrollEnabled,
+              modifier =
+                if (isLandscape) {
+                  Modifier.size(dimensions.thumbnailSize + (PlayerHorizontalPadding * 2))
+                } else {
+                  Modifier.fillMaxSize()
+                },
+            ) {
+              items(
+                items = mediaItems,
+                key = { item -> item.mediaId.ifEmpty { "unknown_${item.hashCode()}" } },
+              ) { item ->
+                ThumbnailItem(
+                  item = item,
+                  dimensions = dimensions,
+                  hidePlayerThumbnail = hidePlayerThumbnail,
+                  cropAlbumArt = cropAlbumArt,
+                  textBackgroundColor = textBackgroundColor,
+                  layoutDirection = layoutDirection,
+                  onSeek = onSeekCallback,
+                  playerConnection = playerConnection,
+                  context = context,
+                  lazyGridState = thumbnailLazyGridState,
+                  isLandscape = isLandscape,
+                  isListenTogetherGuest = isListenTogetherGuest,
+                  currentMediaId = mediaMetadata?.id,
+                  currentMediaThumbnail = mediaMetadata?.thumbnailUrl,
+                  playerBackground = playerBackground,
+                )
+              }
             }
           }
         }
@@ -510,6 +529,7 @@ private fun ThumbnailHeader(
   queueTitle: String?,
   albumTitle: String?,
   textColor: Color,
+  emptyHeight: Dp,
   modifier: Modifier = Modifier,
 ) {
   val listenTogetherManager = LocalListenTogetherManager.current
@@ -537,7 +557,7 @@ private fun ThumbnailHeader(
       }
     }
   } else {
-    Spacer(modifier = Modifier.height(48.dp))
+    Spacer(modifier = Modifier.height(emptyHeight))
   }
 }
 

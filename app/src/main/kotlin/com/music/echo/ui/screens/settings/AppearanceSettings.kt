@@ -1163,7 +1163,7 @@ fun AppearanceSettings(
                 buildList {
                   add(
                     Material3SettingsItem(
-                      isHighlighted = (activeHighlightKey == stringResource(R.string.legacy_icon)),
+                      isHighlighted = (activeHighlightKey == "Icono de la app"),
                       icon = painterResource(R.drawable.grid_view),
                       title = { Text("Icono de la app") },
                       description = { Text("Elige el icono de la app") },

@@ -174,98 +174,24 @@ fun AppIconSettingsScreen(
   ) { innerPadding ->
     val icons =
       listOf(
-          AppIconOption(
-            AppIconType.CRAFT,
-            "Craft",
-            "Icono Craft, por CR3TO_",
-            R.mipmap.ic_launcher_craft,
-          ),
-          AppIconOption(
-            AppIconType.SADIE,
-            "Sadie Sink",
-            "Sadie Sink, a petición de la comunidad",
-            R.mipmap.ic_launcher_sadie,
-          ),
-          AppIconOption(
-            AppIconType.BILLIE_EILISH,
-            "Billie Eilish",
-            "Billie Eilish, sugerido por Lalo salamanca",
-            R.mipmap.billie_eilish_icon,
-          ),
-          AppIconOption(
-            AppIconType.CAT,
-            "Icono de gato",
-            "Icono de gato en tono rosado",
-            R.mipmap.cat_icon,
-          ),
-          AppIconOption(
-            AppIconType.CRAZY_BLUE,
-            "Icono azul intenso",
-            "Un icono azul muy vivo",
-            R.mipmap.crazy_blue_icon,
-          ),
-          AppIconOption(
-            AppIconType.ECHO_CAT,
-            "Gato Auralis",
-            "Un gato juguetón, por Alarp_Svc",
-            R.mipmap.echo_cat_icon,
-          ),
-          AppIconOption(
-            AppIconType.LEGACY,
-            "Icono clásico",
-            "El icono monocromo original",
-            R.mipmap.legacy_icon,
-          ),
-          AppIconOption(
-            AppIconType.DEFAULT,
-            "Icono nuevo",
-            "El icono estándar a color",
-            R.mipmap.ic_launcher,
-          ),
-          AppIconOption(
-            AppIconType.POOKIE,
-            "Icono Pookie",
-            "Un icono rosa y tierno",
-            R.mipmap.pookie_icon,
-          ),
-          AppIconOption(
-            AppIconType.SABRINA_CARPENTER,
-            "Sabrina Carpenter",
-            "Sugerido por notdieinganymore",
-            R.mipmap.ic_launcher_sabrina,
-          ),
-          AppIconOption(
-            AppIconType.SABRINA_CARPENTER_2,
-            "Sabrina Carpenter 2",
-            "Sugerido por Falvik",
-            R.mipmap.ic_launcher_sabrina2,
-          ),
-          AppIconOption(
-            AppIconType.SKY,
-            "Icono de cielo",
-            "Un icono con tema de cielo",
-            R.mipmap.sky_icon,
-          ),
-          AppIconOption(
-            AppIconType.NEON_GLASS,
-            "Vidrio neón",
-            "Icono futurista de vidrio neón brillante",
-            R.mipmap.ic_launcher_neon_glass,
-          ),
-          AppIconOption(
-            AppIconType.MILLIE_BOBBY_BROWN,
-            "Millie Bobby Brown",
-            "Millie Bobby Brown, a petición de la comunidad",
-            R.mipmap.ic_launcher_millie,
-          ),
-          AppIconOption(
-            AppIconType.GTA_6,
-            "GTA 6",
-            "Atardecer de Vice City con palmeras",
-            R.mipmap.ic_launcher_gta6,
-          ),
-        )
-        .sortedBy { it.title.lowercase() }
+        AppIconOption(AppIconType.DEFAULT, "Auralis", "El original, a color sobre negro", R.mipmap.ic_launcher),
+        AppIconOption(AppIconType.MONO, "Blanco y negro", "El logo en blanco sobre negro", R.mipmap.ic_auralis_mono),
+        AppIconOption(AppIconType.GRAPHITE, "Grafito", "A color sobre gris oscuro", R.mipmap.ic_auralis_graphite),
+        AppIconOption(AppIconType.LIGHT, "Claro", "A color sobre blanco", R.mipmap.ic_auralis_light),
+        AppIconOption(AppIconType.INK, "Tinta", "El logo en negro sobre blanco", R.mipmap.ic_auralis_ink),
+        AppIconOption(
+          AppIconType.GRADIENT,
+          "Degradado",
+          "El logo en blanco sobre los colores de Auralis",
+          R.mipmap.ic_auralis_gradient,
+        ),
+        AppIconOption(AppIconType.HEART, "Corazón", "Un corazón con la A de Auralis", R.mipmap.ic_auralis_heart),
+        AppIconOption(AppIconType.BUTTERFLY, "Mariposa", "Una mariposa de colores", R.mipmap.ic_auralis_butterfly),
+        AppIconOption(AppIconType.CAT, "Gatito", "Un gatito con audífonos", R.mipmap.ic_auralis_cat),
+        AppIconOption(AppIconType.SKULL, "Calavera", "Una calavera con audífonos", R.mipmap.ic_auralis_skull),
+        AppIconOption(AppIconType.GAME, "Gamer", "Un control de videojuegos", R.mipmap.ic_auralis_game),
+        AppIconOption(AppIconType.FIRE, "Fuego", "Una llama con la A de Auralis", R.mipmap.ic_auralis_fire),
+      )
 
     Column(
       modifier =

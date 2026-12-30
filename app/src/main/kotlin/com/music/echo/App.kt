@@ -33,6 +33,7 @@ import echo.music.iad1tya.utils.CrashHandler
 import echo.music.iad1tya.utils.SessionSecurity
 import echo.music.iad1tya.utils.LocalAlbumArtFetcher
 import echo.music.iad1tya.utils.YouTubeThumbnailFallbackInterceptor
+import echo.music.iad1tya.utils.applyDefaultPlayerStyle
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.reportException
 import java.net.Authenticator
@@ -172,6 +173,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
   }
 
   private suspend fun initializeSettings() {
+    dataStore.edit { it.applyDefaultPlayerStyle() }
     val settings = dataStore.data.first()
     val locale = Locale.getDefault()
     val languageTag = locale.language

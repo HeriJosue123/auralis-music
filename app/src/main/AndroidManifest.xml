@@ -226,12 +226,168 @@
         </activity-alias>
 
         <activity-alias
+            android:name=".MainActivityMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_mono"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_mono"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_light"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_light"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_ink"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_ink"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityGradient"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_gradient"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_gradient"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_graphite"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_graphite"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisHeart"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_heart"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_heart"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisButterfly"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_butterfly"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_butterfly"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisCat"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_cat"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_cat"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisSkull"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_skull"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_skull"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisGame"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_game"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_game"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityAuralisFire"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_auralis_fire"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_auralis_fire"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Retired icons. Keep these aliases: whoever picked one has it as their only enabled launcher
+             entry, so removing it would make the app vanish from their home screen after updating. -->
+        <activity-alias
             android:name=".MainActivityLegacy"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/legacy_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/legacy_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -243,9 +399,9 @@
             android:name=".MainActivityStatic"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_static"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_static_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -257,9 +413,9 @@
             android:name=".MainActivityCat"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/cat_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/cat_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -271,9 +427,9 @@
             android:name=".MainActivityCrazyBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/crazy_blue_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/crazy_blue_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -285,9 +441,9 @@
             android:name=".MainActivityPookie"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/pookie_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/pookie_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -299,9 +455,9 @@
             android:name=".MainActivitySky"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/sky_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/sky_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -313,9 +469,9 @@
             android:name=".MainActivityEchoCat"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/echo_cat_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/echo_cat_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -323,22 +479,13 @@
             </intent-filter>
         </activity-alias>
 
-        
-
-        
-        
-
-        
-
-        
-
         <activity-alias
             android:name=".MainActivityBillieEilish"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/billie_eilish_icon"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/billie_eilish_icon_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -350,9 +497,9 @@
             android:name=".MainActivitySabrina"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_sabrina"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_sabrina_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -364,9 +511,9 @@
             android:name=".MainActivitySabrina2"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_sabrina2"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_sabrina2_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -374,14 +521,13 @@
             </intent-filter>
         </activity-alias>
 
-
         <activity-alias
             android:name=".MainActivityCraft"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_craft"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_craft_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -393,9 +539,9 @@
             android:name=".MainActivitySadie"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_sadie"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_sadie_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -407,9 +553,9 @@
             android:name=".MainActivityNeonGlass"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_neon_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_neon_glass_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -421,9 +567,9 @@
             android:name=".MainActivityMillie"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_millie"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_millie_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -435,15 +581,16 @@
             android:name=".MainActivityGta6"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gta6"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_gta6_round"
+            android:roundIcon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.FileProvider"

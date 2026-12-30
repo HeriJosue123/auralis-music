@@ -1,8 +1,11 @@
 package echo.music.iad1tya.utils
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.pm.PackageManager
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -12,62 +15,40 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class IconUtilsTest {
+  private val context: Context = RuntimeEnvironment.getApplication()
+  private val aliases = AppIconType.entries.map { it.alias } + IconUtils.RETIRED_ALIASES
+
+  private fun enabled() =
+    aliases.filter {
+      context.packageManager.getComponentEnabledSetting(
+        ComponentName(context, "echo.music.iad1tya.$it"),
+      ) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }
+
   @Test
-  fun appIconTypesHaveUniquePersistedValues() {
-    val values = AppIconType.entries.map { it.value }
-    assertEquals(values.size, values.toSet().size)
-    assertEquals(20, AppIconType.GTA_6.value)
+  fun setIconLeavesOnlyTheChosenAliasEnabled() {
+    AppIconType.entries.forEach {
+      IconUtils.setIcon(context, it)
+      assertEquals(listOf(it.alias), enabled())
+    }
   }
 
   @Test
-  fun setIconEnablesOnlySelectedAliasIncludingGta6() {
-    val context = RuntimeEnvironment.getApplication()
-    val pm = context.packageManager
-
-    val aliases =
-      listOf(
-        "echo.music.iad1tya.MainActivityAlias",
-        "echo.music.iad1tya.MainActivityLegacy",
-        "echo.music.iad1tya.MainActivityStatic",
-        "echo.music.iad1tya.MainActivityCat",
-        "echo.music.iad1tya.MainActivityCrazyBlue",
-        "echo.music.iad1tya.MainActivityPookie",
-        "echo.music.iad1tya.MainActivitySky",
-        "echo.music.iad1tya.MainActivityEchoCat",
-        "echo.music.iad1tya.MainActivityBillieEilish",
-        "echo.music.iad1tya.MainActivitySabrina",
-        "echo.music.iad1tya.MainActivitySabrina2",
-        "echo.music.iad1tya.MainActivityCraft",
-        "echo.music.iad1tya.MainActivitySadie",
-        "echo.music.iad1tya.MainActivityNeonGlass",
-        "echo.music.iad1tya.MainActivityMillie",
-        "echo.music.iad1tya.MainActivityGta6",
-      )
-
-    IconUtils.setIcon(context, AppIconType.GTA_6)
-
-    val gta6Component = ComponentName(context, "echo.music.iad1tya.MainActivityGta6")
-    assertEquals(
+  fun choosingAnIconTurnsOffARetiredOne() {
+    context.packageManager.setComponentEnabledSetting(
+      ComponentName(context, "echo.music.iad1tya.MainActivitySky"),
       PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-      pm.getComponentEnabledSetting(gta6Component),
+      PackageManager.DONT_KILL_APP,
     )
-    aliases
-      .filter { it != "echo.music.iad1tya.MainActivityGta6" }
-      .forEach { other ->
-        assertEquals(
-          PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-          pm.getComponentEnabledSetting(ComponentName(context, other)),
-        )
-      }
+    IconUtils.setIcon(context, AppIconType.MONO)
+    assertEquals(listOf(AppIconType.MONO.alias), enabled())
+  }
 
-    IconUtils.setIcon(context, AppIconType.DEFAULT)
-    assertEquals(
-      PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-      pm.getComponentEnabledSetting(ComponentName(context, "echo.music.iad1tya.MainActivityAlias")),
-    )
-    assertEquals(
-      PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-      pm.getComponentEnabledSetting(gta6Component),
-    )
+  @Test
+  fun everyAliasIsDeclaredInTheManifest() {
+    val manifest = File("src/main/AndroidManifest.xml").readText()
+    assertEquals(aliases.size, aliases.toSet().size)
+    aliases.forEach { assertTrue(it, manifest.contains("android:name=\".$it\"")) }
+    assertEquals(aliases.size, Regex("<activity-alias").findAll(manifest).count())
   }
 }
