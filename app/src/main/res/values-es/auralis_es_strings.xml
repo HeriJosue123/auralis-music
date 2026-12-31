@@ -143,6 +143,7 @@
     <string name="collapse_nav_bar_on_scroll_desc">Reduce la barra inferior a un botón de Inicio y pone el mini reproductor a su lado mientras te desplazas</string>
     <string name="ai_provider_aimlapi_help_desc">Configura la clave de API y el modelo de AI/ML API</string>
     <string name="live_preview">Vista previa en vivo</string>
+    <string name="theme_mode_auralis_desc">Negro puro con blanco, el estilo original de la app</string>
     <string name="theme_mode_monochrome">Monocromo</string>
     <string name="theme_mode_monochrome_desc">Escala de grises pura con mucho contraste</string>
     <string name="theme_mode_nothing">Nothing</string>

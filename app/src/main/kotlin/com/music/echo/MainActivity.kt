@@ -221,6 +221,7 @@ import echo.music.iad1tya.ui.theme.echomusicTheme
 import echo.music.iad1tya.ui.theme.extractThemeColor
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.rememberAppTheme
 import echo.music.iad1tya.ui.utils.appBarScrollBehavior
 import echo.music.iad1tya.ui.utils.resetHeightOffset
 import echo.music.iad1tya.utils.SyncUtils
@@ -651,16 +652,14 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    // Auralis Music: fixed identity — always dark with pure black backgrounds, regardless of
-    // DarkModeKey / PureBlackKey or the system setting (see AuralisColorScheme in Theme.kt).
-    val useDarkTheme = true
+    val appTheme = rememberAppTheme()
+    val useDarkTheme = appTheme.isDark
 
     LaunchedEffect(useDarkTheme) { setSystemBarAppearance(useDarkTheme) }
 
-    val pureBlack = true
-    val isMonochrome = true
-    // Auralis keeps its fixed monochrome identity: the upstream "Nothing" theme is never applied.
-    val isNothingTheme = false
+    val pureBlack = appTheme.isPureBlack
+    val isMonochrome = appTheme.isMonochrome
+    val isNothingTheme = appTheme.isNothing
 
     val (selectedThemeColorInt) =
       rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
@@ -719,6 +718,7 @@ class MainActivity : ComponentActivity() {
     }
 
     echomusicTheme(
+      isAuralis = appTheme.isAuralis,
       darkTheme = useDarkTheme,
       pureBlack = pureBlack,
       isMonochrome = isMonochrome,

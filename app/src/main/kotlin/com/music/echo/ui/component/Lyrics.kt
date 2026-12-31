@@ -22,7 +22,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -113,7 +112,6 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.api.KiloPreset
 import echo.music.iad1tya.constants.AiProviderKey
 import echo.music.iad1tya.constants.AutoTranslateKey
-import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.DeeplApiKey
 import echo.music.iad1tya.constants.DeeplFormalityKey
 import echo.music.iad1tya.constants.LyricsAnimationStyle
@@ -169,12 +167,12 @@ import echo.music.iad1tya.lyrics.LyricsUtils.romanizeKorean
 import echo.music.iad1tya.lyrics.LyricsUtils.romanizePunjabi
 import echo.music.iad1tya.ui.component.shimmer.ShimmerHost
 import echo.music.iad1tya.ui.component.shimmer.TextPlaceholder
-import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.screens.settings.LyricsPosition
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.LocalAppTheme
 import echo.music.iad1tya.ui.utils.fadingEdge
 import echo.music.iad1tya.utils.ComposeToImage
 import echo.music.iad1tya.utils.rememberEnumPreference
@@ -253,12 +251,7 @@ fun Lyrics(
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
 
-  val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-  val isSystemInDarkTheme = isSystemInDarkTheme()
-  val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme) {
-      if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
-    }
+  val useDarkTheme = LocalAppTheme.current.isDark
 
   val currentSongRomanize = currentSong?.song?.romanizeLyrics ?: true
   val parsedLines = remember(lyrics) { lyrics?.let(::parseLyrics).orEmpty() }

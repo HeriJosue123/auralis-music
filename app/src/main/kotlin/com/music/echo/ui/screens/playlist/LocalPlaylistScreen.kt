@@ -15,7 +15,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,7 +123,6 @@ import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.LocalSyncUtils
 import echo.music.iad1tya.R
-import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.PlaylistEditLockKey
 import echo.music.iad1tya.constants.PlaylistSongSortDescendingKey
 import echo.music.iad1tya.constants.PlaylistSongSortType
@@ -154,10 +152,10 @@ import echo.music.iad1tya.ui.menu.CustomThumbnailMenu
 import echo.music.iad1tya.ui.menu.LocalPlaylistMenu
 import echo.music.iad1tya.ui.menu.SelectionSongMenu
 import echo.music.iad1tya.ui.menu.SongMenu
-import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.LocalAppTheme
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.launchSafely
 import echo.music.iad1tya.utils.listItemShape
@@ -937,10 +935,8 @@ fun LocalPlaylistHeader(
       }
     }
 
-  val (darkMode, _) = rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-
   val cropColor = MaterialTheme.colorScheme
-  val darkTheme = darkMode == DarkMode.ON || (darkMode == DarkMode.AUTO && isSystemInDarkTheme())
+  val darkTheme = LocalAppTheme.current.isDark
 
   val editCoverTitle = stringResource(R.string.edit_playlist_cover)
   val playlistSyncedMsg = stringResource(R.string.playlist_synced)

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,12 +67,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil3.compose.AsyncImage
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.AuralisThemeKey
 import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.IsMonochromeThemeKey
 import echo.music.iad1tya.constants.IsNothingThemeKey
@@ -81,6 +85,7 @@ import echo.music.iad1tya.constants.SelectedThemeColorKey
 import echo.music.iad1tya.ui.component.NothingDottedDivider
 import echo.music.iad1tya.ui.component.NothingSectionHeader
 import echo.music.iad1tya.ui.component.NothingSwitch
+import echo.music.iad1tya.ui.theme.AuralisColorScheme
 import echo.music.iad1tya.ui.theme.DefaultThemeColor
 import echo.music.iad1tya.ui.theme.NothingDarkTokens
 import echo.music.iad1tya.ui.theme.NothingFonts
@@ -95,14 +100,16 @@ import echo.music.iad1tya.utils.rememberPreference
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
+  val (isAuralis, onAuralisChange) = rememberPreference(AuralisThemeKey, defaultValue = true)
   val (darkMode, onDarkModeChange) = rememberEnumPreference(DarkModeKey, DarkMode.AUTO)
   val (pureBlack, onPureBlackChangeRaw) = rememberPreference(PureBlackKey, defaultValue = false)
   val (_, onPureBlackMiniPlayerChange) =
     rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
   val (isMonochrome, onMonochromeChange) =
     rememberPreference(IsMonochromeThemeKey, defaultValue = false)
-  val (isNothingTheme, onNothingThemeChange) =
+  val (nothingPref, onNothingThemeChange) =
     rememberPreference(IsNothingThemeKey, defaultValue = false)
+  val isNothingTheme = nothingPref && !isAuralis
 
   val onPureBlackChange: (Boolean) -> Unit = { enabled ->
     onPureBlackChangeRaw(enabled)
@@ -114,6 +121,12 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
   val selectedThemeColor = Color(selectedThemeColorInt)
 
   val handleColorSelection: (Color) -> Unit = { color ->
+    if (isAuralis) {
+      // Picking a color from the black theme must not jump to a light screen.
+      onDarkModeChange(DarkMode.ON)
+      onPureBlackChange(false)
+      onAuralisChange(false)
+    }
     onNothingThemeChange(false)
     onMonochromeChange(false)
     onSelectedThemeColorChange(color.toArgb())
@@ -193,6 +206,102 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+          AuralisThemeCard(isSelected = isAuralis, onClick = { onAuralisChange(true) })
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = stringResource(R.string.dark_theme_follow_system),
+              icon = Icons.Rounded.BrightnessAuto,
+              isSelected = !isAuralis && !isNothingTheme && darkMode == DarkMode.AUTO && !isMonochrome,
+              onClick = {
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.AUTO)
+                onPureBlackChange(false)
+                onMonochromeChange(false)
+                onAuralisChange(false)
+              },
+            )
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = "Claro",
+              icon = Icons.Rounded.LightMode,
+              isSelected = !isAuralis && !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
+              onClick = {
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.OFF)
+                onPureBlackChange(false)
+                onMonochromeChange(false)
+                onAuralisChange(false)
+              },
+            )
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = "Oscuro",
+              icon = Icons.Rounded.DarkMode,
+              isSelected =
+                !isAuralis && !isNothingTheme && darkMode == DarkMode.ON && !pureBlack && !isMonochrome,
+              onClick = {
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.ON)
+                onPureBlackChange(false)
+                onMonochromeChange(false)
+                onAuralisChange(false)
+              },
+            )
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = "AMOLED",
+              icon = Icons.Rounded.Contrast,
+              isSelected = !isAuralis && !isNothingTheme && pureBlack && !isMonochrome,
+              onClick = {
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.ON)
+                onPureBlackChange(true)
+                onMonochromeChange(false)
+                onAuralisChange(false)
+              },
+            )
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = stringResource(R.string.theme_mode_monochrome),
+              painter = painterResource(R.drawable.ic_monochrome_mode),
+              isSelected = !isAuralis && !isNothingTheme && isMonochrome && !pureBlack,
+              onClick = {
+                onNothingThemeChange(false)
+                onMonochromeChange(true)
+                onPureBlackChange(false)
+                onAuralisChange(false)
+              },
+            )
+            ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = "Monocromo OLED",
+              painter = painterResource(R.drawable.ic_monochrome_mode),
+              isSelected = !isAuralis && !isNothingTheme && isMonochrome && pureBlack,
+              onClick = {
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.ON)
+                onMonochromeChange(true)
+                onPureBlackChange(true)
+                onAuralisChange(false)
+              },
+            )
+          }
+
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -207,6 +316,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
                 onMonochromeChange(false)
+                onAuralisChange(false)
               },
             )
             NothingThemeModeCard(
@@ -219,94 +329,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
-              },
-            )
-          }
-
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = stringResource(R.string.dark_theme_follow_system),
-              icon = Icons.Rounded.BrightnessAuto,
-              isSelected = !isNothingTheme && darkMode == DarkMode.AUTO && !isMonochrome,
-              onClick = {
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.AUTO)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
-              },
-            )
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = "Claro",
-              icon = Icons.Rounded.LightMode,
-              isSelected = !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
-              onClick = {
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.OFF)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
-              },
-            )
-          }
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = "Oscuro",
-              icon = Icons.Rounded.DarkMode,
-              isSelected =
-                !isNothingTheme && darkMode == DarkMode.ON && !pureBlack && !isMonochrome,
-              onClick = {
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
-              },
-            )
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = "AMOLED",
-              icon = Icons.Rounded.Contrast,
-              isSelected = !isNothingTheme && pureBlack && !isMonochrome,
-              onClick = {
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onPureBlackChange(true)
-                onMonochromeChange(false)
-              },
-            )
-          }
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = stringResource(R.string.theme_mode_monochrome),
-              painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isNothingTheme && isMonochrome && !pureBlack,
-              onClick = {
-                onNothingThemeChange(false)
-                onMonochromeChange(true)
-                onPureBlackChange(false)
-              },
-            )
-            ThemeModeCard(
-              modifier = Modifier.weight(1f),
-              title = "Monocromo OLED",
-              painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isNothingTheme && isMonochrome && pureBlack,
-              onClick = {
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onMonochromeChange(true)
-                onPureBlackChange(true)
+                onAuralisChange(false)
               },
             )
           }
@@ -375,7 +398,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                 )
               }
             }
-            val isDynamic = selectedThemeColor == DefaultThemeColor
+            val isDynamic = !isAuralis && selectedThemeColor == DefaultThemeColor
             Row(
               modifier =
                 Modifier.fillMaxWidth()
@@ -446,7 +469,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               }
             }
 
-            AnimatedVisibility(visible = !isDynamic && !isNothingTheme) {
+            AnimatedVisibility(visible = !isAuralis && !isDynamic && !isNothingTheme) {
               HsvColorPicker(
                 initialColor =
                   if (selectedThemeColor == DefaultThemeColor) Color(0xFF1E88E5)
@@ -457,6 +480,55 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
           }
         }
       }
+    }
+  }
+}
+
+/** Drawn in the Auralis colors whatever theme is active, so it previews what it applies. */
+@Composable
+internal fun AuralisThemeCard(isSelected: Boolean, onClick: () -> Unit) {
+  val colors = AuralisColorScheme
+  val shape = RoundedCornerShape(24.dp)
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(shape)
+        .background(colors.background)
+        .border(
+          width = if (isSelected) 2.dp else 1.dp,
+          color = if (isSelected) colors.primary else colors.outlineVariant,
+          shape = shape,
+        )
+        .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+        .padding(horizontal = 20.dp, vertical = 18.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    AsyncImage(
+      model = R.mipmap.ic_launcher,
+      contentDescription = null,
+      modifier = Modifier.size(56.dp).clip(CircleShape),
+    )
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(R.string.theme_mode_auralis),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = colors.onBackground,
+      )
+      Text(
+        text = stringResource(R.string.theme_mode_auralis_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+      )
+    }
+    if (isSelected) {
+      Icon(
+        painter = painterResource(R.drawable.check),
+        contentDescription = null,
+        tint = colors.primary,
+        modifier = Modifier.size(24.dp),
+      )
     }
   }
 }

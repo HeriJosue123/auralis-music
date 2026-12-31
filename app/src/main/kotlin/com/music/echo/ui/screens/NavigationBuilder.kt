@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -20,9 +19,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.music.innertube.pages.PodcastPage
-import echo.music.iad1tya.constants.DarkModeKey
-import echo.music.iad1tya.constants.IsNothingThemeKey
-import echo.music.iad1tya.constants.PureBlackKey
 import echo.music.iad1tya.echomusic.changelog.ChangelogScreen
 import echo.music.iad1tya.echomusic.commitscreen.CommitScreen
 import echo.music.iad1tya.echomusic.updater.UpdateScreen
@@ -57,7 +53,6 @@ import echo.music.iad1tya.ui.screens.settings.AppearanceSettingsSection
 import echo.music.iad1tya.ui.screens.settings.BackupAndRestore
 import echo.music.iad1tya.ui.screens.settings.BlockedArtistsScreen
 import echo.music.iad1tya.ui.screens.settings.ContentSettings
-import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.screens.settings.DislikedSongsScreen
 import echo.music.iad1tya.ui.screens.settings.EchoConnectSettingsScreen
 import echo.music.iad1tya.ui.screens.settings.GlassEffectSettings
@@ -71,8 +66,7 @@ import echo.music.iad1tya.ui.screens.settings.ThemeScreen
 import echo.music.iad1tya.ui.screens.settings.UpdateSettings
 import echo.music.iad1tya.ui.screens.settings.UptimeScreen
 import echo.music.iad1tya.ui.screens.settings.integrations.ListenTogetherSettings
-import echo.music.iad1tya.utils.rememberEnumPreference
-import echo.music.iad1tya.utils.rememberPreference
+import echo.music.iad1tya.ui.theme.LocalAppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
@@ -90,19 +84,7 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(Screens.Search.route) {
-    val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-    val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
-    val isSystemInDarkTheme = isSystemInDarkTheme()
-    val useDarkTheme =
-      remember(darkTheme, isSystemInDarkTheme) {
-        if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
-      }
-    val pureBlack =
-      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
-        !isNothingTheme && pureBlackEnabled && useDarkTheme
-      }
-    SearchScreen(navController = navController, pureBlack = pureBlack)
+    SearchScreen(navController = navController, pureBlack = LocalAppTheme.current.isAmoled)
   }
 
   composable(Screens.Library.route) { LibraryScreen(navController) }

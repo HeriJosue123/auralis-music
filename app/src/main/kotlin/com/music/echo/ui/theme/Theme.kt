@@ -1,10 +1,13 @@
 package echo.music.iad1tya.ui.theme
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -14,9 +17,13 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.rememberDynamicColorScheme
 import com.materialkolor.score.Score
 import echo.music.iad1tya.constants.AppFont
 import echo.music.iad1tya.constants.SelectedFontKey
@@ -24,7 +31,7 @@ import echo.music.iad1tya.utils.rememberPreference
 
 val DefaultThemeColor = Color(0xFFED5564)
 
-// Auralis Music: fixed monochrome identity — pure black backgrounds, white text/icons/actions,
+// Auralis Music default theme: monochrome identity — pure black backgrounds, white text/icons/actions,
 // neutral greys for secondary text, dividers and disabled states. No brand accent color.
 val AuralisColorScheme: ColorScheme =
   darkColorScheme(
@@ -67,13 +74,12 @@ val AuralisColorScheme: ColorScheme =
   )
 
 /**
- * Auralis Music theme. The signature is kept from upstream so every call site keeps compiling,
- * but [darkTheme], [pureBlack] and [themeColor] no longer change colors: the app always renders
- * [AuralisColorScheme].
+ * App theme. While [isAuralis] is on, the app renders [AuralisColorScheme] and the other parameters
+ * don't change colors; they apply once the user picks another theme in settings.
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun echomusicTheme(
+  isAuralis: Boolean = true,
   darkTheme: Boolean = isSystemInDarkTheme(),
   pureBlack: Boolean = false,
   isMonochrome: Boolean = false,
@@ -81,6 +87,7 @@ fun echomusicTheme(
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
+  val context = LocalContext.current
   val selectedFontValue by rememberPreference(SelectedFontKey, AppFont.PLUS_JAKARTA_SANS.value)
   val customFontPathValue by rememberPreference(echo.music.iad1tya.constants.CustomFontPathKey, "")
 
@@ -107,19 +114,86 @@ fun echomusicTheme(
       }
     }
 
-  // Auralis: the upstream "Nothing" theme is never active, but its locals are still provided so
-  // components that read them get the plain (non-Nothing) values.
+  val useSystemDynamicColor =
+    !isNothingTheme &&
+      !isMonochrome &&
+      (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+
+  val baseColorScheme =
+    if (isAuralis) {
+      AuralisColorScheme
+    } else if (isNothingTheme) {
+      remember(darkTheme) { nothingColorScheme(darkTheme) }
+    } else if (isMonochrome) {
+      val dynamicMono =
+        rememberDynamicColorScheme(
+          seedColor = Color(0xFF808080),
+          isDark = darkTheme,
+          specVersion = ColorSpec.SpecVersion.SPEC_2025,
+          style = PaletteStyle.Monochrome,
+        )
+      remember(dynamicMono) { dynamicMono.toGrayscaleColorScheme() }
+    } else if (useSystemDynamicColor) {
+      if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+      rememberDynamicColorScheme(
+        seedColor = themeColor,
+        isDark = darkTheme,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
+        style = PaletteStyle.TonalSpot,
+      )
+    }
+
+  val colorScheme =
+    remember(baseColorScheme, pureBlack, darkTheme, isAuralis, isNothingTheme) {
+      if (!isAuralis && !isNothingTheme && darkTheme && pureBlack) {
+        baseColorScheme.pureBlack(true)
+      } else {
+        baseColorScheme
+      }
+    }
+
+  val nothingTokens =
+    remember(darkTheme, isAuralis) {
+      if (darkTheme || isAuralis) NothingDarkTokens else NothingLightTokens
+    }
+
+  val activeTypography =
+    remember(isNothingTheme, brandFont) {
+      if (isNothingTheme) nothingTypography() else getTypography(brandFont)
+    }
+
+  val activeShapes =
+    if (isNothingTheme) {
+      remember { nothingShapes() }
+    } else {
+      MaterialTheme.shapes.copy(
+        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+      )
+    }
+
+  val appTheme =
+    remember(isAuralis, darkTheme, pureBlack, isMonochrome, isNothingTheme) {
+      if (isAuralis) AppTheme.Auralis
+      else
+        AppTheme(
+          isAuralis = false,
+          isDark = darkTheme,
+          isPureBlack = pureBlack,
+          isMonochrome = isMonochrome,
+          isNothing = isNothingTheme,
+        )
+    }
+
   CompositionLocalProvider(
-    LocalIsNothingTheme provides false,
-    LocalNothingTokens provides NothingDarkTokens,
+    LocalAppTheme provides appTheme,
+    LocalIsNothingTheme provides isNothingTheme,
+    LocalNothingTokens provides nothingTokens,
   ) {
     MaterialTheme(
-      colorScheme = AuralisColorScheme,
-      typography = getTypography(brandFont),
-      shapes =
-        androidx.compose.material3.MaterialTheme.shapes.copy(
-          extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
-        ),
+      colorScheme = colorScheme,
+      typography = activeTypography,
+      shapes = activeShapes,
       content = content,
     )
   }

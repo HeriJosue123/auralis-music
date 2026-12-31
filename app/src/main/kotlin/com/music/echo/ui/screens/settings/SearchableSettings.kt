@@ -2325,6 +2325,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         ),
         // Theme Screen
         SearchableSetting(
+          stringResource(R.string.theme_mode_auralis),
+          stringResource(R.string.theme_mode_auralis_desc),
+          "Apariencia",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
           stringResource(R.string.theme_mode),
           "Según el sistema, claro u oscuro",
           "Apariencia",

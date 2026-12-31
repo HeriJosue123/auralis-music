@@ -1028,6 +1028,8 @@
     <string name="seek_forward_ten_short">+10 s</string>
 
     <!-- Theme & UI -->
+    <string name="theme_mode_auralis" translatable="false">Auralis</string>
+    <string name="theme_mode_auralis_desc">Pure black with white, the original look of the app</string>
     <string name="theme_mode_monochrome">Monochrome</string>
     <string name="theme_mode_monochrome_desc">Pure neutral grayscale with high contrast</string>
     <string name="theme_mode_nothing">Nothing</string>

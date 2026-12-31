@@ -105,11 +105,9 @@ import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.CropAlbumArtKey
-import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.MiniPlayerBackgroundStyleKey
 import echo.music.iad1tya.constants.MiniPlayerHeight
 import echo.music.iad1tya.constants.PlayerBackgroundStyle
-import echo.music.iad1tya.constants.PureBlackKey
 import echo.music.iad1tya.constants.PureBlackMiniPlayerKey
 import echo.music.iad1tya.constants.SwipeSensitivityKey
 import echo.music.iad1tya.constants.SwipeThumbnailKey
@@ -130,12 +128,12 @@ import echo.music.iad1tya.ui.component.NothingCircularProgressArtwork
 import echo.music.iad1tya.ui.component.NothingMiniProgressLine
 import echo.music.iad1tya.ui.component.isGlassSupported
 import echo.music.iad1tya.ui.component.liquidGlass
-import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.LocalAppTheme
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.absoluteValue
@@ -206,15 +204,7 @@ fun MiniPlayer(
       )
     val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
 
-    val isSystemInDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
-    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-    val useDarkTheme =
-      remember(darkTheme, isSystemInDarkTheme) {
-        if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
-      }
-    val pureBlackGlobalPref by
-      rememberPreference(echo.music.iad1tya.constants.PureBlackKey, defaultValue = false)
-    val globalPureBlack = pureBlackGlobalPref && useDarkTheme
+    val globalPureBlack = LocalAppTheme.current.isAmoled
 
     val isFollowTheme = miniPlayerBackground == PlayerBackgroundStyle.DEFAULT
     val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
@@ -311,12 +301,8 @@ private fun NewMiniPlayer(
   val playerConnection = LocalPlayerConnection.current ?: return
 
   val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-  val isSystemInDarkTheme = isSystemInDarkTheme()
-  val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-  val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme) {
-      if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
-    }
+  val appTheme = LocalAppTheme.current
+  val useDarkTheme = appTheme.isDark
 
   val miniPlayerBackground by
     rememberEnumPreference(
@@ -324,9 +310,7 @@ private fun NewMiniPlayer(
       defaultValue = PlayerBackgroundStyle.DEFAULT,
     )
 
-  val pureBlackGlobalPref by
-    rememberPreference(echo.music.iad1tya.constants.PureBlackKey, defaultValue = false)
-  val globalPureBlack = pureBlackGlobalPref && useDarkTheme
+  val globalPureBlack = appTheme.isAmoled
   val isFollowTheme = miniPlayerBackground == PlayerBackgroundStyle.DEFAULT
   val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
 
@@ -782,12 +766,8 @@ private fun NewMiniPlayerSongInfo(
 private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = Modifier) {
   val playerConnection = LocalPlayerConnection.current ?: return
   val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-  val isSystemInDarkTheme = isSystemInDarkTheme()
-  val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
-  val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme) {
-      if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
-    }
+  val appTheme = LocalAppTheme.current
+  val useDarkTheme = appTheme.isDark
 
   val miniPlayerBackground by
     rememberEnumPreference(
@@ -795,9 +775,7 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
       defaultValue = PlayerBackgroundStyle.DEFAULT,
     )
 
-  val pureBlackGlobalPref by
-    rememberPreference(echo.music.iad1tya.constants.PureBlackKey, defaultValue = false)
-  val globalPureBlack = pureBlackGlobalPref && useDarkTheme
+  val globalPureBlack = appTheme.isAmoled
   val isFollowTheme = miniPlayerBackground == PlayerBackgroundStyle.DEFAULT
   val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
   val isNothing = MaterialTheme.isNothingTheme

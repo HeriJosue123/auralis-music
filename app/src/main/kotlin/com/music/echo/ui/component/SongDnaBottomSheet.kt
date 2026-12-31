@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -229,7 +228,7 @@ fun SongDnaBottomSheet(
           onClick = {
             scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
           },
-          modifier = Modifier.size(36.dp).background(Color.White.copy(alpha = 0.08f), CircleShape),
+          modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape),
         ) {
           Icon(
             imageVector = Icons.Default.Close,
@@ -249,7 +248,7 @@ fun SongDnaBottomSheet(
           Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Row(
@@ -304,7 +303,7 @@ fun SongDnaBottomSheet(
           Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -433,7 +432,7 @@ fun SongDnaBottomSheet(
           Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -494,7 +493,7 @@ fun SongDnaBottomSheet(
             Surface(
               shape = RoundedCornerShape(18.dp),
               color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-              border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
               modifier = Modifier.fillMaxWidth(),
             ) {
               Column(modifier = Modifier.padding(16.dp)) {
@@ -554,7 +553,7 @@ private fun CreditRow(
       )
       Surface(
         shape = RoundedCornerShape(6.dp),
-        color = Color.White.copy(alpha = 0.08f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
       ) {
         Text(
           text = badge,
