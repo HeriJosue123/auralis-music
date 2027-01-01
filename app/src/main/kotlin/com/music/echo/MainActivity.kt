@@ -209,6 +209,8 @@ import echo.music.iad1tya.ui.menu.YouTubeSongMenu
 import echo.music.iad1tya.ui.player.BottomSheetPlayer
 import echo.music.iad1tya.ui.screens.Screens
 import echo.music.iad1tya.ui.screens.SettingDialoge
+import echo.music.iad1tya.ui.newyear.NewYearGreeting
+import echo.music.iad1tya.ui.newyear.newYearToGreet
 import echo.music.iad1tya.ui.screens.WelcomeDialog
 import echo.music.iad1tya.ui.screens.navigationBuilder
 import echo.music.iad1tya.ui.screens.settings.NavigationTab
@@ -556,6 +558,13 @@ class MainActivity : ComponentActivity() {
     }
     // Auralis: "What's new" waits until the welcome dialog (shown once per version) is closed,
     // so the two dialogs never stack on top of each other.
+    // The New Year greeting shows once per year, after the welcome and before the release notes.
+    val newYear = remember { newYearToGreet(java.time.LocalDate.now()) }
+    val greetedYear by
+      remember {
+        dataStore.data.map { it[echo.music.iad1tya.constants.GreetedNewYearKey] ?: 0 }
+      }
+        .collectAsState(initial = Int.MAX_VALUE)
     val welcomeClosedForThisVersion by
       remember {
           context.dataStore.data.map {
@@ -734,6 +743,16 @@ class MainActivity : ComponentActivity() {
           description = availableUpdateDescription,
           apkUrl = availableUpdateApkUrl,
           onDismiss = { showUpdateDialog = false },
+        )
+      } else if (newYear != null && newYear > greetedYear && welcomeClosedForThisVersion) {
+        NewYearGreeting(
+          year = newYear,
+          database = database,
+          onDismiss = {
+            lifecycleScope.launch {
+              dataStore.edit { it[echo.music.iad1tya.constants.GreetedNewYearKey] = newYear }
+            }
+          },
         )
       } else {
         whatsNewInfo?.takeIf { welcomeClosedForThisVersion }?.let { info ->

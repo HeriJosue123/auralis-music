@@ -5501,10 +5501,18 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           )
         } catch (e: Exception) {
           Timber.tag(TAG).e(e, "Failed to initialize Cronet, falling back to OkHttp")
-          com.music.echo.playback.ChunkedDataSource.Factory(createOkHttpFactory(), 1024 * 1024L)
+          com.music.echo.playback.ChunkedDataSource.Factory(
+            createOkHttpFactory(),
+            1024 * 1024L,
+            ::freshStreamFor,
+          )
         }
       } else {
-        com.music.echo.playback.ChunkedDataSource.Factory(createOkHttpFactory(), 1024 * 1024L)
+        com.music.echo.playback.ChunkedDataSource.Factory(
+            createOkHttpFactory(),
+            1024 * 1024L,
+            ::freshStreamFor,
+          )
       }
 
     return CacheDataSource.Factory()
@@ -5516,6 +5524,45 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       )
       .setCacheWriteDataSinkFactory(null)
       .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+  }
+
+  /**
+   * Another URL for a song whose current one YouTube refused partway through. Runs on the loading
+   * thread while the player still has audio buffered, so the switch is not heard.
+   */
+  private fun freshStreamFor(refusedUrl: String, key: String?): com.music.echo.playback.ChunkedDataSource.FreshStream? {
+    val mediaId = key?.removeSuffix("_diff")?.takeIf { YOUTUBE_VIDEO_ID.matches(it) } ?: return null
+    val entry = songUrlCache.entries.firstOrNull { it.value.url == refusedUrl }
+    if (entry?.value?.isFromExtension == true) return null
+    val quality = getEffectiveAudioQuality()
+    val cacheKey = entry?.key ?: "${mediaId}_${quality.name}"
+    val generation = preferredAddonGeneration.get()
+    // Also stops a seek from going back to the refused URL while the new one is being found.
+    invalidateSongUrls(mediaId)
+    val urlGeneration = songUrlGeneration(mediaId)
+    val playback =
+      try {
+        runBlocking(Dispatchers.IO) {
+          YTPlayerUtils.playerResponseForPlayback(
+            videoId = mediaId,
+            audioQuality = youtubeQualityFor(quality),
+            connectivityManager = connectivityManager,
+          )
+        }
+          .getOrNull()
+      } catch (e: InterruptedException) {
+        // The player cancelled this load (song skipped).
+        throw java.io.InterruptedIOException().apply { initCause(e) }
+      } ?: return null
+    val stream = ResolvedStream.from(playback, isFromExtension = false)
+    cacheStreamIfCurrentPreferredAddonGeneration(
+      generation,
+      cacheKey,
+      stream,
+      mediaId,
+      urlGeneration,
+    )
+    return com.music.echo.playback.ChunkedDataSource.FreshStream(stream.url, stream.headers)
   }
 
   private fun createOkHttpFactory(): androidx.media3.datasource.DataSource.Factory {

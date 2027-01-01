@@ -37,12 +37,25 @@ import java.io.InterruptedIOException
  * [CacheDataSource][androidx.media3.datasource.cache.CacheDataSource] sees one continuous stream of
  * the length it asked for. Bounded requests are split too, so no caller can exceed
  * [PlayerClient.rangeBytesFor].
+ *
+ * Some URLs are served for about the first 1 MiB and then refused, which is heard as a pause around
+ * 0:58. The refusal arrives while there is still close to a minute of audio buffered, so [refresh]
+ * is asked for another URL of the same file right then and the read goes on from the same byte.
  */
 @UnstableApi
 class ChunkedDataSource(
   private val upstream: DataSource,
   private val chunkBytes: Long,
+  private val refresh: StreamRefresher? = null,
 ) : DataSource {
+
+  /** A replacement for a refused URL, and the headers its fetch has to carry. */
+  class FreshStream(val url: String, val headers: Map<String, String>)
+
+  /** Called on the loading thread; may block. Returns null when there is no other URL to offer. */
+  fun interface StreamRefresher {
+    fun refresh(refusedUrl: String, key: String?): FreshStream?
+  }
 
   private var baseSpec: DataSpec? = null
   private var position = 0L
@@ -50,6 +63,7 @@ class ChunkedDataSource(
   private var chunkRemaining = 0L
   private var chunkOpen = false
   private var rangeBytes = chunkBytes
+  private var refreshes = 0
 
   /** Set when the request can't be improved on, and is simply forwarded. */
   private var passthrough = false
@@ -66,6 +80,7 @@ class ChunkedDataSource(
   override fun open(dataSpec: DataSpec): Long {
     baseSpec = dataSpec
     position = dataSpec.position
+    refreshes = 0
 
     val total = dataSpec.uri.getQueryParameter("clen")?.toLongOrNull()
     if (total == null) {
@@ -106,30 +121,63 @@ class ChunkedDataSource(
   }
 
   private fun openChunk() {
-    val length = minOf(rangeBytes, bytesRemaining)
-    val spec = requireNotNull(baseSpec).buildUpon().setPosition(position).setLength(length).build()
-    try {
-      upstream.open(spec)
-    } catch (e: Exception) {
-      // Which client minted the URL is the first thing worth knowing when
-      // a range is refused, and it isn't recoverable from anywhere else by
-      // the time this surfaces as a playback error. A cancelled read-ahead
-      // arrives here too and means nothing — see [AudioCache.prefetchQueue].
-      if (e !is InterruptedIOException) {
-        timber.log.Timber.w(
-          TAG,
-          "range $position-${position + length - 1} refused for " +
-            "${spec.uri.getQueryParameter("c")}: ${e.message}",
-        )
-        // This is the only place a refusal of the *real* fetch is seen.
-        // Left here it is just a failed track; handed back, it is the
-        // one piece of evidence that retiring the client rests on.
-        report(spec, e)
+    while (true) {
+      val length = minOf(rangeBytes, bytesRemaining)
+      val spec =
+        requireNotNull(baseSpec).buildUpon().setPosition(position).setLength(length).build()
+      try {
+        upstream.open(spec)
+        chunkRemaining = length
+        chunkOpen = true
+        return
+      } catch (e: Exception) {
+        // Which client minted the URL is the first thing worth knowing when
+        // a range is refused, and it isn't recoverable from anywhere else by
+        // the time this surfaces as a playback error. A cancelled read-ahead
+        // arrives here too and means nothing — see [AudioCache.prefetchQueue].
+        if (e !is InterruptedIOException) {
+          timber.log.Timber.w(
+            TAG,
+            "range $position-${position + length - 1} refused for " +
+              "${spec.uri.getQueryParameter("c")}: ${e.message}",
+          )
+          // This is the only place a refusal of the *real* fetch is seen.
+          // Left here it is just a failed track; handed back, it is the
+          // one piece of evidence that retiring the client rests on.
+          report(spec, e)
+        }
+        if (!isRefusal(e)) throw e
+        // Media3 wants a source closed after a failed open before it is opened again.
+        runCatching { upstream.close() }
+        if (!switchToFreshUrl()) throw e
       }
-      throw e
     }
-    chunkRemaining = length
-    chunkOpen = true
+  }
+
+  private fun isRefusal(e: Exception): Boolean =
+    e is HttpDataSource.InvalidResponseCodeException &&
+      (e.responseCode == 403 || e.responseCode == 410)
+
+  /**
+   * Replaces the refused URL and keeps the position. Only a URL of the very same file will do: the
+   * bytes already read have to match the ones that follow, or the song can't be decoded.
+   */
+  private fun switchToFreshUrl(): Boolean {
+    val refresher = refresh ?: return false
+    val base = baseSpec ?: return false
+    if (refreshes >= MAX_REFRESHES) return false
+    refreshes++
+    val fresh = refresher.refresh(base.uri.toString(), base.key) ?: return false
+    val uri = Uri.parse(fresh.url)
+    if (uri == base.uri) return false
+    if (SAME_FILE_PARAMS.any { uri.getQueryParameter(it) != base.uri.getQueryParameter(it) }) {
+      timber.log.Timber.w(TAG, "the replacement URL is for another file; not continuing with it")
+      return false
+    }
+    baseSpec = base.buildUpon().setUri(uri).setHttpRequestHeaders(fresh.headers).build()
+    rangeBytes = minOf(chunkBytes, PlayerClient.rangeBytesFor(fresh.url))
+    timber.log.Timber.i(TAG, "continuing at byte $position with a new URL")
+    return true
   }
 
   /**
@@ -173,6 +221,8 @@ class ChunkedDataSource(
     // Retire the client that minted this URL too, so the refreshed URL comes from another one
     // instead of stalling at the same place again.
     baseSpec?.let { InnerTubeXResolver.onRefused(it.uri.toString()) }
+    closeChunk()
+    if (switchToFreshUrl()) return read(buffer, offset, length)
     throw StreamTruncatedException(
       "Stream ended early: $bytesRemaining bytes missing after $MAX_EMPTY_RANGES empty ranges"
     )
@@ -204,14 +254,21 @@ class ChunkedDataSource(
 
     /** Enough to ride out a truncated range, not enough to hang on a dead one. */
     const val MAX_EMPTY_RANGES = 3
+
+    /** Replacement URLs tried per open; past that the player's own error recovery takes over. */
+    const val MAX_REFRESHES = 2
+
+    /** What identifies a file on googlevideo: its format, its size and when it was encoded. */
+    val SAME_FILE_PARAMS = listOf("itag", "clen", "lmt")
   }
 
   /** Wraps [upstream]'s sources so everything opened through it is ranged. */
   class Factory(
     private val upstream: DataSource.Factory,
     private val chunkBytes: Long,
+    private val refresh: StreamRefresher? = null,
   ) : DataSource.Factory {
     override fun createDataSource(): DataSource =
-      ChunkedDataSource(upstream.createDataSource(), chunkBytes)
+      ChunkedDataSource(upstream.createDataSource(), chunkBytes, refresh)
   }
 }

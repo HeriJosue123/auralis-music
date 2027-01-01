@@ -48,4 +48,11 @@
     <string name="spotify_no_match_generic">Couldn\'t find this song on YouTube</string>
     <string name="spotify_filter_playlists">Filter Spotify playlists…</string>
     <string name="about_license_desc">Free and open-source software. Provided without any warranty.</string>
+    <string name="new_year_line1">Happy</string>
+    <string name="new_year_line2">New Year!</string>
+    <string name="new_year_message">Thank you for being part of Auralis Music. May this year sound exactly the way you want it to.</string>
+    <string name="new_year_button">Thank you!</string>
+    <string name="new_year_song">From what you play most</string>
+    <string name="new_year_mute">Mute</string>
+    <string name="new_year_unmute">Unmute</string>
 </resources>
