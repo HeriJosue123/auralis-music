@@ -145,6 +145,7 @@ import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.ui.utils.fadingEdge
 import echo.music.iad1tya.ui.utils.isScrollingUp
 import echo.music.iad1tya.ui.utils.resize
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.rememberPreference
@@ -1273,7 +1274,7 @@ fun ArtistScreen(
         onClick = {
           viewModel.artistPage?.artist?.shareLink?.let { link ->
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("Enlace del artista", link)
+            val clip = ClipData.newPlainText("Enlace del artista", AuralisLinks.from(link))
             clipboard.setPrimaryClip(clip)
             Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show()
           }

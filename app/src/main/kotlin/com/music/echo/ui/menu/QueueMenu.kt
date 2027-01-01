@@ -72,6 +72,7 @@ import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.MediaMetadataListItem
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
+import echo.music.iad1tya.utils.AuralisLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -283,7 +284,7 @@ fun QueueMenu(
                     type = "text/plain"
                     putExtra(
                       Intent.EXTRA_TEXT,
-                      "https://music.youtube.com/watch?v=${mediaMetadata.id}"
+                      AuralisLinks.song(mediaMetadata.id)
                     )
                   }
                 context.startActivity(Intent.createChooser(intent, null))

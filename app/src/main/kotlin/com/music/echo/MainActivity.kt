@@ -406,6 +406,9 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     installSplashScreen()
     super.onCreate(savedInstanceState)
+    lifecycleScope.launch(Dispatchers.IO) {
+      echo.music.iad1tya.utils.AppShortcuts.publish(applicationContext)
+    }
 
     try {
       startService(Intent(this, echo.music.iad1tya.playback.MusicService::class.java))
@@ -843,13 +846,6 @@ class MainActivity : ComponentActivity() {
         val defaultOpenTab = remember {
           dataStore[DefaultOpenTabKey].toEnum(defaultValue = NavigationTab.HOME)
         }
-        val tabOpenedFromShortcut = remember {
-          when (intent?.action) {
-            ACTION_SEARCH -> NavigationTab.LIBRARY
-            ACTION_LIBRARY -> NavigationTab.SEARCH
-            else -> null
-          }
-        }
 
         val topLevelScreens = remember {
           listOf(
@@ -1139,9 +1135,12 @@ class MainActivity : ComponentActivity() {
         }
 
         LaunchedEffect(Unit) {
+          // The NavHost sets its graph during layout; navigating before that would crash.
+          navController.currentBackStackEntryFlow.first()
           val activeIntent = pendingIntent ?: intent
           if (activeIntent != null) {
             handleWidgetAction(activeIntent)
+            handleTabIntent(activeIntent, navController)
           }
           if (pendingIntent != null) {
             handleDeepLinkIntent(pendingIntent!!, navController)
@@ -1167,7 +1166,9 @@ class MainActivity : ComponentActivity() {
           val listener =
             Consumer<Intent> { newIntent ->
               handleWidgetAction(newIntent)
-              if (
+              if (handleTabIntent(newIntent, navController)) {
+                if (playerBottomSheetState.isExpanded) playerBottomSheetState.collapseSoft()
+              } else if (
                 newIntent.action == Intent.ACTION_VIEW || newIntent.action == Intent.ACTION_SEND
               ) {
                 handleDeepLinkIntent(newIntent, navController)
@@ -1828,7 +1829,7 @@ class MainActivity : ComponentActivity() {
                 NavHost(
                   navController = navController,
                   startDestination =
-                    when (tabOpenedFromShortcut ?: defaultOpenTab) {
+                    when (defaultOpenTab) {
                       NavigationTab.HOME -> Screens.Home
                       NavigationTab.LIBRARY -> Screens.Library
                       else -> Screens.Home
@@ -2264,6 +2265,24 @@ class MainActivity : ComponentActivity() {
       window.navigationBarColor =
         (if (isDark) Color.Transparent else Color.Black.copy(alpha = 0.2f)).toArgb()
     }
+  }
+
+  /** Search or library, from the icon's shortcuts or a widget. True when the intent was one. */
+  private fun handleTabIntent(intent: Intent, navController: NavHostController): Boolean {
+    val screen =
+      when (intent.action) {
+        ACTION_SEARCH -> Screens.Search
+        ACTION_LIBRARY -> Screens.Library
+        else -> return false
+      }
+    // A recreated activity gets the same intent again: open the tab only once.
+    intent.action = null
+    navController.navigate(screen.route) {
+      popUpTo(navController.graph.startDestinationId) { saveState = true }
+      launchSingleTop = true
+      restoreState = true
+    }
+    return true
   }
 
   private fun handleRecognitionIntent(

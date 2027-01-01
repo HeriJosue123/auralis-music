@@ -147,6 +147,7 @@ import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.PodcastProgress
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.rememberPreference
@@ -1011,7 +1012,7 @@ private fun OnlinePlaylistHeader(
               Intent().apply {
                 action = Intent.ACTION_SEND
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, playlist.shareLink)
+                putExtra(Intent.EXTRA_TEXT, AuralisLinks.from(playlist.shareLink))
               }
             context.startActivity(Intent.createChooser(intent, null))
           },

@@ -141,6 +141,31 @@
                 <data android:host="listen" />
             </intent-filter>
 
+            <!-- Links shared from Auralis (AuralisLinks.kt). Verified with /.well-known/assetlinks.json -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="auralis-music-app.vercel.app" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/playlist" />
+                <data android:pathPrefix="/channel/" />
+            </intent-filter>
+
+            <!-- The "Open in Auralis" button of that page: auralis://open/watch?v=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="auralis" />
+                <data android:host="open" />
+            </intent-filter>
+
             <!-- Youtube filter -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -205,10 +230,6 @@
 
                 <data android:mimeType="text/plain" />
             </intent-filter>
-
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
 
         <activity-alias
@@ -897,6 +918,28 @@
             android:launchMode="singleTask"
             android:noHistory="true"
             android:theme="@style/Theme.Metrolist.Transparent" />
+
+        <!-- "Say a song and it plays": search screen, widget and icon shortcut -->
+        <activity
+            android:name=".voice.VoiceRequestActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Metrolist.Transparent" />
+
+        <receiver
+            android:name=".widget.VoiceRequestWidgetReceiver"
+            android:exported="false"
+            android:label="@string/voice_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/voice_widget_info" />
+        </receiver>
 
         <!-- Music Recognizer Widget -->
         <receiver

@@ -300,7 +300,6 @@ fun Queue(
   var dismissJob: Job? by remember { mutableStateOf(null) }
 
   var showSleepTimerDialog by remember { mutableStateOf(false) }
-  var sleepTimerValue by remember { mutableFloatStateOf(30f) }
   val sleepTimerEnabled =
     remember(
       playerConnection.service.sleepTimer.triggerTime,
@@ -384,13 +383,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.bedtime,
-            onClick = {
-              if (sleepTimerEnabled) {
-                playerConnection.service.sleepTimer.clear()
-              } else {
-                showSleepTimerDialog = true
-              }
-            },
+            onClick = { showSleepTimerDialog = true },
             isActive = sleepTimerEnabled,
             enabled = !isListenTogetherGuest,
             shape = middleShape,
@@ -563,13 +556,7 @@ fun Queue(
             ToggleButton(
               checked = sleepTimerEnabled,
               onCheckedChange = {
-                if (!isListenTogetherGuest) {
-                  if (sleepTimerEnabled) {
-                    playerConnection.service.sleepTimer.clear()
-                  } else {
-                    showSleepTimerDialog = true
-                  }
-                }
+                if (!isListenTogetherGuest) showSleepTimerDialog = true
               },
               shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
               modifier = Modifier.height(56.dp).weight(1f),
@@ -627,58 +614,9 @@ fun Queue(
       }
 
       if (showSleepTimerDialog) {
-        ActionPromptDialog(
-          titleBar = {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-              Text(
-                text = stringResource(R.string.sleep_timer),
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-                style = MaterialTheme.typography.headlineSmall,
-              )
-            }
-          },
+        echo.music.iad1tya.ui.component.SleepTimerSheet(
+          playerConnection = playerConnection,
           onDismiss = { showSleepTimerDialog = false },
-          onConfirm = {
-            showSleepTimerDialog = false
-            playerConnection.service.sleepTimer.start(sleepTimerValue.roundToInt())
-          },
-          onCancel = { showSleepTimerDialog = false },
-          onReset = { sleepTimerValue = 30f },
-          content = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              Text(
-                text =
-                  pluralStringResource(
-                    R.plurals.minute,
-                    sleepTimerValue.roundToInt(),
-                    sleepTimerValue.roundToInt(),
-                  ),
-                style = MaterialTheme.typography.bodyLarge,
-              )
-
-              Spacer(Modifier.height(16.dp))
-
-              Slider(
-                value = sleepTimerValue,
-                onValueChange = { sleepTimerValue = it },
-                valueRange = 5f..120f,
-                steps = (120 - 5) / 5 - 1,
-                modifier = Modifier.fillMaxWidth(),
-              )
-
-              Spacer(Modifier.height(8.dp))
-
-              OutlinedButton(
-                onClick = {
-                  showSleepTimerDialog = false
-                  playerConnection.service.sleepTimer.start(-1)
-                },
-              ) {
-                Text(stringResource(R.string.end_of_song))
-              }
-            }
-          },
         )
       }
     },

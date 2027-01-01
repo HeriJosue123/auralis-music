@@ -36,7 +36,7 @@ import echo.music.iad1tya.models.MediaMetadata
 import timber.log.Timber
 
 /**
- * "Now Casting" session sheet shown when the user taps the Cast button while connected to a Cast
+ * "Transmitiendo" session sheet shown when the user taps the Cast button while connected to a Cast
  * device.
  *
  * Shows: device name, current track, and disconnect. Volume control is handled by the player's own
@@ -81,7 +81,7 @@ fun CastSessionSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
       )
       Spacer(modifier = Modifier.width(12.dp))
       Text(
-        text = "Now Casting",
+        text = "Transmitiendo",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
       )
@@ -114,14 +114,14 @@ fun CastSessionSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
       Spacer(modifier = Modifier.width(14.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = castDeviceName ?: "Cast Device",
+          text = castDeviceName ?: "Dispositivo",
           style = MaterialTheme.typography.bodyLarge,
           fontWeight = FontWeight.Medium,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = "Connected",
+          text = "Conectado",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.primary,
         )
@@ -153,7 +153,7 @@ fun CastSessionSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
       )
       Spacer(modifier = Modifier.width(8.dp))
       Text(
-        text = "Disconnect",
+        text = "Desconectar",
         color = MaterialTheme.colorScheme.error,
         fontWeight = FontWeight.Medium,
       )

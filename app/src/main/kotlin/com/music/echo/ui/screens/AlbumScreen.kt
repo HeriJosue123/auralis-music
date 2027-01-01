@@ -114,6 +114,7 @@ import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.viewmodels.AlbumViewModel
@@ -957,7 +958,7 @@ fun AlbumScreen(
                     putExtra(
                       android.content.Intent.EXTRA_TEXT,
                       albumWithSongs.album.playlistId?.let {
-                        "https://music.youtube.com/playlist?list=$it"
+                        AuralisLinks.from("https://music.youtube.com/playlist?list=$it")
                       } ?: albumWithSongs.album.title,
                     )
                   }

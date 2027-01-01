@@ -11,7 +11,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -30,155 +29,114 @@ data class SongCardData(
   val thumbnailUrl: String?,
 ) {
   val link: String
-    get() = "https://music.youtube.com/watch?v=$id"
+    get() = AuralisLinks.song(id)
 }
 
-/** Colours taken from the cover; every card has the same layout, only these change. */
-internal class SongCardColors(
-  val bgTop: Int,
-  val bgBottom: Int,
-  val cardTop: Int,
-  val cardBottom: Int,
-  val glowA: Int,
-  val glowB: Int,
-) {
+/** The two lights behind the cover, taken from it. Everything else on the card is black and white. */
+internal class SongCardColors(val glowA: Int, val glowB: Int) {
   companion object {
-    private const val FALLBACK = 0xFF7C4DFF.toInt()
+    private const val FALLBACK = 0xFF8A8A8A.toInt()
 
     fun from(cover: Bitmap?): SongCardColors {
       var primary = FALLBACK
-      var secondary: Int? = null
-      var dark: Int? = null
+      var second = FALLBACK
       if (cover != null) {
         runCatching {
           val palette = Palette.from(cover).maximumColorCount(24).generate()
           primary =
             palette.vibrantSwatch?.rgb
+              ?: palette.lightVibrantSwatch?.rgb
               ?: palette.dominantSwatch?.rgb
-              ?: palette.mutedSwatch?.rgb
               ?: FALLBACK
-          secondary = palette.lightVibrantSwatch?.rgb ?: palette.mutedSwatch?.rgb
-          dark = palette.darkVibrantSwatch?.rgb ?: palette.darkMutedSwatch?.rgb
+          second =
+            palette.darkVibrantSwatch?.rgb
+              ?: palette.lightVibrantSwatch?.rgb
+              ?: palette.mutedSwatch?.rgb
+              ?: primary
         }
       }
-      val second = secondary ?: rotateHue(primary, 32f)
-      val deep = dark ?: rotateHue(primary, -28f)
-      return SongCardColors(
-        bgTop = tone(primary, 0.72f, 0.24f),
-        bgBottom = tone(deep, 0.78f, 0.06f),
-        cardTop = tone(primary, 0.65f, 0.22f),
-        cardBottom = tone(deep, 0.75f, 0.11f),
-        glowA = tone(primary, 0.9f, 0.78f),
-        glowB = tone(second, 0.85f, 0.65f),
-      )
+      return SongCardColors(glowA = light(primary), glowB = light(second))
     }
 
-    private fun tone(color: Int, saturation: Float, value: Float): Int {
+    /** Bright enough to read as light on black, whatever the cover's own brightness. */
+    private fun light(color: Int): Int {
       val hsv = FloatArray(3)
       AndroidColor.colorToHSV(color, hsv)
-      hsv[1] = (hsv[1] * saturation).coerceIn(0f, 1f)
-      hsv[2] = value.coerceIn(0f, 1f)
-      return AndroidColor.HSVToColor(hsv)
-    }
-
-    private fun rotateHue(color: Int, degrees: Float): Int {
-      val hsv = FloatArray(3)
-      AndroidColor.colorToHSV(color, hsv)
-      hsv[0] = (hsv[0] + degrees + 360f) % 360f
+      hsv[2] = hsv[2].coerceIn(0.6f, 0.9f)
       return AndroidColor.HSVToColor(hsv)
     }
   }
 }
 
 /**
- * Draws a clean, minimal, Spotify-inspired 9:16 share card for a song: a centered tinted card
- * containing square artwork and crisp title/artist metadata floating over a soft ambient gradient
- * backdrop.
+ * Draws the 9:16 share card: the cover in large on black with its own light around it, the title
+ * and the artist, a sound wave that moves with the loop, and Auralis at the foot.
  */
 class SongCardRenderer(
   title: String,
   artist: String,
   private val cover: Bitmap?,
-  @Suppress("UNUSED_PARAMETER") brand: String,
+  private val logo: Bitmap?,
   tagline: String,
+  private val font: Typeface? = null,
 ) {
   private val colors = SongCardColors.from(cover)
 
-  private val titleLayout: StaticLayout
-  private val artistLayout: StaticLayout
-  private val taglineLayout: StaticLayout
+  private val titleLayout = layout(title, textPaint(78f, AndroidColor.WHITE, 800), 2, SIZE)
+  private val artistLayout = layout(artist, textPaint(46f, 0xB3FFFFFF.toInt(), 500), 1, SIZE)
+  private val taglinePaint = textPaint(36f, AndroidColor.WHITE, 600)
+  private val taglineText =
+    TextUtils.ellipsize(tagline, taglinePaint, SIZE - LOGO - 24f, TextUtils.TruncateAt.END)
 
-  private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
   private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-  private val cardShadowPaint =
-    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = AndroidColor.BLACK
-      setShadowLayer(72f, 0f, 34f, 0x99000000.toInt())
-    }
-  private val cardFillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-  private val cardBorderPaint =
-    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      style = Paint.Style.STROKE
-      strokeWidth = 2.5f
-      color = 0x26FFFFFF
-    }
+  private val coverPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val coverShadowPaint =
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = AndroidColor.BLACK
-      setShadowLayer(38f, 0f, 18f, 0x70000000)
+      setShadowLayer(70f, 0f, 30f, 0xB0000000.toInt())
     }
-  private val coverPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-  private val placeholderPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+  private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AndroidColor.WHITE }
+  private val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val notePaint =
-    textPaint(260f, 0xCCFFFFFF.toInt(), bold = true).apply { textAlign = Paint.Align.CENTER }
-
+    textPaint(260f, 0xCCFFFFFF.toInt(), 700).apply { textAlign = Paint.Align.CENTER }
   private val rect = RectF()
-  private val matrix = Matrix()
-  private val coverShader: BitmapShader? =
-    cover?.let { BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
 
-  private val cardTop: Float
-  private val cardBottom: Float
   private val coverTop: Float
   private val titleTop: Float
   private val artistTop: Float
-  private val taglineWidth: Float
+  private val waveMiddle: Float
+  private val footMiddle: Float
 
   init {
-    titleLayout = layout(title, textPaint(58f, AndroidColor.WHITE, bold = true), 2)
-    artistLayout = layout(artist, textPaint(37f, 0xB8FFFFFF.toInt(), bold = false), 1)
-    val taglinePaint = textPaint(30f, 0x8CFFFFFF.toInt(), bold = false)
-    taglineLayout = layout(tagline, taglinePaint, 1, CARD_WIDTH)
-    taglineWidth = taglinePaint.measureText(taglineLayout.text, 0, taglineLayout.text.length)
+    val height =
+      SIZE + 64f + titleLayout.height + 12f + artistLayout.height + 64f + WAVE + 84f + LOGO
+    coverTop = (DESIGN_HEIGHT - height) / 2f
+    titleTop = coverTop + SIZE + 64f
+    artistTop = titleTop + titleLayout.height + 12f
+    waveMiddle = artistTop + artistLayout.height + 64f + WAVE / 2f
+    footMiddle = waveMiddle + WAVE / 2f + 84f + LOGO / 2f
 
-    // Tight, balanced card height around artwork + title + artist only.
-    val contentHeight =
-      CARD_PADDING +
-        ARTWORK_SIZE +
-        ARTWORK_TO_TITLE_GAP +
-        titleLayout.height +
-        TITLE_TO_ARTIST_GAP +
-        artistLayout.height +
-        CARD_PADDING
-
-    cardTop = (DESIGN_HEIGHT - contentHeight) / 2f - 28f
-    cardBottom = cardTop + contentHeight
-    coverTop = cardTop + CARD_PADDING
-    titleTop = coverTop + ARTWORK_SIZE + ARTWORK_TO_TITLE_GAP
-    artistTop = titleTop + titleLayout.height + TITLE_TO_ARTIST_GAP
-
-    backgroundPaint.shader =
-      LinearGradient(0f, 0f, 0f, DESIGN_HEIGHT, colors.bgTop, colors.bgBottom, Shader.TileMode.CLAMP)
-    cardFillPaint.shader =
-      LinearGradient(0f, cardTop, 0f, cardBottom, colors.cardTop, colors.cardBottom, Shader.TileMode.CLAMP)
-
-    if (cover != null && coverShader != null) {
+    if (cover != null) {
       val side = min(cover.width, cover.height).toFloat()
-      val scale = ARTWORK_SIZE / side
-      matrix.setScale(scale, scale)
+      val matrix = Matrix()
+      matrix.setScale(SIZE / side, SIZE / side)
       matrix.preTranslate(-(cover.width - side) / 2f, -(cover.height - side) / 2f)
-      coverShader.setLocalMatrix(matrix)
-      coverPaint.shader = coverShader
+      matrix.postTranslate(EDGE, coverTop)
+      coverPaint.shader =
+        BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+          setLocalMatrix(matrix)
+        }
+    } else {
+      coverPaint.shader =
+        LinearGradient(
+          EDGE,
+          coverTop,
+          EDGE + SIZE,
+          coverTop + SIZE,
+          0xFF3A3A3A.toInt(),
+          0xFF141414.toInt(),
+          Shader.TileMode.CLAMP,
+        )
     }
   }
 
@@ -192,53 +150,24 @@ class SongCardRenderer(
   }
 
   private fun drawFrame(canvas: Canvas, width: Int, t: Float) {
-    val scale = width / DESIGN_WIDTH
     val angle = (2.0 * PI * t).toFloat()
-
     canvas.save()
-    canvas.scale(scale, scale)
+    canvas.scale(width / DESIGN_WIDTH, width / DESIGN_WIDTH)
+    canvas.drawColor(AndroidColor.BLACK)
 
-    // Ambient backdrop gradient with gentle drifting glow for animated GIF exports.
-    canvas.drawRect(0f, 0f, DESIGN_WIDTH, DESIGN_HEIGHT, backgroundPaint)
-    drawGlow(canvas, colors.glowA, 0x52, 260f + 180f * cos(angle), 480f + 140f * sin(angle), 760f)
-    drawGlow(
-      canvas,
-      colors.glowB,
-      0x40,
-      820f - 190f * cos(angle),
-      1420f + 150f * sin(angle * 2f),
-      780f,
-    )
+    val middle = coverTop + SIZE / 2f
+    drawGlow(canvas, colors.glowA, 230f + 110f * cos(angle), middle - 260f + 90f * sin(angle))
+    drawGlow(canvas, colors.glowB, 850f - 110f * cos(angle), middle + 300f - 90f * sin(angle))
 
-    // Centered floating Spotify-style card surface.
-    rect.set(CARD_X, cardTop, CARD_X + CARD_WIDTH, cardBottom)
-    canvas.drawRoundRect(rect, CARD_RADIUS, CARD_RADIUS, cardShadowPaint)
-    canvas.drawRoundRect(rect, CARD_RADIUS, CARD_RADIUS, cardFillPaint)
-    canvas.drawRoundRect(rect, CARD_RADIUS, CARD_RADIUS, cardBorderPaint)
+    rect.set(EDGE, coverTop, EDGE + SIZE, coverTop + SIZE)
+    canvas.drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, coverShadowPaint)
+    canvas.drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, coverPaint)
+    if (cover == null) canvas.drawText("♪", DESIGN_WIDTH / 2f, middle + 92f, notePaint)
 
-    // Square artwork inset cleanly at top of the card.
-    drawArtwork(canvas)
-
-    // Tight, minimal title + artist block.
-    canvas.save()
-    canvas.translate(INNER_X, titleTop)
-    titleLayout.draw(canvas)
-    canvas.restore()
-
-    canvas.save()
-    canvas.translate(INNER_X, artistTop)
-    artistLayout.draw(canvas)
-    canvas.restore()
-
-    // Quiet story caption below the floating card.
-    val captionY = cardBottom + 54f
-    if (captionY + taglineLayout.height < DESIGN_HEIGHT - 40f) {
-      canvas.save()
-      canvas.translate((DESIGN_WIDTH - taglineWidth) / 2f, captionY)
-      taglineLayout.draw(canvas)
-      canvas.restore()
-    }
-
+    drawLayout(canvas, titleLayout, titleTop)
+    drawLayout(canvas, artistLayout, artistTop)
+    drawWave(canvas, angle)
+    drawFoot(canvas)
     canvas.restore()
   }
 
@@ -249,86 +178,87 @@ class SongCardRenderer(
     return bitmap
   }
 
-  private fun drawGlow(
-    canvas: Canvas,
-    color: Int,
-    alpha: Int,
-    cx: Float,
-    cy: Float,
-    radius: Float,
-  ) {
-    val opaque = (alpha shl 24) or (color and 0xFFFFFF)
-    val clear = color and 0xFFFFFF
-    glowPaint.shader = RadialGradient(cx, cy, radius, opaque, clear, Shader.TileMode.CLAMP)
-    canvas.drawCircle(cx, cy, radius, glowPaint)
+  private fun drawGlow(canvas: Canvas, color: Int, cx: Float, cy: Float) {
+    val rgb = color and 0xFFFFFF
+    glowPaint.shader =
+      RadialGradient(
+        cx,
+        cy,
+        GLOW,
+        intArrayOf((0x8C shl 24) or rgb, (0x38 shl 24) or rgb, rgb),
+        floatArrayOf(0f, 0.5f, 1f),
+        Shader.TileMode.CLAMP,
+      )
+    canvas.drawCircle(cx, cy, GLOW, glowPaint)
   }
 
-  private fun drawArtwork(canvas: Canvas) {
+  private fun drawLayout(canvas: Canvas, text: StaticLayout, top: Float) {
     canvas.save()
-    canvas.translate(INNER_X, coverTop)
-    rect.set(0f, 0f, ARTWORK_SIZE, ARTWORK_SIZE)
-    canvas.drawRoundRect(rect, ARTWORK_RADIUS, ARTWORK_RADIUS, coverShadowPaint)
-    if (coverShader != null) {
-      canvas.drawRoundRect(rect, ARTWORK_RADIUS, ARTWORK_RADIUS, coverPaint)
-    } else {
-      placeholderPaint.shader =
-        LinearGradient(
-          0f,
-          0f,
-          ARTWORK_SIZE,
-          ARTWORK_SIZE,
-          colors.glowA,
-          colors.cardBottom,
-          Shader.TileMode.CLAMP,
-        )
-      canvas.drawRoundRect(rect, ARTWORK_RADIUS, ARTWORK_RADIUS, placeholderPaint)
-      canvas.drawText("♪", ARTWORK_SIZE / 2f, ARTWORK_SIZE / 2f + 92f, notePaint)
-    }
+    canvas.translate(EDGE, top)
+    text.draw(canvas)
     canvas.restore()
   }
 
-  private fun layout(
-    text: String,
-    paint: TextPaint,
-    maxLines: Int,
-    width: Float = ARTWORK_SIZE,
-  ) =
+  /** Every bar moves a whole number of times per loop, so the GIF never jumps when it restarts. */
+  private fun drawWave(canvas: Canvas, angle: Float) {
+    val step = (SIZE - BAR) / (BARS - 1)
+    for (i in 0 until BARS) {
+      val shape = 0.34f + 0.3f * sin(i * 0.9f) * sin(i * 0.37f + 1f)
+      val beat = 0.3f * sin(angle * (3 + i % 3) + i * 1.7f)
+      val height = WAVE * (shape + beat + 0.06f).coerceIn(0.1f, 1f)
+      val x = EDGE + i * step
+      rect.set(x, waveMiddle - height / 2f, x + BAR, waveMiddle + height / 2f)
+      canvas.drawRoundRect(rect, BAR / 2f, BAR / 2f, wavePaint)
+    }
+  }
+
+  private fun drawFoot(canvas: Canvas) {
+    var x = EDGE
+    if (logo != null) {
+      val width = LOGO * logo.width / logo.height
+      rect.set(x, footMiddle - LOGO / 2f, x + width, footMiddle + LOGO / 2f)
+      canvas.drawBitmap(logo, null, rect, logoPaint)
+      x += width + 24f
+    }
+    val baseline = footMiddle - (taglinePaint.ascent() + taglinePaint.descent()) / 2f
+    canvas.drawText(taglineText, 0, taglineText.length, x, baseline, taglinePaint)
+  }
+
+  private fun layout(text: String, paint: TextPaint, maxLines: Int, width: Float) =
     StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt())
       .setAlignment(Layout.Alignment.ALIGN_NORMAL)
       .setMaxLines(maxLines)
       .setEllipsize(TextUtils.TruncateAt.END)
+      .setIncludePad(false)
       .build()
 
-  private fun textPaint(size: Float, color: Int, bold: Boolean) =
+  private fun textPaint(size: Float, color: Int, weight: Int) =
     TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
       textSize = size
       this.color = color
-      typeface =
-        if (bold) {
-          if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 700, false)
-          else Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        } else {
-          Typeface.DEFAULT
-        }
+      if (font != null) {
+        typeface = font
+        fontVariationSettings = "'wght' $weight"
+      } else {
+        typeface = if (weight >= 600) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+      }
     }
 
   companion object {
     private const val DESIGN_WIDTH = 1080f
     private const val DESIGN_HEIGHT = 1920f
 
-    private const val CARD_WIDTH = 860f
-    private const val CARD_X = (DESIGN_WIDTH - CARD_WIDTH) / 2f
-    private const val CARD_RADIUS = 52f
-    private const val CARD_PADDING = 52f
+    /** The side of the cover, and the width everything under it lines up with. */
+    private const val SIZE = 888f
+    private const val EDGE = (DESIGN_WIDTH - SIZE) / 2f
+    private const val COVER_RADIUS = 48f
+    private const val GLOW = 760f
+    private const val WAVE = 120f
+    private const val BAR = 10f
+    private const val BARS = 41
+    private const val LOGO = 64f
 
-    private const val ARTWORK_SIZE = CARD_WIDTH - 2 * CARD_PADDING // 756f
-    private const val INNER_X = CARD_X + CARD_PADDING
-    private const val ARTWORK_RADIUS = 30f
-
-    private const val ARTWORK_TO_TITLE_GAP = 48f
-    private const val TITLE_TO_ARTIST_GAP = 14f
-
-    /** The loop position used for the still image: glow caught mid-motion. */
+    /** The loop position used for the still image. */
     const val STILL_POSITION = 0.16f
 
     fun heightFor(width: Int): Int = (width * DESIGN_HEIGHT / DESIGN_WIDTH).toInt()

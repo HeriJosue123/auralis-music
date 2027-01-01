@@ -85,6 +85,7 @@ import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
 import echo.music.iad1tya.ui.component.SongListItem
+import echo.music.iad1tya.utils.AuralisLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -362,7 +363,7 @@ fun AlbumMenu(
                     putExtra(
                       Intent.EXTRA_TEXT,
                       album.album.playlistId?.let {
-                        "https://music.youtube.com/playlist?list=$it"
+                        AuralisLinks.from("https://music.youtube.com/playlist?list=$it")
                       } ?: "${album.album.title} - ${album.artists.joinToString { it.name }}",
                     )
                   }

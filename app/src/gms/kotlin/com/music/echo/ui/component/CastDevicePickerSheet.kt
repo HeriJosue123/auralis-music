@@ -224,7 +224,7 @@ fun CastDevicePickerSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) 
       )
       Spacer(modifier = Modifier.width(12.dp))
       Text(
-        text = "Cast to",
+        text = "Transmitir a",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
       )
@@ -280,14 +280,14 @@ fun CastDevicePickerSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) 
           }
           Spacer(modifier = Modifier.height(16.dp))
           Text(
-            text = "No devices found",
+            text = "No se encontraron dispositivos",
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
           )
           Spacer(modifier = Modifier.height(6.dp))
           Text(
-            text = "Make sure your device is on the same Wi-Fi network",
+            text = "Revisa que el dispositivo esté en la misma red Wi-Fi",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -384,7 +384,7 @@ private fun CastDeviceItem(
     if (isSelected) {
       Spacer(modifier = Modifier.width(8.dp))
       Text(
-        text = "Connected",
+        text = "Conectado",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Medium,

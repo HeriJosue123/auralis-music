@@ -38,6 +38,7 @@ import echo.music.iad1tya.ui.component.Material3MenuGroup
 import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
+import echo.music.iad1tya.utils.AuralisLinks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -208,7 +209,7 @@ fun ArtistMenu(
                         type = "text/plain"
                         putExtra(
                           Intent.EXTRA_TEXT,
-                          "https://music.youtube.com/channel/${artist.id}"
+                          AuralisLinks.from("https://music.youtube.com/channel/${artist.id}")
                         )
                       }
                     context.startActivity(Intent.createChooser(intent, null))

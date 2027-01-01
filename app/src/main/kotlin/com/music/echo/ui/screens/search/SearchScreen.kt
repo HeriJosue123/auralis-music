@@ -1,11 +1,7 @@
 package echo.music.iad1tya.ui.screens.search
 
-import android.app.Activity
 import android.content.Intent
-import android.speech.RecognizerIntent
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -118,6 +114,7 @@ fun SearchScreen(
   val keyboardController = LocalSoftwareKeyboardController.current
   val isPlayerExpanded = LocalIsPlayerExpanded.current
   val playerConnection = LocalPlayerConnection.current
+  val context = androidx.compose.ui.platform.LocalContext.current
   val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
   val moodAndGenresList by moodAndGenresViewModel.moodAndGenres.collectAsState()
@@ -130,29 +127,6 @@ fun SearchScreen(
 
   var searchActive by rememberSaveable { mutableStateOf(false) }
   var showSearchContent by remember { mutableStateOf(false) }
-
-  val speechRecognizerLauncher =
-    rememberLauncherForActivityResult(
-      contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-      if (result.resultCode == Activity.RESULT_OK) {
-        val spokenText =
-          result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (!spokenText.isNullOrBlank()) {
-          query = TextFieldValue(spokenText)
-          if (spokenText.isNotEmpty()) {
-            focusManager.clearFocus()
-            navController.navigate("search/${URLEncoder.encode(spokenText, "UTF-8")}")
-            if (!pauseSearchHistory) {
-              coroutineScope.launch(Dispatchers.IO) {
-                database.query { insert(SearchHistory(query = spokenText)) }
-              }
-            }
-          }
-          searchActive = false
-        }
-      }
-    }
 
   LaunchedEffect(searchActive) {
     if (searchActive) {
@@ -381,25 +355,15 @@ fun SearchScreen(
               } else {
                 IconButton(
                   onClick = {
-                    try {
-                      val intent =
-                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                          putExtra(
-                            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
-                          )
-                          putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla para buscar...")
-                        }
-                      speechRecognizerLauncher.launch(intent)
-                    } catch (e: Exception) {
-                      navController.navigate("recognition")
-                    }
+                    context.startActivity(
+                      Intent(context, echo.music.iad1tya.voice.VoiceRequestActivity::class.java),
+                    )
                   },
                   modifier = Modifier.size(36.dp),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.mic),
-                    contentDescription = "Búsqueda por voz",
+                    contentDescription = stringResource(R.string.voice_ask),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(21.dp),
                   )

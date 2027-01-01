@@ -5,9 +5,11 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -50,8 +52,9 @@ object SongCardExporter {
         title = data.title,
         artist = data.artist,
         cover = cover,
-        brand = context.getString(R.string.app_name),
+        logo = BitmapFactory.decodeResource(context.resources, R.drawable.auralis_logo),
         tagline = context.getString(R.string.share_card_tagline),
+        font = runCatching { ResourcesCompat.getFont(context, R.font.plus_jakarta_sans) }.getOrNull(),
       )
     }
 

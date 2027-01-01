@@ -106,9 +106,9 @@ fun CastButton(
       Text(
         text =
           if (isCasting) {
-            "Casting to ${castDeviceName ?: "Device"}"
+            "Transmitiendo a ${castDeviceName ?: "otro dispositivo"}"
           } else {
-            "Cast to..."
+            "Transmitir a…"
           },
         style = MaterialTheme.typography.titleMedium,
       )
@@ -142,7 +142,7 @@ fun CastButton(
       ) {
         Image(
           painter = painterResource(if (isCasting) deviceType.connectedIcon else R.drawable.cast),
-          contentDescription = if (isCasting) "Stop casting" else "Cast",
+          contentDescription = if (isCasting) "Dejar de transmitir" else "Transmitir",
           colorFilter =
             ColorFilter.tint(if (isCasting) MaterialTheme.colorScheme.primary else tintColor),
           modifier = Modifier.size(24.dp),

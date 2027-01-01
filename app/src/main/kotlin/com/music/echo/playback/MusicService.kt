@@ -191,6 +191,7 @@ import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.playback.queues.filterExplicit
 import echo.music.iad1tya.playback.queues.filterVideoSongs
 import echo.music.iad1tya.ui.screens.settings.DiscordPresenceManager
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.CoilBitmapLoader
 import echo.music.iad1tya.utils.NetworkConnectivityObserver
 import echo.music.iad1tya.utils.PodcastProgress
@@ -6832,7 +6833,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val shareIntent =
       Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/watch?v=$songId")
+        putExtra(Intent.EXTRA_TEXT, AuralisLinks.song(songId))
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
     startActivity(

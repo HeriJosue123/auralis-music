@@ -55,4 +55,21 @@
     <string name="new_year_song">From what you play most</string>
     <string name="new_year_mute">Mute</string>
     <string name="new_year_unmute">Unmute</string>
+    <string name="sleep_left">until the music pauses</string>
+    <string name="sleep_left_song">until this song ends</string>
+    <string name="sleep_remove">Turn off</string>
+    <string name="sleep_hour">hour</string>
+    <string name="sleep_min">min</string>
+    <string name="sleep_other">Another time</string>
+    <string name="sleep_start">Start</string>
+    <string name="voice_ask">Ask for a song</string>
+    <string name="voice_prompt">Say a song, an artist or one of your playlists</string>
+    <string name="voice_unavailable">This phone has no voice recognition</string>
+    <string name="voice_widget_name">Ask for music</string>
+    <string name="voice_widget_desc">Tap it, say a song and it plays</string>
+    <string name="device_playing">Playing here</string>
+    <string name="share_hint">Choose how to send it</string>
+    <string name="share_kind_link">Link</string>
+    <string name="share_kind_image">Image</string>
+    <string name="share_kind_gif">GIF</string>
 </resources>

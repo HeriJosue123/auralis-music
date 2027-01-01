@@ -1,0 +1,244 @@
+package echo.music.iad1tya.ui.component
+
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import echo.music.iad1tya.R
+import echo.music.iad1tya.utils.SongCardData
+import echo.music.iad1tya.utils.SongCardExporter
+import echo.music.iad1tya.utils.SongCardRenderer
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val PREVIEW_WIDTH = 420
+
+internal enum class ShareKind {
+  LINK,
+  IMAGE,
+  GIF,
+}
+
+/** Sharing a song: its card moving as the GIF will, and three ways to send it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var renderer by remember(song) { mutableStateOf<SongCardRenderer?>(null) }
+  var working by remember { mutableStateOf<ShareKind?>(null) }
+  var progress by remember { mutableFloatStateOf(0f) }
+
+  LaunchedEffect(song) { renderer = SongCardExporter.createRenderer(context, song) }
+
+  // The preview plays the same loop as the GIF; it holds still while a file is being made.
+  val preview by
+    produceState<ImageBitmap?>(null, renderer, working) {
+      val card = renderer ?: return@produceState
+      val start = System.nanoTime()
+      while (isActive && working == null) {
+        val elapsedMs = (System.nanoTime() - start) / 1_000_000
+        val loopMs = SongCardExporter.GIF_LOOP_MS
+        val position = (elapsedMs % loopMs) / loopMs.toFloat()
+        value =
+          withContext(Dispatchers.Default) { card.render(PREVIEW_WIDTH, position).asImageBitmap() }
+        delay(33)
+      }
+    }
+
+  fun share(kind: ShareKind) {
+    if (working != null) return
+    if (kind == ShareKind.LINK) {
+      shareLink(context, song.link)
+      onDismiss()
+      return
+    }
+    val card = renderer ?: return
+    working = kind
+    progress = 0f
+    scope.launch {
+      try {
+        if (kind == ShareKind.GIF) {
+          val uri = SongCardExporter.saveGif(context, card, song.id) { progress = it }
+          SongCardExporter.share(context, uri, SongCardExporter.MIME_GIF, song.link)
+        } else {
+          val uri = SongCardExporter.saveImage(context, card, song.id)
+          SongCardExporter.share(context, uri, SongCardExporter.MIME_PNG, song.link)
+        }
+        onDismiss()
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        Toast.makeText(context, R.string.share_card_failed, Toast.LENGTH_SHORT).show()
+        working = null
+      }
+    }
+  }
+
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+  ) {
+    SongShareContent(
+      preview = preview,
+      cardReady = renderer != null && working == null,
+      gifProgress = progress.takeIf { working == ShareKind.GIF },
+      onShare = ::share,
+    )
+  }
+}
+
+private fun shareLink(context: Context, link: String) {
+  val send =
+    Intent(Intent.ACTION_SEND).apply {
+      type = "text/plain"
+      putExtra(Intent.EXTRA_TEXT, link)
+    }
+  context.startActivity(Intent.createChooser(send, null))
+}
+
+@Composable
+internal fun SongShareContent(
+  preview: ImageBitmap?,
+  cardReady: Boolean,
+  gifProgress: Float?,
+  onShare: (ShareKind) -> Unit,
+) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 20.dp)
+        .padding(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(18.dp),
+  ) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        text = stringResource(R.string.share),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = stringResource(R.string.share_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+
+    Box(
+      modifier =
+        Modifier.align(Alignment.CenterHorizontally)
+          .height(360.dp)
+          .aspectRatio(9f / 16f)
+          .clip(RoundedCornerShape(24.dp))
+          .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+      contentAlignment = Alignment.Center,
+    ) {
+      if (preview != null) {
+        Image(
+          bitmap = preview,
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
+      } else {
+        CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
+      }
+    }
+
+    if (gifProgress != null) {
+      Column(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 86.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+      ) {
+        Text(
+          text = stringResource(R.string.share_card_creating, (gifProgress * 100).toInt()),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        LinearProgressIndicator(
+          progress = { gifProgress },
+          modifier = Modifier.fillMaxWidth().height(14.dp).clip(CircleShape),
+          trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
+        )
+      }
+    } else {
+      Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ShareTile(ShareKind.LINK, R.drawable.link, R.string.share_kind_link, true, onShare)
+        ShareTile(ShareKind.IMAGE, R.drawable.image, R.string.share_kind_image, cardReady, onShare)
+        ShareTile(ShareKind.GIF, R.drawable.share_gif, R.string.share_kind_gif, cardReady, onShare)
+      }
+    }
+  }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.ShareTile(
+  kind: ShareKind,
+  icon: Int,
+  label: Int,
+  enabled: Boolean,
+  onShare: (ShareKind) -> Unit,
+) {
+  SheetOption(onClick = { onShare(kind) }, enabled = enabled, modifier = Modifier.weight(1f)) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.padding(vertical = 16.dp),
+    ) {
+      Icon(
+        painter = painterResource(icon),
+        contentDescription = null,
+        modifier = Modifier.size(26.dp),
+      )
+      Text(text = stringResource(label), style = MaterialTheme.typography.titleMedium)
+    }
+  }
+}

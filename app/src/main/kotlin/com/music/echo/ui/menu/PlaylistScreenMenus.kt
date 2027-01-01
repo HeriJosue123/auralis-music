@@ -18,6 +18,7 @@ import echo.music.iad1tya.db.entities.Playlist
 import echo.music.iad1tya.db.entities.PlaylistSong
 import echo.music.iad1tya.ui.component.Material3MenuGroup
 import echo.music.iad1tya.ui.component.Material3MenuItemData
+import echo.music.iad1tya.utils.AuralisLinks
 
 @Composable
 fun LocalPlaylistMenu(
@@ -162,7 +163,7 @@ fun LocalPlaylistMenu(
         onClick = {
           val shareText =
             if (isYouTubePlaylist) {
-              "https://music.youtube.com/playlist?list=${playlist.playlist.browseId}"
+              AuralisLinks.from("https://music.youtube.com/playlist?list=${playlist.playlist.browseId}")
             } else {
               songs.joinToString("\n") { it.song.song.title }
             }

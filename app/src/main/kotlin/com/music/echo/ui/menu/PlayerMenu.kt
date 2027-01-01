@@ -106,8 +106,7 @@ import echo.music.iad1tya.ui.component.Material3MenuGroup
 import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
-import echo.music.iad1tya.ui.component.SongShareCardDialog
-import echo.music.iad1tya.ui.component.SongShareOptionsDialog
+import echo.music.iad1tya.ui.component.SongShareSheet
 import echo.music.iad1tya.utils.PodcastProgress
 import echo.music.iad1tya.utils.SongCardData
 import echo.music.iad1tya.utils.rememberPreference
@@ -202,8 +201,7 @@ fun PlayerMenu(
   val artists = remember(mediaMetadata.artists) { mediaMetadata.artists.filter { it.id != null } }
 
   var showChoosePlaylistDialog by rememberSaveable { mutableStateOf(false) }
-  var showShareOptionsDialog by remember { mutableStateOf(false) }
-  var showShareCardDialog by remember { mutableStateOf(false) }
+  var showShareSheet by remember { mutableStateOf(false) }
 
   val (enableExportAsMp3) = rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
   val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
@@ -339,28 +337,8 @@ fun PlayerMenu(
     onDismiss = { showChoosePlaylistDialog = false },
   )
 
-  if (showShareOptionsDialog) {
-    SongShareOptionsDialog(
-      onShareAsCard = { showShareCardDialog = true },
-      onShareAsUrl = {
-        val intent =
-          android.content.Intent().apply {
-            action = android.content.Intent.ACTION_SEND
-            type = "text/plain"
-            putExtra(
-              android.content.Intent.EXTRA_TEXT,
-              "https://music.youtube.com/watch?v=${mediaMetadata.id}",
-            )
-          }
-        context.startActivity(android.content.Intent.createChooser(intent, null))
-        onDismiss()
-      },
-      onDismiss = { showShareOptionsDialog = false },
-    )
-  }
-
-  if (showShareCardDialog) {
-    SongShareCardDialog(
+  if (showShareSheet) {
+    SongShareSheet(
       song =
         SongCardData(
           id = mediaMetadata.id,
@@ -369,7 +347,7 @@ fun PlayerMenu(
           thumbnailUrl = mediaMetadata.thumbnailUrl,
         ),
       onDismiss = {
-        showShareCardDialog = false
+        showShareSheet = false
         onDismiss()
       },
     )
@@ -522,7 +500,7 @@ fun PlayerMenu(
                 )
               },
               text = stringResource(R.string.share),
-              onClick = { showShareOptionsDialog = true },
+              onClick = { showShareSheet = true },
             ),
           ),
         columns = if (isListenTogetherGuest) 2 else 3,

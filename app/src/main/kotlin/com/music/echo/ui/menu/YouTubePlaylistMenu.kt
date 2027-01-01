@@ -83,6 +83,7 @@ import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
 import echo.music.iad1tya.ui.component.YouTubeListItem
 import echo.music.iad1tya.ui.utils.resize
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.joinByBullet
 import echo.music.iad1tya.utils.makeTimeString
 import echo.music.iad1tya.utils.rememberPreference
@@ -695,7 +696,7 @@ fun YouTubePlaylistMenu(
                     Intent().apply {
                       action = Intent.ACTION_SEND
                       type = "text/plain"
-                      putExtra(Intent.EXTRA_TEXT, playlist.shareLink)
+                      putExtra(Intent.EXTRA_TEXT, AuralisLinks.from(playlist.shareLink))
                     }
                   context.startActivity(Intent.createChooser(intent, null))
                   onDismiss()

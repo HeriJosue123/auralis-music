@@ -103,6 +103,7 @@ import echo.music.iad1tya.ui.component.musicflow.MusicFlowTopMenu
 import echo.music.iad1tya.ui.menu.AddToPlaylistDialog
 import echo.music.iad1tya.ui.menu.YouTubeSongMenu
 import echo.music.iad1tya.ui.player.InlineLyricsView
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.SyncUtils
 import echo.music.iad1tya.viewmodels.MusicFlowViewModel
 import kotlinx.coroutines.Dispatchers
@@ -651,7 +652,7 @@ private fun Context.shareSong(song: SongItem) {
     Intent().apply {
       action = Intent.ACTION_SEND
       type = "text/plain"
-      putExtra(Intent.EXTRA_TEXT, song.shareLink)
+      putExtra(Intent.EXTRA_TEXT, AuralisLinks.from(song.shareLink))
     }
   startActivity(Intent.createChooser(intent, null))
 }

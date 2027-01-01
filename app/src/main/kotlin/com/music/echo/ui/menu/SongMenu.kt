@@ -89,8 +89,7 @@ import echo.music.iad1tya.ui.component.Material3MenuItemData
 import echo.music.iad1tya.ui.component.NewAction
 import echo.music.iad1tya.ui.component.NewActionGrid
 import echo.music.iad1tya.ui.component.SongListItem
-import echo.music.iad1tya.ui.component.SongShareCardDialog
-import echo.music.iad1tya.ui.component.SongShareOptionsDialog
+import echo.music.iad1tya.ui.component.SongShareSheet
 import echo.music.iad1tya.ui.component.TextFieldDialog
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.utils.SongCardData
@@ -248,8 +247,7 @@ fun SongMenu(
   }
 
   var showChoosePlaylistDialog by rememberSaveable { mutableStateOf(false) }
-  var showShareOptionsDialog by remember { mutableStateOf(false) }
-  var showShareCardDialog by remember { mutableStateOf(false) }
+  var showShareSheet by remember { mutableStateOf(false) }
 
   var showErrorPlaylistAddDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -264,25 +262,8 @@ fun SongMenu(
     onDismiss = { showChoosePlaylistDialog = false },
   )
 
-  if (showShareOptionsDialog) {
-    SongShareOptionsDialog(
-      onShareAsCard = { showShareCardDialog = true },
-      onShareAsUrl = {
-        val intent =
-          Intent().apply {
-            action = Intent.ACTION_SEND
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/watch?v=${song.id}")
-          }
-        context.startActivity(Intent.createChooser(intent, null))
-        onDismiss()
-      },
-      onDismiss = { showShareOptionsDialog = false },
-    )
-  }
-
-  if (showShareCardDialog) {
-    SongShareCardDialog(
+  if (showShareSheet) {
+    SongShareSheet(
       song =
         SongCardData(
           id = song.id,
@@ -291,7 +272,7 @@ fun SongMenu(
           thumbnailUrl = song.song.thumbnailUrl,
         ),
       onDismiss = {
-        showShareCardDialog = false
+        showShareSheet = false
         onDismiss()
       },
     )
@@ -453,7 +434,7 @@ fun SongMenu(
                   onDismiss()
                   shareLocalAudio(context, song.id, song.format?.mimeType)
                 } else {
-                  showShareOptionsDialog = true
+                  showShareSheet = true
                 }
               },
             ),

@@ -174,6 +174,7 @@ import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.theme.LocalAppTheme
 import echo.music.iad1tya.ui.utils.fadingEdge
+import echo.music.iad1tya.utils.AuralisLinks
 import echo.music.iad1tya.utils.ComposeToImage
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -1183,7 +1184,7 @@ fun Lyrics(
                   Intent().apply {
                     action = Intent.ACTION_SEND
                     type = "text/plain"
-                    val songLink = "https://music.youtube.com/watch?v=${mediaMetadata?.id}"
+                    val songLink = AuralisLinks.from("https://music.youtube.com/watch?v=${mediaMetadata?.id}")
                     putExtra(
                       Intent.EXTRA_TEXT,
                       "\"$lyricsText\"\n\n$songTitle - $artists\n$songLink",
