@@ -24,12 +24,13 @@ class SongQrTest {
   }
 
   private fun card(title: String) =
-    SongCardRenderer(title, "Los Legendarios, Wisin", null, logo, link, SongCardTexts("a", "b", "c", "d"))
+    SongCardRenderer(title, "Los Legendarios, Wisin", null, logo, link, SongCardTexts("a", "b", "c", "d", "e", "f"))
 
-  private fun read(bitmap: Bitmap): String {
+  private fun read(bitmap: Bitmap, lightOnDark: Boolean = false): String {
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-    val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+    val plain = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+    val source = if (lightOnDark) plain.invert() else plain
     return QRCodeReader()
       .decode(BinaryBitmap(HybridBinarizer(source)), mapOf(DecodeHintType.TRY_HARDER to true))
       .text
@@ -42,7 +43,7 @@ class SongQrTest {
   }
 
   @Test
-  fun theLargeCodeOpensTheSongEvenWithTheLogoOnIt() {
-    assertEquals(link, read(card("Mari Mari").renderCode()))
+  fun theCodeCardOpensTheSongEvenWithTheLogoOnIt() {
+    assertEquals(link, read(card("Mari Mari").renderCode(), lightOnDark = true))
   }
 }

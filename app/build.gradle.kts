@@ -39,7 +39,7 @@ android {
     applicationId = vivoIslandPackage ?: "echo.music.iad1tya"
     minSdk = 26
     targetSdk = 36
-    versionCode = 194
+    versionCode = 195
     versionName = "1.4.12.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

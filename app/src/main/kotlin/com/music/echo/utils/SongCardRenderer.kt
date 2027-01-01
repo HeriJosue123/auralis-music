@@ -38,6 +38,8 @@ class SongCardTexts(
   val scan: String,
   val camera: String,
   val opens: String,
+  val motto: String,
+  val share: String,
 )
 
 /** The two lights behind the cover, taken from it. Everything else on the card is black and white. */
@@ -100,6 +102,7 @@ class SongCardRenderer(
   private val link: String,
   private val texts: SongCardTexts,
   private val font: Typeface? = null,
+  private val stage: Bitmap? = null,
 ) {
   private val colors = SongCardColors.from(cover)
 
@@ -203,7 +206,10 @@ class SongCardRenderer(
   fun renderStill(): Bitmap = still().render()
 
   /** The song's QR code, to show on the screen or send. */
-  fun renderCode(): Bitmap = still().renderCode()
+  fun renderCode(wave: Boolean = true): Bitmap =
+    SongCodeCard(title, artist, cover, logo, stage, link, texts, font, colors).render(wave)
+
+  val codeLights: SongCodeLights by lazy { SongCodeLights.from(colors) }
 
   private fun still() = SongCardStill(title, artist, cover, logo, link, texts, font, colors)
 

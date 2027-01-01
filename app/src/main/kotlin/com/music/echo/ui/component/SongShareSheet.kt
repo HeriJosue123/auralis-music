@@ -3,6 +3,9 @@ package echo.music.iad1tya.ui.component
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,21 +44,27 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
 import echo.music.iad1tya.utils.SongCardData
 import echo.music.iad1tya.utils.SongCardExporter
 import echo.music.iad1tya.utils.SongCardRenderer
+import echo.music.iad1tya.utils.SongCodeLights
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -103,7 +113,7 @@ fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
     produceState<ImageBitmap?>(null, renderer, showCode) {
       val card = renderer
       if (card != null && showCode) {
-        value = withContext(Dispatchers.Default) { card.renderCode().asImageBitmap() }
+        value = withContext(Dispatchers.Default) { card.renderCode(wave = false).asImageBitmap() }
       }
     }
 
@@ -143,8 +153,13 @@ fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     if (showCode) {
+      val player = LocalPlayerConnection.current
+      val playing = player?.isPlaying?.collectAsState()?.value == true
+      val current = player?.mediaMetadata?.collectAsState()?.value?.id
       SongCodeContent(
         code = code,
+        lights = renderer?.codeLights,
+        moving = playing && current == song.id,
         ready = code != null && working == null,
         onShare = { share(ShareKind.CODE) },
         onBack = { showCode = false },
@@ -244,10 +259,34 @@ internal fun SongShareContent(
   }
 }
 
+/** The waves at the sides of the code: they move while the song plays and settle when it stops. */
+@Composable
+private fun SongCodeWave(lights: SongCodeLights, moving: Boolean, modifier: Modifier) {
+  val motion by animateFloatAsState(if (moving) 1f else 0f, tween(450), label = "codeWave")
+  var time by remember { mutableFloatStateOf(0f) }
+  LaunchedEffect(moving) {
+    if (!moving) return@LaunchedEffect
+    var last = withFrameNanos { it }
+    while (isActive) {
+      withFrameNanos { now ->
+        time += (now - last) / 1_000_000_000f
+        last = now
+      }
+    }
+  }
+  Canvas(modifier) {
+    scale(size.width / SongCodeLights.CARD_WIDTH, pivot = Offset.Zero) {
+      lights.drawWave(drawContext.canvas.nativeCanvas, time, motion)
+    }
+  }
+}
+
 /** The song's code, for a friend to scan from this screen. */
 @Composable
 internal fun SongCodeContent(
   code: ImageBitmap?,
+  lights: SongCodeLights?,
+  moving: Boolean,
   ready: Boolean,
   onShare: () -> Unit,
   onBack: () -> Unit,
@@ -265,7 +304,7 @@ internal fun SongCodeContent(
       modifier =
         Modifier.widthIn(max = 380.dp)
           .fillMaxWidth()
-          .aspectRatio(3f / 4f)
+          .aspectRatio(1200f / 1312f)
           .clip(RoundedCornerShape(28.dp))
           .background(MaterialTheme.colorScheme.surfaceContainerHigh),
       contentAlignment = Alignment.Center,
@@ -276,6 +315,7 @@ internal fun SongCodeContent(
           contentDescription = stringResource(R.string.share_code_camera),
           modifier = Modifier.fillMaxSize(),
         )
+        if (lights != null) SongCodeWave(lights, moving, Modifier.fillMaxSize())
       } else {
         CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
       }

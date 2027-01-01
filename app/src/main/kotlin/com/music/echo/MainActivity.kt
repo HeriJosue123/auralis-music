@@ -2205,46 +2205,24 @@ class MainActivity : ComponentActivity() {
 
         val playlistId = uri.getQueryParameter("list")
 
-        if (videoId != null) {
-          coroutineScope.launch(Dispatchers.IO) {
-            YouTube.queue(listOf(videoId), playlistId)
-              .onSuccess { queue ->
-                withContext(Dispatchers.Main) {
-                  var attempts = 0
-                  while (playerConnection == null && attempts < 20) {
-                    delay(100)
-                    attempts++
-                  }
-                  playerConnection?.playQueue(
-                    YouTubeQueue(
-                      WatchEndpoint(videoId = queue.firstOrNull()?.id, playlistId = playlistId),
-                      queue.firstOrNull()?.toMediaMetadata(),
-                    ),
-                  )
-                }
+        if (videoId != null || playlistId != null) {
+          coroutineScope.launch {
+            val song =
+              withContext(Dispatchers.IO) {
+                YouTube.queue(videoId?.let(::listOf), playlistId)
+                  .onFailure(::reportException)
+                  .getOrNull()
+                  ?.firstOrNull()
               }
-              .onFailure { reportException(it) }
-          }
-        } else if (playlistId != null) {
-          coroutineScope.launch(Dispatchers.IO) {
-            YouTube.queue(null, playlistId)
-              .onSuccess { queue ->
-                val firstItem = queue.firstOrNull()
-                withContext(Dispatchers.Main) {
-                  var attempts = 0
-                  while (playerConnection == null && attempts < 20) {
-                    delay(100)
-                    attempts++
-                  }
-                  playerConnection?.playQueue(
-                    YouTubeQueue(
-                      WatchEndpoint(videoId = firstItem?.id, playlistId = playlistId),
-                      firstItem?.toMediaMetadata(),
-                    ),
-                  )
-                }
-              }
-              .onFailure { reportException(it) }
+            // On a cold start the link arrives before the service is connected.
+            val connection = snapshotFlow { playerConnection }.filterNotNull().first()
+            // Without its details the song still plays: the queue brings them.
+            connection.playQueue(
+              YouTubeQueue(
+                WatchEndpoint(videoId = song?.id ?: videoId, playlistId = playlistId),
+                song?.toMediaMetadata(),
+              ),
+            )
           }
         }
       }

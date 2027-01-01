@@ -46,31 +46,6 @@ internal class SongCardStill(
     SongQr.draw(canvas, link, RectF(766f, 1158f, 1000f, 1392f), 26f)
   }
 
-  /** The code on its own, large enough to be scanned from another phone's screen. */
-  fun renderCode(): Bitmap = onBackground { canvas ->
-    rect.set(CODE_EDGE, 110f, CODE_EDGE + THUMB, 110f + THUMB)
-    drawArtwork(canvas, 28f)
-    val x = CODE_EDGE + THUMB + 30f
-    val width = WIDTH - CODE_EDGE - x
-    val name = lines(title, songCardPaint(font, 56f, AndroidColor.WHITE, 800), 1, width)
-    val who = lines(artist, songCardPaint(font, 38f, 0xBFFFFFFF.toInt(), 500), 1, width)
-    canvas.save()
-    canvas.translate(x, 110f + (THUMB - name.height - 4f - who.height) / 2f)
-    name.draw(canvas)
-    canvas.translate(0f, name.height + 4f)
-    who.draw(canvas)
-    canvas.restore()
-
-    val side = WIDTH - 2 * CODE_EDGE
-    SongQr.draw(canvas, link, RectF(CODE_EDGE, 310f, CODE_EDGE + side, 310f + side), 64f, logo)
-    val hint = songCardPaint(font, 46f, AndroidColor.WHITE, 700)
-    hint.textAlign = Paint.Align.CENTER
-    canvas.drawText(texts.camera, WIDTH / 2f, 1190f, hint)
-    val note = songCardPaint(font, 38f, 0xBFFFFFFF.toInt(), 500)
-    note.textAlign = Paint.Align.CENTER
-    canvas.drawText(texts.opens, WIDTH / 2f, 1254f, note)
-  }
-
   private fun onBackground(draw: (Canvas) -> Unit): Bitmap {
     val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -150,49 +125,7 @@ internal class SongCardStill(
     paint.color = 0xE6000000.toInt()
     paint.maskFilter = BlurMaskFilter(36f, BlurMaskFilter.Blur.NORMAL)
     canvas.drawRoundRect(rect, CORNER, CORNER, paint)
-    drawArtwork(canvas, CORNER)
-  }
-
-  /** The cover, or a note when the song has none, filling [rect]. */
-  private fun drawArtwork(canvas: Canvas, corner: Float) {
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    val size = rect.width()
-    if (cover != null) {
-      val side = min(cover.width, cover.height).toFloat()
-      val matrix = Matrix()
-      matrix.setScale(size / side, size / side)
-      matrix.preTranslate(-(cover.width - side) / 2f, -(cover.height - side) / 2f)
-      matrix.postTranslate(rect.left, rect.top)
-      paint.shader =
-        BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-          setLocalMatrix(matrix)
-        }
-    } else {
-      paint.shader =
-        LinearGradient(
-          rect.left,
-          rect.top,
-          rect.right,
-          rect.bottom,
-          0xFF3A3A3A.toInt(),
-          0xFF141414.toInt(),
-          Shader.TileMode.CLAMP,
-        )
-    }
-    canvas.drawRoundRect(rect, corner, corner, paint)
-    if (cover == null) {
-      val note = songCardPaint(font, size * 0.36f, 0xCCFFFFFF.toInt(), 700)
-      note.textAlign = Paint.Align.CENTER
-      canvas.drawText("♪", rect.centerX(), rect.centerY() + size * 0.128f, note)
-    }
-    val border =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f
-        color = 0x2EFFFFFF
-      }
-    rect.inset(1f, 1f)
-    canvas.drawRoundRect(rect, corner - 1f, corner - 1f, border)
+    drawSongArtwork(canvas, cover, rect, CORNER, font)
   }
 
   private fun drawText(canvas: Canvas) {
@@ -239,8 +172,6 @@ internal class SongCardStill(
     const val TEXT_WIDTH = WIDTH - 2 * EDGE
     const val TEXT_MIDDLE = 1036f
     const val WAVE_WIDTH = 640f
-    const val CODE_EDGE = 160f
-    const val THUMB = 140f
     const val COVER = 720f
     const val COVER_TOP = 200f
     const val CORNER = 36f
@@ -248,4 +179,52 @@ internal class SongCardStill(
     const val BAR = 9f
     const val BARS = 39
   }
+}
+
+/** The cover, or a note when the song has none, filling [rect]. */
+internal fun drawSongArtwork(
+  canvas: Canvas,
+  cover: Bitmap?,
+  rect: RectF,
+  corner: Float,
+  font: Typeface?,
+) {
+  val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+  val size = rect.width()
+  if (cover != null) {
+    val side = min(cover.width, cover.height).toFloat()
+    val matrix = Matrix()
+    matrix.setScale(size / side, size / side)
+    matrix.preTranslate(-(cover.width - side) / 2f, -(cover.height - side) / 2f)
+    matrix.postTranslate(rect.left, rect.top)
+    paint.shader =
+      BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+        setLocalMatrix(matrix)
+      }
+  } else {
+    paint.shader =
+      LinearGradient(
+        rect.left,
+        rect.top,
+        rect.right,
+        rect.bottom,
+        0xFF3A3A3A.toInt(),
+        0xFF141414.toInt(),
+        Shader.TileMode.CLAMP,
+      )
+  }
+  canvas.drawRoundRect(rect, corner, corner, paint)
+  if (cover == null) {
+    val note = songCardPaint(font, size * 0.36f, 0xCCFFFFFF.toInt(), 700)
+    note.textAlign = Paint.Align.CENTER
+    canvas.drawText("♪", rect.centerX(), rect.centerY() + size * 0.128f, note)
+  }
+  val border =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = 2f
+      color = 0x2EFFFFFF
+    }
+  rect.inset(1f, 1f)
+  canvas.drawRoundRect(rect, corner - 1f, corner - 1f, border)
 }

@@ -2338,7 +2338,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     withTimeoutOrNull(QUEUE_RESTORE_WAIT_MS) { while (!queueRestored) delay(100) }
   }
 
-  /** Set once a controller replaced the queue, so a late restore does not undo it. */
+  /** Set once something else took the queue, so a late restore does not undo it. */
   @Volatile private var queueTakenOver = false
 
   /**
@@ -3192,6 +3192,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     restoredShuffledIndices: List<Int>? = null,
   ): Job {
     if (!scope.isActive) scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    // A song opened from a link can arrive while the last session's queue is still being read.
+    if (queue !== restoredQueue) queueTakenOver = true
 
     if (!playerInitialized.value) {
       Timber.tag(TAG).w("playQueue called before player initialization, queuing request")

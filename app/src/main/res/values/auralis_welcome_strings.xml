@@ -84,8 +84,10 @@
     <string name="share_kind_code">QR</string>
     <string name="share_card_scan">Scan it and play it in Auralis</string>
     <string name="share_code_camera">Scan it with the camera</string>
-    <string name="share_code_opens">and this song opens in Auralis</string>
+    <string name="share_code_opens">and hear this song in Auralis</string>
     <string name="share_code_send">Share code</string>
     <string name="share_code_back">Back</string>
     <string name="voice_widget_label">Ask</string>
+    <string name="share_code_motto">MUSIC WITHOUT LIMITS</string>
+    <string name="share_code_share">SHARE THE MUSIC</string>
 </resources>

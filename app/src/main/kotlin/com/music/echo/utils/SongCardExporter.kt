@@ -50,6 +50,7 @@ object SongCardExporter {
         artist = data.artist,
         cover = cover,
         logo = BitmapFactory.decodeResource(context.resources, R.drawable.auralis_logo),
+        stage = BitmapFactory.decodeResource(context.resources, R.drawable.auralis_stage),
         link = data.link,
         texts =
           SongCardTexts(
@@ -57,6 +58,8 @@ object SongCardExporter {
             scan = context.getString(R.string.share_card_scan),
             camera = context.getString(R.string.share_code_camera),
             opens = context.getString(R.string.share_code_opens),
+            motto = context.getString(R.string.share_code_motto),
+            share = context.getString(R.string.share_code_share),
           ),
         font = runCatching { ResourcesCompat.getFont(context, R.font.plus_jakarta_sans) }.getOrNull(),
       )
