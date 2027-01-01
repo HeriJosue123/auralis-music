@@ -32,6 +32,14 @@ data class SongCardData(
     get() = AuralisLinks.song(id)
 }
 
+/** The words on the cards: under the GIF, beside the small code and under the large one. */
+class SongCardTexts(
+  val listen: String,
+  val scan: String,
+  val camera: String,
+  val opens: String,
+)
+
 /** The two lights behind the cover, taken from it. Everything else on the card is black and white. */
 internal class SongCardColors(val glowA: Int, val glowB: Int) {
   companion object {
@@ -68,16 +76,29 @@ internal class SongCardColors(val glowA: Int, val glowB: Int) {
   }
 }
 
+internal fun songCardPaint(font: Typeface?, size: Float, color: Int, weight: Int) =
+  TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    textSize = size
+    this.color = color
+    if (font != null) {
+      typeface = font
+      fontVariationSettings = "'wght' $weight"
+    } else {
+      typeface = if (weight >= 600) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+    }
+  }
+
 /**
  * Draws the 9:16 share card: the cover in large on black with its own light around it, the title
  * and the artist, a sound wave that moves with the loop, and Auralis at the foot.
  */
 class SongCardRenderer(
-  title: String,
-  artist: String,
+  private val title: String,
+  private val artist: String,
   private val cover: Bitmap?,
   private val logo: Bitmap?,
-  tagline: String,
+  private val link: String,
+  private val texts: SongCardTexts,
   private val font: Typeface? = null,
 ) {
   private val colors = SongCardColors.from(cover)
@@ -86,7 +107,7 @@ class SongCardRenderer(
   private val artistLayout = layout(artist, textPaint(46f, 0xB3FFFFFF.toInt(), 500), 1, SIZE)
   private val taglinePaint = textPaint(36f, AndroidColor.WHITE, 600)
   private val taglineText =
-    TextUtils.ellipsize(tagline, taglinePaint, SIZE - LOGO - 24f, TextUtils.TruncateAt.END)
+    TextUtils.ellipsize(texts.listen, taglinePaint, SIZE - LOGO - 24f, TextUtils.TruncateAt.END)
 
   private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
   private val coverPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -178,6 +199,14 @@ class SongCardRenderer(
     return bitmap
   }
 
+  /** The card for sharing as an image, which has its own shape and layout. */
+  fun renderStill(): Bitmap = still().render()
+
+  /** The song's QR code, to show on the screen or send. */
+  fun renderCode(): Bitmap = still().renderCode()
+
+  private fun still() = SongCardStill(title, artist, cover, logo, link, texts, font, colors)
+
   private fun drawGlow(canvas: Canvas, color: Int, cx: Float, cy: Float) {
     val rgb = color and 0xFFFFFF
     glowPaint.shader =
@@ -233,16 +262,7 @@ class SongCardRenderer(
       .build()
 
   private fun textPaint(size: Float, color: Int, weight: Int) =
-    TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-      textSize = size
-      this.color = color
-      if (font != null) {
-        typeface = font
-        fontVariationSettings = "'wght' $weight"
-      } else {
-        typeface = if (weight >= 600) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-      }
-    }
+    songCardPaint(font, size, color, weight)
 
   companion object {
     private const val DESIGN_WIDTH = 1080f
@@ -257,9 +277,6 @@ class SongCardRenderer(
     private const val BAR = 10f
     private const val BARS = 41
     private const val LOGO = 64f
-
-    /** The loop position used for the still image. */
-    const val STILL_POSITION = 0.16f
 
     fun heightFor(width: Int): Int = (width * DESIGN_HEIGHT / DESIGN_WIDTH).toInt()
   }

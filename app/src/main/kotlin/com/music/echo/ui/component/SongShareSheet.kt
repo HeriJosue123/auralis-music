@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -65,9 +68,10 @@ internal enum class ShareKind {
   LINK,
   IMAGE,
   GIF,
+  CODE,
 }
 
-/** Sharing a song: its card moving as the GIF will, and three ways to send it. */
+/** Sharing a song: its card moving as the GIF will, and the ways to send it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
@@ -75,22 +79,31 @@ fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
   val scope = rememberCoroutineScope()
   var renderer by remember(song) { mutableStateOf<SongCardRenderer?>(null) }
   var working by remember { mutableStateOf<ShareKind?>(null) }
+  var showCode by remember { mutableStateOf(false) }
   var progress by remember { mutableFloatStateOf(0f) }
 
   LaunchedEffect(song) { renderer = SongCardExporter.createRenderer(context, song) }
 
   // The preview plays the same loop as the GIF; it holds still while a file is being made.
   val preview by
-    produceState<ImageBitmap?>(null, renderer, working) {
+    produceState<ImageBitmap?>(null, renderer, working, showCode) {
       val card = renderer ?: return@produceState
       val start = System.nanoTime()
-      while (isActive && working == null) {
+      while (isActive && working == null && !showCode) {
         val elapsedMs = (System.nanoTime() - start) / 1_000_000
         val loopMs = SongCardExporter.GIF_LOOP_MS
         val position = (elapsedMs % loopMs) / loopMs.toFloat()
         value =
           withContext(Dispatchers.Default) { card.render(PREVIEW_WIDTH, position).asImageBitmap() }
         delay(33)
+      }
+    }
+
+  val code by
+    produceState<ImageBitmap?>(null, renderer, showCode) {
+      val card = renderer
+      if (card != null && showCode) {
+        value = withContext(Dispatchers.Default) { card.renderCode().asImageBitmap() }
       }
     }
 
@@ -110,7 +123,9 @@ fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
           val uri = SongCardExporter.saveGif(context, card, song.id) { progress = it }
           SongCardExporter.share(context, uri, SongCardExporter.MIME_GIF, song.link)
         } else {
-          val uri = SongCardExporter.saveImage(context, card, song.id)
+          val uri =
+            if (kind == ShareKind.CODE) SongCardExporter.saveCode(context, card, song.id)
+            else SongCardExporter.saveImage(context, card, song.id)
           SongCardExporter.share(context, uri, SongCardExporter.MIME_PNG, song.link)
         }
         onDismiss()
@@ -127,11 +142,20 @@ fun SongShareSheet(song: SongCardData, onDismiss: () -> Unit) {
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
+    if (showCode) {
+      SongCodeContent(
+        code = code,
+        ready = code != null && working == null,
+        onShare = { share(ShareKind.CODE) },
+        onBack = { showCode = false },
+      )
+      return@ModalBottomSheet
+    }
     SongShareContent(
       preview = preview,
       cardReady = renderer != null && working == null,
       gifProgress = progress.takeIf { working == ShareKind.GIF },
-      onShare = ::share,
+      onShare = { if (it == ShareKind.CODE) showCode = true else share(it) },
     )
   }
 }
@@ -210,11 +234,66 @@ internal fun SongShareContent(
         )
       }
     } else {
-      Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ShareTile(ShareKind.LINK, R.drawable.link, R.string.share_kind_link, true, onShare)
         ShareTile(ShareKind.IMAGE, R.drawable.image, R.string.share_kind_image, cardReady, onShare)
         ShareTile(ShareKind.GIF, R.drawable.share_gif, R.string.share_kind_gif, cardReady, onShare)
+        ShareTile(ShareKind.CODE, R.drawable.share_qr, R.string.share_kind_code, cardReady, onShare)
       }
+    }
+  }
+}
+
+/** The song's code, for a friend to scan from this screen. */
+@Composable
+internal fun SongCodeContent(
+  code: ImageBitmap?,
+  ready: Boolean,
+  onShare: () -> Unit,
+  onBack: () -> Unit,
+) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 20.dp)
+        .padding(bottom = 24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Box(
+      modifier =
+        Modifier.widthIn(max = 380.dp)
+          .fillMaxWidth()
+          .aspectRatio(3f / 4f)
+          .clip(RoundedCornerShape(28.dp))
+          .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+      contentAlignment = Alignment.Center,
+    ) {
+      if (code != null) {
+        Image(
+          bitmap = code,
+          contentDescription = stringResource(R.string.share_code_camera),
+          modifier = Modifier.fillMaxSize(),
+        )
+      } else {
+        CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
+      }
+    }
+    val button = Modifier.widthIn(max = 380.dp).fillMaxWidth().height(56.dp)
+    Button(onClick = onShare, enabled = ready, modifier = button) {
+      Text(
+        text = stringResource(R.string.share_code_send),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+      )
+    }
+    FilledTonalButton(onClick = onBack, modifier = button) {
+      Text(
+        text = stringResource(R.string.share_code_back),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+      )
     }
   }
 }

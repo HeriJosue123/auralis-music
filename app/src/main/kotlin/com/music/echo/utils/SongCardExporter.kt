@@ -29,9 +29,6 @@ import kotlinx.coroutines.withContext
 
 /** Creates the files behind "Share as card" and hands them to the system share sheet. */
 object SongCardExporter {
-  /** Width of the still image; the height follows from the 9:16 shape. */
-  const val IMAGE_WIDTH = 1080
-
   /** 540 x 960 at 12.5 fps (a GIF's delay is in hundredths of a second), looping every 5.76 s. */
   const val GIF_WIDTH = 540
   const val GIF_FRAMES = 72
@@ -53,7 +50,14 @@ object SongCardExporter {
         artist = data.artist,
         cover = cover,
         logo = BitmapFactory.decodeResource(context.resources, R.drawable.auralis_logo),
-        tagline = context.getString(R.string.share_card_tagline),
+        link = data.link,
+        texts =
+          SongCardTexts(
+            listen = context.getString(R.string.share_card_tagline),
+            scan = context.getString(R.string.share_card_scan),
+            camera = context.getString(R.string.share_code_camera),
+            opens = context.getString(R.string.share_code_opens),
+          ),
         font = runCatching { ResourcesCompat.getFont(context, R.font.plus_jakarta_sans) }.getOrNull(),
       )
     }
@@ -72,10 +76,16 @@ object SongCardExporter {
     }
   }
 
-  /** Writes the still card as a PNG into the cache and returns its content URI. */
   suspend fun saveImage(context: Context, renderer: SongCardRenderer, id: String): Uri =
+    savePng(context, id) { renderer.renderStill() }
+
+  suspend fun saveCode(context: Context, renderer: SongCardRenderer, id: String): Uri =
+    savePng(context, id) { renderer.renderCode() }
+
+  /** Writes a picture as a PNG into the cache and returns its content URI. */
+  private suspend fun savePng(context: Context, id: String, render: () -> Bitmap): Uri =
     withContext(Dispatchers.Default) {
-      val bitmap = renderer.render(IMAGE_WIDTH, SongCardRenderer.STILL_POSITION)
+      val bitmap = render()
       try {
         val file = newCacheFile(context, id, "png")
         try {

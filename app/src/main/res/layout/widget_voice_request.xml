@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Same shape as an app icon whatever the size of the launcher's cell. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_voice_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_voice_background"
-    android:contentDescription="@string/voice_ask">
+    android:contentDescription="@string/voice_ask"
+    android:gravity="center"
+    android:orientation="vertical">
 
     <ImageView
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_gravity="center"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/widget_voice_background"
         android:importantForAccessibility="no"
+        android:padding="12dp"
         android:src="@drawable/voice_mic" />
-</FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_voice_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:shadowColor="#80000000"
+        android:shadowDy="1"
+        android:shadowRadius="3"
+        android:text="@string/voice_widget_label"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>

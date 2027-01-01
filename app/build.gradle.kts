@@ -39,7 +39,7 @@ android {
     applicationId = vivoIslandPackage ?: "echo.music.iad1tya"
     minSdk = 26
     targetSdk = 36
-    versionCode = 193
+    versionCode = 194
     versionName = "1.4.12.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -332,6 +332,7 @@ dependencies {
   implementation(libs.androidx.adaptive.layout)
   implementation(libs.androidx.adaptive.navigation)
   implementation(libs.palette)
+  implementation(libs.zxing.core)
   implementation(libs.materialKolor)
 
   implementation(libs.appcompat)
