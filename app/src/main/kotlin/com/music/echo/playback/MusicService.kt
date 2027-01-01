@@ -3232,7 +3232,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
     return scope.launch(SilentHandler) {
       try {
-        loadInitialStatus(queue, playWhenReady, restoredShuffledIndices)
+        loadInitialStatus(queue, playWhenReady, restoredShuffledIndices, pendingGeneration)
       } finally {
         if (queueGeneration == pendingGeneration && queueStatusPending) {
           pendingStatusGeneration = -1L
@@ -3263,6 +3263,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     queue: Queue,
     playWhenReady: Boolean,
     restoredShuffledIndices: List<Int>?,
+    generation: Long,
   ) {
     val initialStatus =
       withContext(Dispatchers.IO) {
@@ -3274,6 +3275,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               dataStore.get(echo.music.iad1tya.constants.DataSaverEnabledKey, false),
           )
       }
+    // Another queue took over while this one was loading: a saved queue must not land on top of the
+    // song a link has just started.
+    if (queueGeneration != generation) return
     if (queue.preloadItem != null && player.playbackState == STATE_IDLE) return
     if (initialStatus.title != null) {
       queueTitle = initialStatus.title

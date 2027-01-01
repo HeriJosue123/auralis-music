@@ -168,6 +168,7 @@
     <string name="import_from_youtube_music">Import from YouTube Music</string>
     <string name="import_youtube_music_playlist_title">Import playlist from YouTube Music</string>
     <string name="import_youtube_music_playlist_desc">Paste the public YouTube Music playlist link below</string>
+    <string name="link_song_not_found">Could not load this song. Check your connection and open the link again.</string>
     <string name="invalid_playlist_url">Invalid playlist URL</string>
 
     <!-- Sort menu -->

@@ -143,6 +143,7 @@
     <string name="import_from_youtube_music">Importar desde YouTube Music</string>
     <string name="import_youtube_music_playlist_title">Importar lista de YouTube Music</string>
     <string name="import_youtube_music_playlist_desc">Pega el enlace público de la lista de reproducción de YouTube Music abajo</string>
+    <string name="link_song_not_found">No se pudo cargar esta canción. Revisa tu conexión y abre el enlace de nuevo.</string>
     <string name="invalid_playlist_url">URL de lista de reproducción no válida</string>
 
     <!-- Sort menu -->

@@ -194,6 +194,7 @@ import echo.music.iad1tya.playback.MusicService.MusicBinder
 import echo.music.iad1tya.playback.PlayerConnection
 import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
+import echo.music.iad1tya.utils.LinkedSong
 import echo.music.iad1tya.ui.component.*
 import echo.music.iad1tya.ui.component.AppFloatingNavBar
 import echo.music.iad1tya.ui.component.GlassEffectConfig
@@ -295,6 +296,9 @@ class MainActivity : ComponentActivity() {
 
   /** Voice requests seen so far; only the latest one may start playback. */
   private var voiceRequestCount = 0
+
+  /** Songs opened from a link so far; only the latest one may start playback. */
+  private var linkRequestCount = 0
 
   private val serviceConnection =
     object : ServiceConnection {
@@ -2206,21 +2210,36 @@ class MainActivity : ComponentActivity() {
         val playlistId = uri.getQueryParameter("list")
 
         if (videoId != null || playlistId != null) {
+          val request = ++linkRequestCount
           coroutineScope.launch {
             val song =
               withContext(Dispatchers.IO) {
-                YouTube.queue(videoId?.let(::listOf), playlistId)
-                  .onFailure(::reportException)
-                  .getOrNull()
-                  ?.firstOrNull()
+                if (videoId != null) LinkedSong.find(videoId, database)
+                else
+                  YouTube.queue(null, playlistId)
+                    .onFailure(::reportException)
+                    .getOrNull()
+                    ?.firstOrNull()
+                    ?.toMediaMetadata()
               }
             // On a cold start the link arrives before the service is connected.
             val connection = snapshotFlow { playerConnection }.filterNotNull().first()
-            // Without its details the song still plays: the queue brings them.
+            // The queue of the last session comes back first, as when a song is picked by hand.
+            connection.service.awaitQueueRestored()
+            // A later link already took over.
+            if (request != linkRequestCount) return@launch
+            if (song == null && videoId != null) {
+              android.widget.Toast.makeText(
+                  this@MainActivity,
+                  R.string.link_song_not_found,
+                  android.widget.Toast.LENGTH_LONG,
+                )
+                .show()
+            }
             connection.playQueue(
               YouTubeQueue(
                 WatchEndpoint(videoId = song?.id ?: videoId, playlistId = playlistId),
-                song?.toMediaMetadata(),
+                song,
               ),
             )
           }
