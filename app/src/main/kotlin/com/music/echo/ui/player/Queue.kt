@@ -614,7 +614,7 @@ fun Queue(
       }
 
       if (showSleepTimerDialog) {
-        echo.music.iad1tya.ui.component.SleepTimerSheet(
+        echo.music.iad1tya.ui.component.SleepTimerDialog(
           playerConnection = playerConnection,
           onDismiss = { showSleepTimerDialog = false },
         )
